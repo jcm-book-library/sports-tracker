@@ -9,6 +9,8 @@ Read `docs/START-HERE.md` and `CLAUDE.md` first. This file is where the cricket 
 - Sign-in is the shared Supabase sign-in (`jcm-sb-session`): signed in to The Brain or The Library in the same browser means signed in here too. Phone home-screen apps sign in once with the password.
 - BBL|16 runs 12 Dec 2026 (Renegades v Scorchers in Chennai) to the final on 26 Jan 2027.
 
+- Ladder tab has the **ladder position chart** (position after each match day), the owner's cross-app standard.
+
 ## Data
 
 - `supabase/cricket/01-schema.sql`: tables `teams`, `venues`, `matches`, `ladders`, `settings`. Row Level Security (own rows), owner-only lock when `shared.is_owner()` exists, no delete grant. Tested on a local Postgres with a Supabase stand-in (owner, family account, signed out, duplicate ids, check rules).

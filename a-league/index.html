@@ -288,6 +288,16 @@ h1{font-weight:900;letter-spacing:-.01em} h2{font-weight:800}
 .legend{margin-bottom:8px}
 .sw.dotsw{border-radius:50%}
 .sw.linesw{height:3px;width:16px;border-radius:2px}
+.pc-svg{width:100%;max-width:620px;display:block;margin:4px auto 0;color:var(--muted);overflow:visible}
+.pc-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.pc-ax{fill:var(--muted);font-size:9px}
+.pc-lab{font-size:9px;font-weight:700}
+.pc-team{cursor:pointer}.pc-off{opacity:.16}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.pc-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer}
+.pc-chip span{width:9px;height:9px;border-radius:50%}
+.pc-chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pc-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
 </style>
 
 <div class="wrap">
@@ -345,6 +355,10 @@ h1{font-weight:900;letter-spacing:-.01em} h2{font-weight:800}
     <div class="panel">
       <div class="panel-head"><h2>Ladder</h2><span class="muted" style="font-size:13px" id="ladderNote"></span></div>
       <div class="table-wrap"><table class="t" id="ladder"></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Ladder position</h2><span class="muted" style="font-size:13px">After each round</span></div>
+      <div id="posChart"></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2 id="finalsTitle">Finals picture</h2><span class="muted" style="font-size:13px" id="finalsNote"></span></div>
@@ -805,9 +819,57 @@ function ladderRows(rows, mini) {
 }
 function renderMiniLadder() { $('miniLadder').innerHTML = ladderRows(currentLadder(), true); }
 
+/* ---------- Ladder position through the season (shared pattern: same code in every app with a ladder) ----------
+   posChart(steps, teams, hl): steps = [{ label, tip, order: [code, ...] }] (the ladder after each round or match day,
+   1st first); teams = [{ code, short, colour }]; hl = the highlighted code or ''. Returns an inline SVG plus a legend.
+   1st sits at the top. Tap a team in the legend (or its end label) to highlight it; tap again to show all. */
+function posChart(steps, teams, hl) {
+  if (steps.length < 2 || !teams.length) return '<div class="pc-empty">The chart starts once two rounds have results.</div>';
+  const n = teams.length, W = 360, padL = 22, padR = 40, padT = 10, rowH = n > 12 ? 16 : 22, H = padT * 2 + rowH * (n - 1) + 18;
+  const xw = (W - padL - padR) / (steps.length - 1), X = i => padL + i * xw, Y = p => padT + (p - 1) * rowH;
+  const posOf = code => steps.map(s => s.order.indexOf(code) + 1);
+  const every = Math.max(1, Math.ceil(steps.length / 8));
+  let g = '';
+  for (let p = 1; p <= n; p++) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(p)}" y2="${Y(p)}" class="pc-grid"/><text x="${padL - 6}" y="${Y(p) + 3.5}" class="pc-ax" text-anchor="end">${p}</text>`;
+  const lastI = steps.length - 1;
+  steps.forEach((s, i) => { if (i === lastI || (i % every === 0 && lastI - i >= Math.ceil(every * 0.75))) g += `<text x="${X(i)}" y="${H - 3}" class="pc-ax" text-anchor="middle">${esc(s.label)}</text>`; });
+  const ordered = [...teams].sort((a, b) => (a.code === hl) - (b.code === hl));
+  for (const t of ordered) {
+    const ps = posOf(t.code), on = !hl || t.code === hl, pts = ps.map((p, i) => p ? `${X(i).toFixed(1)},${Y(p)}` : null).filter(Boolean).join(' ');
+    if (!pts) continue;
+    const last = ps[ps.length - 1];
+    g += `<g class="pc-team${hl ? (t.code === hl ? ' pc-on' : ' pc-off') : ''}" data-pc="${esc(t.code)}"><polyline points="${pts}" fill="none" stroke="${esc(t.colour)}" stroke-width="${t.code === hl ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (t.code === hl) ps.forEach((p, i) => { if (p) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p)}" r="3.2" fill="${esc(t.colour)}"><title>${esc(steps[i].tip || steps[i].label)}: ${p}${ord(p)}</title></circle>`; });
+    if (last) g += `<text x="${W - padR + 6}" y="${Y(last) + 3.5}" class="pc-lab" fill="${on ? esc(t.colour) : 'currentColor'}">${esc(t.short)}</text>`;
+    g += '</g>';
+  }
+  const legend = teams.map(t => `<button type="button" class="pc-chip${t.code === hl ? ' on' : ''}" data-pc="${esc(t.code)}" aria-pressed="${t.code === hl}"><span style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</button>`).join('');
+  return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ladder position after each ${esc(steps.kind || 'round')}">${g}</svg><div class="pc-legend">${legend}</div>`;
+}
+const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
+/* The club colour that stands out more against the page background (by brightness and hue distance). */
+function lineColour(c1, c2, bg) {
+  const rgb = h => { const x = String(h || '').replace('#', ''); return x.length === 6 ? [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)) : null; };
+  const b = rgb(bg), d = c => { const a = rgb(c); return a ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : -1; };
+  return d(c2) > d(c1) * 1.6 ? c2 : (c1 || c2 || '#cccccc');
+}
+/* The ladder after each round. A rescheduled game counts in the round it was played with. */
+function positionSteps() {
+  const ms = seasonMatches().filter(m => !isFinal(m)), codes = state.teams.map(t => t.code);
+  const rounds = [...new Set(ms.filter(played).map(m => Number(playRound(m))))].filter(r => r > 0).sort((a, b) => a - b);
+  const st = rounds.map(r => ({ label: 'R' + r, tip: 'After Round ' + r, order: rankLadder(ms.filter(m => Number(playRound(m)) <= r), codes).map(x => x.code) }));
+  st.kind = 'round'; return st;
+}
+function renderPosChart() {
+  const steps = positionSteps(), codes = steps.length ? steps[steps.length - 1].order : [];
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#14148a';
+  const teams = codes.map(c => { const t = team(c); return { code: c, short: c, name: t.short || t.name || c, colour: lineColour(t.colour1, t.colour2, bg) }; });
+  $('posChart').innerHTML = posChart(steps, teams, state.pcHl || '');
+}
 function renderLadder() {
   const rows = currentLadder();
   $('ladder').innerHTML = ladderRows(rows, false);
+  renderPosChart();
   const names = { goalDiff: 'goal difference', goalsFor: 'goals scored', h2hPoints: 'head-to-head points', h2hGoalDiff: 'head-to-head goal difference', h2hGoalsFor: 'head-to-head goals', wins: 'wins', h2hGoalsFor: 'head-to-head goals' };
   $('ladderNote').textContent = 'Level on points: ' + String(state.settings.tiebreakers || '').split(',').map(s => names[s.trim()] || s.trim()).filter(Boolean).join(', then ');
   renderFinals(rows);
@@ -1608,6 +1670,7 @@ setStatus('loading', 'Connecting to your sheet…');
   state.mcp = mcp;
   refresh();
 })();
+$('posChart').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; state.pcHl = state.pcHl === b.dataset.pc ? '' : b.dataset.pc; renderPosChart(); });
 </script>
 
 </body>

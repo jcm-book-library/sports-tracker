@@ -222,6 +222,16 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   check('6 ladder order: points, then wins, then NRR', order[0] === 'SIX' && order[1] === 'REN' && order[order.length - 1] === 'HEA' && order[order.length - 2] === 'SCO', order);
   check('6 top 4 marked Qualifier / Knockout', (await page.$$eval('#ladder tr.q', r => r.length)) === 4 && /Qualifier/i.test((await ladderRow('SIX')).join(' ')) && /Knockout/i.test((await ladderRow('STA')).join(' ')));
   check('6 finals bracket shown under the ladder', (await page.$$eval('.finals .tie', e => e.length)) === 4);
+  {
+    const groups = await page.$$eval('.pc-svg .pc-team', g => g.map(x => x.dataset.pc));
+    check('P position chart: one line per team', groups.length === 8 && new Set(groups).size === 8, groups);
+    const top = await page.$$eval('.pc-svg .pc-lab', t => t.map(x => [x.textContent, +x.getAttribute('y')]).sort((a, b) => a[1] - b[1])[0][0]);
+    check('P end of chart matches the ladder leader', top === await page.evaluate(c => tn(c), order[0]), { top, lead: order[0] });
+    await page.click('.pc-chip[data-pc="SIX"]');
+    check('P tapping a team highlights only its line', (await page.$$eval('.pc-svg .pc-on', g => g.length)) === 1 && (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 7 && (await page.$$eval('.pc-svg .pc-on circle', c => c.length)) >= 2);
+    await page.click('.pc-chip[data-pc="SIX"]');
+    check('P tapping it again shows all', (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 0);
+  }
 
   // ---- 7. all-out rule
   await tab('matches');
@@ -322,6 +332,7 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   await tab('ladder');
   const r1 = await page.$eval('#ladder tbody tr', r => r.innerText.replace(/\s+/g, ' '));
   check('10 past ladder is the official one: Scorchers 1st on 14', /Scorchers/.test(r1) && /\b14\b/.test(r1) && (await page.$eval('#ladderNote', e => e.textContent)) === 'Official final ladder', r1);
+  check('P past season chart covers every match day', (await page.$$eval('.pc-svg .pc-team', g => g.length)) === 8 && (await page.$$eval('.pc-svg text.pc-ax[text-anchor=middle]', t => t.length)) >= 5);
   await tab('history');
   const h25 = await page.$eval('[data-season="2025/26"] [data-k=champ]', e => e.textContent);
   const hru = await page.$eval('[data-season="2025/26"] [data-k=ru]', e => e.textContent);
@@ -331,6 +342,13 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   await page.click('[data-season="2024/25"]');
   check('10 tapping a season opens its Ladder', (await page.inputValue('#seasonSel')) === '2024/25' && (await page.getAttribute('.tab[data-tab=ladder]', 'aria-selected')) === 'true');
 
+  // chart picture for a person to look at: a past season, one team highlighted
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.click('.pc-chip[data-pc="HUR"]');
+  await (await page.$('.pc-svg')).scrollIntoViewIfNeeded();
+  await (await page.$('.pc-svg')).evaluate(e => e.closest('.panel').id = 'pcPanel');
+  await page.locator('#pcPanel').screenshot({ path: path.join(__dirname, 'cricket-position-chart.png') });
+  await page.click('.pc-chip[data-pc="HUR"]');
   // ---- 12. widths (before the final error/DELETE checks so everything is covered)
   await season('2026/27'); await tab('matches');
   await openDetails('BBL16-09'); await openDetails('BBL16-F');

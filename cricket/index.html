@@ -199,6 +199,16 @@ body.signed-out .wrap{display:none}
 .sc-links{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap}
 .linkish{background:none;border:0;padding:4px;font:inherit;font-size:13px;color:var(--accent);text-decoration:underline}
 .linkish[disabled]{color:var(--muted);cursor:default;text-decoration:none}
+.pc-svg{width:100%;max-width:620px;display:block;margin:4px auto 0;color:var(--muted);overflow:visible}
+.pc-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.pc-ax{fill:var(--muted);font-size:9px}
+.pc-lab{font-size:9px;font-weight:700}
+.pc-team{cursor:pointer}.pc-off{opacity:.16}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.pc-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer}
+.pc-chip span{width:9px;height:9px;border-radius:50%}
+.pc-chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pc-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
 </style>
 
 <div id="signCard" hidden>
@@ -295,6 +305,7 @@ body.signed-out .wrap{display:none}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const fmtDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? `${+m[3]} ${MON[+m[2] - 1]}` : ''; };
 const fmtDate = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return `${DOW[d.getUTCDay()]} ${+m[3]} ${MON[+m[2] - 1]} ${m[1].slice(2)}`; };
 const fmtTime = t => { const m = /^(\d\d):(\d\d)/.exec(t || ''); if (!m) return ''; const h = +m[1]; return `${h % 12 || 12}:${m[2]}${h < 12 ? 'am' : 'pm'}`; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -462,13 +473,13 @@ const dataChanged = () => { state.memo = {}; };
 const SLOT = { '1': '1st', '2': '2nd', '3': '3rd', '4': '4th', LQ: 'Loser of Qualifier', WK: 'Winner of Knockout', WQ: 'Winner of Qualifier', WC: 'Winner of Challenger' };
 
 /* ---------- ladder worked out from matches ---------- */
-function computeLadder(season) {
+function computeLadder(season, upTo) {
   const P = { win: +setting('pointsWin', 2), nr: +setting('pointsNR', 1), tie: +setting('pointsTie', 1), loss: +setting('pointsLoss', 0) }, rows = {};
   const get = c => rows[c] || (rows[c] = { code: c, p: 0, w: 0, l: 0, t: 0, nr: 0, pts: 0, rf: 0, bf: 0, ra: 0, bb: 0 });
   for (const m of state.matches) {
     if (m.season !== season || m.stage !== 'League' || !m.home || !m.away) continue;
     const H = get(m.home), A = get(m.away);
-    if (!m.result) continue;
+    if (!m.result || (upTo && m.date > upTo)) continue;
     H.p++; A.p++;
     if (m.result === 'home') { H.w++; A.l++; H.pts += P.win; A.pts += P.loss; }
     else if (m.result === 'away') { A.w++; H.l++; A.pts += P.win; H.pts += P.loss; }
@@ -486,6 +497,53 @@ function computeLadder(season) {
   out.sort((a, b) => b.pts - a.pts || b.w - a.w || b.nrr - a.nrr || tn(a.code).localeCompare(tn(b.code)));
   out.forEach((r, i) => r.pos = i + 1);
   return out;
+}
+/* ---------- Ladder position through the season (shared pattern: same code in every app with a ladder) ----------
+   posChart(steps, teams, hl): steps = [{ label, tip, order: [code, ...] }] (the ladder after each round or match day,
+   1st first); teams = [{ code, short, colour }]; hl = the highlighted code or ''. Returns an inline SVG plus a legend.
+   1st sits at the top. Tap a team in the legend (or its end label) to highlight it; tap again to show all. */
+function posChart(steps, teams, hl) {
+  if (steps.length < 2 || !teams.length) return '<div class="pc-empty">The chart starts once two rounds have results.</div>';
+  const n = teams.length, W = 360, padL = 22, padR = 40, padT = 10, rowH = n > 12 ? 16 : 22, H = padT * 2 + rowH * (n - 1) + 18;
+  const xw = (W - padL - padR) / (steps.length - 1), X = i => padL + i * xw, Y = p => padT + (p - 1) * rowH;
+  const posOf = code => steps.map(s => s.order.indexOf(code) + 1);
+  const every = Math.max(1, Math.ceil(steps.length / 8));
+  let g = '';
+  for (let p = 1; p <= n; p++) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(p)}" y2="${Y(p)}" class="pc-grid"/><text x="${padL - 6}" y="${Y(p) + 3.5}" class="pc-ax" text-anchor="end">${p}</text>`;
+  const lastI = steps.length - 1;
+  steps.forEach((s, i) => { if (i === lastI || (i % every === 0 && lastI - i >= Math.ceil(every * 0.75))) g += `<text x="${X(i)}" y="${H - 3}" class="pc-ax" text-anchor="middle">${esc(s.label)}</text>`; });
+  const ordered = [...teams].sort((a, b) => (a.code === hl) - (b.code === hl));
+  for (const t of ordered) {
+    const ps = posOf(t.code), on = !hl || t.code === hl, pts = ps.map((p, i) => p ? `${X(i).toFixed(1)},${Y(p)}` : null).filter(Boolean).join(' ');
+    if (!pts) continue;
+    const last = ps[ps.length - 1];
+    g += `<g class="pc-team${hl ? (t.code === hl ? ' pc-on' : ' pc-off') : ''}" data-pc="${esc(t.code)}"><polyline points="${pts}" fill="none" stroke="${esc(t.colour)}" stroke-width="${t.code === hl ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (t.code === hl) ps.forEach((p, i) => { if (p) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p)}" r="3.2" fill="${esc(t.colour)}"><title>${esc(steps[i].tip || steps[i].label)}: ${p}${ord(p)}</title></circle>`; });
+    if (last) g += `<text x="${W - padR + 6}" y="${Y(last) + 3.5}" class="pc-lab" fill="${on ? esc(t.colour) : 'currentColor'}">${esc(t.short)}</text>`;
+    g += '</g>';
+  }
+  const legend = teams.map(t => `<button type="button" class="pc-chip${t.code === hl ? ' on' : ''}" data-pc="${esc(t.code)}" aria-pressed="${t.code === hl}"><span style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</button>`).join('');
+  return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ladder position after each ${esc(steps.kind || 'round')}">${g}</svg><div class="pc-legend">${legend}</div>`;
+}
+const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
+/* The club colour that stands out more against the page background (by brightness and hue distance). */
+function lineColour(c1, c2, bg) {
+  const rgb = h => { const x = String(h || '').replace('#', ''); return x.length === 6 ? [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)) : null; };
+  const b = rgb(bg), d = c => { const a = rgb(c); return a ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : -1; };
+  return d(c2) > d(c1) * 1.6 ? c2 : (c1 || c2 || '#cccccc');
+}
+/* The ladder after each match day of a season (BBL has no rounds). */
+function positionSteps(season) {
+  const days = [...new Set(state.matches.filter(m => m.season === season && m.stage === 'League' && m.result && m.date).map(m => m.date))].sort();
+  const st = days.map(d => ({ label: fmtDay(d), tip: 'After ' + fmtDay(d), order: computeLadder(season, d).map(r => r.code) }));
+  st.kind = 'match day'; return st;
+}
+function positionPanel(season) {
+  const steps = positionSteps(season), codes = steps.length ? steps[steps.length - 1].order : [];
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#13221a';
+  const teams = codes.map(c => { const t = teamOf(c) || {}; return { code: c, short: t.short || c, colour: lineColour(t.colour1, t.colour2, bg) }; });
+  const note = isPast(season) ? 'Worked out from the results we have' : 'After each match day';
+  return `<div class="panel"><div class="panel-head"><h2>Ladder position</h2><span class="muted" style="font-size:12.5px">${note}</span></div>${posChart(steps, teams, state.pcHl || '')}</div>`;
 }
 const ladderOf = season => state.memo['L' + season] || (state.memo['L' + season] = computeLadder(season));
 
@@ -801,7 +859,7 @@ function renderLadder() {
       <td>${s(r.p)}</td><td>${s(r.w)}</td><td>${s(r.l)}</td>${hasT ? `<td>${s(r.t)}</td>` : ''}<td>${s(r.nr)}</td>${hasBp ? `<td>${s(r.bp)}</td>` : ''}<td class="pts">${s(r.pts)}</td><td>${fmtNrr(r.nrr)}</td></tr>`;
   }).join('');
   $('view-ladder').innerHTML = `<div class="panel"><div class="panel-head"><h2>Ladder ${esc(season)}</h2><span class="muted" style="font-size:12.5px" id="ladderNote">${esc(note)}</span></div>
-    ${rows.length ? `<table class="t" id="ladder"><thead>${th}</thead><tbody>${body}</tbody></table>` : '<div class="empty">No ladder for this season yet.</div>'}</div>${finalsHtml(season)}`;
+    ${rows.length ? `<table class="t" id="ladder"><thead>${th}</thead><tbody>${body}</tbody></table>` : '<div class="empty">No ladder for this season yet.</div>'}</div>${positionPanel(season)}${finalsHtml(season)}`;
 }
 
 /* ---------- Stats ---------- */
@@ -861,6 +919,7 @@ function renderHistory() {
   });
   $('view-history').innerHTML = `<div class="hlist">${rows.join('')}</div><p class="fine">History from Cricsheet (cricsheet.org) and Wikipedia. Some 2011/12–2015/16 games are missing, so all-time stats for those seasons are a little short; the ladders are the official ones.</p>`;
 }
+$('view-ladder').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; state.pcHl = state.pcHl === b.dataset.pc ? '' : b.dataset.pc; renderLadder(); });
 $('view-history').addEventListener('click', e => { const b = e.target.closest('[data-season]'); if (!b) return; state.season = b.dataset.season; state.tab = 'ladder'; paint(); });
 
 /* ---------- screen ---------- */

@@ -44,6 +44,10 @@ The owner keeps adding detail to each sport, so every matchday/round card follow
 - Which cards are open is remembered while the page is open (`state.open`), so saving never snaps them shut.
 - Keep layouts symmetrical (home left, away right, labels centred) and test at 360px, 390px and 1280px with no sideways scrolling.
 
+## Every ladder gets a position chart (owner's standard, 28 Nov 2026)
+
+Any competition with a ladder or championship table shows **ladder position after each round** (or match day, or race) as a line graph: 1st at the top, one line per team in its colours, tap a team to highlight it. Copy `posChart()` and `lineColour()` from `apps/cricket/index.html` (plain SVG, no library) and add a test. Live in Big Bash and A-League; Formula E (drivers and teams) still to add in its own session.
+
 ## Goal scorers and other event lists (A-League first, NRL next)
 
 - Scorers are kept as plain text on the Matches row (`homeScorers`, `awayScorers`), one tidy line per side, pasted from the competition website. The app reads them with `parseScorers()`; saving writes the cleaned-up text, so one cell edit fixes a mistake and nothing is ever deleted.
