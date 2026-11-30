@@ -297,6 +297,13 @@ h1{font-weight:900;letter-spacing:-.01em} h2{font-weight:800}
 .pc-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer}
 .pc-chip span{width:9px;height:9px;border-radius:50%}
 .pc-chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pc-all{color:var(--muted);border-style:dashed}
+.pc-hint{color:var(--muted);font-size:12.5px;text-align:center;margin-top:6px}
+.pc-cmp{width:100%;max-width:620px;margin:10px auto 0;border-collapse:collapse;font-size:13px}
+.pc-cmp th,.pc-cmp td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.pc-cmp th{color:var(--muted);font-weight:600;font-size:11.5px}
+.pc-cmp .l{text-align:left}
+.pc-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .pc-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
 </style>
 
@@ -820,11 +827,13 @@ function ladderRows(rows, mini) {
 function renderMiniLadder() { $('miniLadder').innerHTML = ladderRows(currentLadder(), true); }
 
 /* ---------- Ladder position through the season (shared pattern: same code in every app with a ladder) ----------
-   posChart(steps, teams, hl): steps = [{ label, tip, order: [code, ...] }] (the ladder after each round or match day,
-   1st first); teams = [{ code, short, colour }]; hl = the highlighted code or ''. Returns an inline SVG plus a legend.
-   1st sits at the top. Tap a team in the legend (or its end label) to highlight it; tap again to show all. */
-function posChart(steps, teams, hl) {
+   posChart(steps, teams, sel): steps = [{ label, tip, order: [code, ...] }] (the ladder after each round or match day,
+   1st first); teams = [{ code, short, colour }]; sel = the codes picked to compare ([] = none). Returns an inline SVG plus a legend.
+   1st sits at the top. Every team is always drawn; tap teams in the legend (or their lines) to pick one or more and compare them. */
+function posChart(steps, teams, sel) {
   if (steps.length < 2 || !teams.length) return '<div class="pc-empty">The chart starts once two rounds have results.</div>';
+  sel = (sel || []).filter(c => teams.some(t => t.code === c));
+  const isOn = c => sel.includes(c), any = sel.length > 0;
   const n = teams.length, W = 360, padL = 22, padR = 40, padT = 10, rowH = n > 12 ? 16 : 22, H = padT * 2 + rowH * (n - 1) + 18;
   const xw = (W - padL - padR) / (steps.length - 1), X = i => padL + i * xw, Y = p => padT + (p - 1) * rowH;
   const posOf = code => steps.map(s => s.order.indexOf(code) + 1);
@@ -833,19 +842,26 @@ function posChart(steps, teams, hl) {
   for (let p = 1; p <= n; p++) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(p)}" y2="${Y(p)}" class="pc-grid"/><text x="${padL - 6}" y="${Y(p) + 3.5}" class="pc-ax" text-anchor="end">${p}</text>`;
   const lastI = steps.length - 1;
   steps.forEach((s, i) => { if (i === lastI || (i % every === 0 && lastI - i >= Math.ceil(every * 0.75))) g += `<text x="${X(i)}" y="${H - 3}" class="pc-ax" text-anchor="middle">${esc(s.label)}</text>`; });
-  const ordered = [...teams].sort((a, b) => (a.code === hl) - (b.code === hl));
+  const ordered = [...teams].sort((a, b) => isOn(a.code) - isOn(b.code));   // picked teams drawn last, on top
   for (const t of ordered) {
-    const ps = posOf(t.code), on = !hl || t.code === hl, pts = ps.map((p, i) => p ? `${X(i).toFixed(1)},${Y(p)}` : null).filter(Boolean).join(' ');
+    const ps = posOf(t.code), on = isOn(t.code), pts = ps.map((p, i) => p ? `${X(i).toFixed(1)},${Y(p)}` : null).filter(Boolean).join(' ');
     if (!pts) continue;
     const last = ps[ps.length - 1];
-    g += `<g class="pc-team${hl ? (t.code === hl ? ' pc-on' : ' pc-off') : ''}" data-pc="${esc(t.code)}"><polyline points="${pts}" fill="none" stroke="${esc(t.colour)}" stroke-width="${t.code === hl ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if (t.code === hl) ps.forEach((p, i) => { if (p) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p)}" r="3.2" fill="${esc(t.colour)}"><title>${esc(steps[i].tip || steps[i].label)}: ${p}${ord(p)}</title></circle>`; });
-    if (last) g += `<text x="${W - padR + 6}" y="${Y(last) + 3.5}" class="pc-lab" fill="${on ? esc(t.colour) : 'currentColor'}">${esc(t.short)}</text>`;
+    g += `<g class="pc-team${any ? (on ? ' pc-on' : ' pc-off') : ''}" data-pc="${esc(t.code)}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke"/><polyline points="${pts}" fill="none" stroke="${esc(t.colour)}" stroke-width="${on ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (on) ps.forEach((p, i) => { if (p) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p)}" r="3.2" fill="${esc(t.colour)}"><title>${esc(t.name || t.short)}, ${esc(steps[i].tip || steps[i].label)}: ${p}${ord(p)}</title></circle>`; });
+    if (last) g += `<text x="${W - padR + 6}" y="${Y(last) + 3.5}" class="pc-lab" fill="${!any || on ? esc(t.colour) : 'currentColor'}">${esc(t.short)}</text>`;
     g += '</g>';
   }
-  const legend = teams.map(t => `<button type="button" class="pc-chip${t.code === hl ? ' on' : ''}" data-pc="${esc(t.code)}" aria-pressed="${t.code === hl}"><span style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</button>`).join('');
-  return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ladder position after each ${esc(steps.kind || 'round')}">${g}</svg><div class="pc-legend">${legend}</div>`;
+  const legend = teams.map(t => `<button type="button" class="pc-chip${isOn(t.code) ? ' on' : ''}" data-pc="${esc(t.code)}" aria-pressed="${isOn(t.code)}"><span style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</button>`).join('')
+    + (any ? '<button type="button" class="pc-chip pc-all" data-pc="">Show all</button>' : '');
+  // Picked teams side by side: where they are now, their best and worst, and the most rounds spent in the top half.
+  const cmp = !any ? '<div class="pc-hint">Tap teams to compare them.</div>' : `<table class="pc-cmp"><thead><tr><th class="l">Team</th><th>Now</th><th>Best</th><th>Worst</th><th>Top ${Math.ceil(n / 2)}</th></tr></thead><tbody>${
+    sel.map(c => { const t = teams.find(x => x.code === c), ps = posOf(c).filter(Boolean), now = ps[ps.length - 1];
+      return `<tr><td class="l"><span class="pc-dot" style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</td><td>${now}${ord(now)}</td><td>${Math.min(...ps)}${ord(Math.min(...ps))}</td><td>${Math.max(...ps)}${ord(Math.max(...ps))}</td><td>${ps.filter(p => p <= Math.ceil(n / 2)).length} of ${ps.length}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ladder position after each ${esc(steps.kind || 'round')}">${g}</svg><div class="pc-legend">${legend}</div>${cmp}`;
 }
+/* Tap handler: a team chip or line adds or removes that team; "Show all" clears the picks. */
+const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
 const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
 /* The club colour that stands out more against the page background (by brightness and hue distance). */
 function lineColour(c1, c2, bg) {
@@ -864,7 +880,7 @@ function renderPosChart() {
   const steps = positionSteps(), codes = steps.length ? steps[steps.length - 1].order : [];
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#14148a';
   const teams = codes.map(c => { const t = team(c); return { code: c, short: c, name: t.short || t.name || c, colour: lineColour(t.colour1, t.colour2, bg) }; });
-  $('posChart').innerHTML = posChart(steps, teams, state.pcHl || '');
+  $('posChart').innerHTML = posChart(steps, teams, state.pcSel || []);
 }
 function renderLadder() {
   const rows = currentLadder();
@@ -1670,7 +1686,7 @@ setStatus('loading', 'Connecting to your sheet…');
   state.mcp = mcp;
   refresh();
 })();
-$('posChart').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; state.pcHl = state.pcHl === b.dataset.pc ? '' : b.dataset.pc; renderPosChart(); });
+$('posChart').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; state.pcSel = pcToggle(state.pcSel, b.dataset.pc); renderPosChart(); });
 </script>
 
 </body>

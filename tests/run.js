@@ -296,10 +296,11 @@ fs.writeFileSync(path.join(__dirname, 'page.html'), doc);
     const demo = await page.evaluate(() => { const codes = state.teams.map(t => t.code), rot = k => codes.map((_, i) => codes[(i + k) % codes.length]);
       const steps = [{ label: 'R1', order: rot(0) }, { label: 'R2', order: rot(1) }, { label: 'R3', order: rot(2) }];
       const teams = codes.map(c => ({ code: c, short: c, colour: '#ffcc00' }));
-      const box = document.createElement('div'); box.innerHTML = posChart(steps, teams, codes[0]);
+      const box = document.createElement('div'); box.innerHTML = posChart(steps, teams, [codes[0]]); const two = document.createElement('div'); two.innerHTML = posChart(steps, teams, [codes[0], codes[1]]);
       return { lines: box.querySelectorAll('.pc-team').length, on: box.querySelectorAll('.pc-on').length, dots: box.querySelectorAll('.pc-on circle').length, n: codes.length,
-        firstY: +box.querySelector(`.pc-lab`).getAttribute('y') }; });
+        twoOn: two.querySelectorAll('.pc-on').length, twoRows: two.querySelectorAll('.pc-cmp tbody tr').length }; });
     check('position chart: draws every club, highlights one with a dot per round', demo.lines === demo.n && demo.on === 1 && demo.dots === 3, demo);
+    check('position chart: two clubs picked to compare', demo.twoOn === 2 && demo.twoRows === 2, demo);
   }
   for (const tab of ['ladder', 'results', 'stats', 'history']) {
     await page.click(`#tab-${tab}`);

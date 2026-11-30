@@ -35,5 +35,5 @@ Read `docs/START-HERE.md` and `CLAUDE.md` first. This file is where the cricket 
 
 ## Next
 
-- Logos: this app has no Google sign-in, so Drive logos would need Supabase Storage or a Google sign-in. Colour dots for now.
+- Logos: private Supabase bucket `logos` (`supabase/storage/01-logos.sql`), folder `cricket`, files named by team code (`STR.png`). The app lists the folder after loading and swaps colour dots for logos; a `logo` value on a team overrides the file name. Waiting for the owner to upload files.
 - WBBL is not planned. Tests later, if wanted.
