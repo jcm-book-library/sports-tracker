@@ -247,7 +247,7 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
     const groups = await page.$$eval('.pc-svg .pc-team', g => g.map(x => x.dataset.pc));
     check('P position chart: one line per team', groups.length === 8 && new Set(groups).size === 8, groups);
     const top = await page.$$eval('.pc-svg .pc-lab', t => t.map(x => [x.textContent, +x.getAttribute('y')]).sort((a, b) => a[1] - b[1])[0][0]);
-    check('P end of chart matches the ladder leader', top === await page.evaluate(c => tn(c), order[0]), { top, lead: order[0] });
+    check('P end of chart matches the ladder leader', top === order[0], { top, lead: order[0] });
     await page.click('.pc-chip[data-pc="SIX"]');
     check('P tapping a team highlights only its line', (await page.$$eval('.pc-svg .pc-on', g => g.length)) === 1 && (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 7 && (await page.$$eval('.pc-svg .pc-on circle', c => c.length)) >= 2);
     await page.click('.pc-chip[data-pc="SIX"]');
@@ -342,10 +342,10 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   // ---- Stats
   await tab('stats');
   const st = await text('#view-stats');
-  check('S stats page renders tables', /Team records/.test(st) && /Highest totals/.test(st) && /Biggest wins by runs/.test(st) && /Toss winner won/.test(st));
+  check('S stats page renders tables', /Team records/i.test(st) && /Highest totals/i.test(st) && /Biggest wins by runs/i.test(st) && /Toss winner won/i.test(st));
   await page.click('#view-stats [data-all="1"]');
   const stAll = await text('#view-stats');
-  check('S stats all seasons includes older games', /Highest totals/.test(stAll) && (await page.$$eval('#recTable tbody tr', r => r.length)) === 8);
+  check('S stats all seasons includes older games', /Highest totals/i.test(stAll) && (await page.$$eval('#recTable tbody tr', r => r.length)) === 8);
   const pTotal = await page.$$eval('#recTable tbody tr td:nth-child(2)', c => c.reduce((a, x) => a + (+x.textContent), 0));
   check('S all-seasons records cover hundreds of games', pTotal > 1000, pTotal);
   await page.click('#view-stats [data-all="0"]');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#13221a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,15 +18,17 @@
 <!-- Built from apps/cricket/index.html by tools/build_pages.py. Edit the source, not this file. -->
 <title>Big Bash Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Roboto:wght@400;500;700&display=swap">
 <style>
-/* Big Bash League tracker. Dark green-black page, gold accent, team colours as dots and stripes.
+/* Big Bash League tracker, in the look of the BBL site: black page, dark tiles with a cut corner,
+   bold italic capitals, neon lime and pink accents, club logos (colour dots until a logo loads).
    Data lives in Supabase (schema cricket); sign-in is shared with the owner's other apps. */
 :root{
-  --bg:#13221a; --surface:#1a3024; --raise:#223d2e; --line:#31553f;
-  --fg:#ffffff; --muted:#a9c4b5; --accent:#f2c230; --accent-ink:#13221a; --danger:#ff8f85; --ok:#6fd49a;
+  --bg:#000000; --surface:#1c1c1c; --raise:#272727; --line:#3a3a3a;
+  --fg:#ffffff; --muted:#b5b5b5; --accent:#e4ff1a; --accent-ink:#000000; --pink:#ff2a7f; --purple:#7b2ff7; --danger:#ff6b6b; --ok:#57e389;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --cut:14px;
   --body:"Roboto",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --score:"Nunito",ui-rounded,system-ui,sans-serif;
+  --score:"Barlow Condensed","Arial Narrow",sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -137,7 +139,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t td.pts{font-weight:700}
 .t .tn{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
 .t .tn small{display:block;font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;font-weight:500}
-.t tr.q td{background:rgba(242,194,48,.08)}
+.t tr.q td{background:rgba(228,255,26,.06)}
 .t tr.q td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .t tr.cut td{border-bottom:2px dashed var(--accent)}
 @media (max-width:420px){.t{font-size:13px}.t th,.t td{padding-inline:3px}.t th{font-size:10px;letter-spacing:0}}
@@ -218,6 +220,44 @@ body.signed-out .wrap{display:none}
 .pc-cmp .l{text-align:left}
 .pc-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .pc-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+
+/* ---------- BBL look ---------- */
+body{background:
+  linear-gradient(120deg,transparent 0 78%,rgba(255,42,127,.18) 78% 79%,transparent 79% 81%,rgba(255,42,127,.14) 81% 82%,transparent 82%) fixed,
+  var(--bg)}
+h1,h2,.dh,.tab,.fx-meta,.eyebrow,.stage,.pc-chip,.btn-primary{font-family:var(--display);font-style:italic;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(30px,7vw,44px);font-weight:800;line-height:1}
+h2{font-size:21px;font-weight:800}
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:.04em}
+header{position:relative;padding-bottom:16px}
+header::after{content:"";position:absolute;left:0;bottom:0;width:min(260px,60%);height:8px;
+  background:repeating-linear-gradient(-55deg,var(--accent) 0 7px,transparent 7px 14px)}
+.tabs{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.tab{border-radius:0;font-size:17px;font-weight:800;color:var(--fg)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.panel,.fx,.empty{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%)}
+.panel{background:var(--surface);border-color:#2c2c2c}
+.fx{background:var(--surface);border-color:#2c2c2c}
+.fx::before{height:5px}
+.fx-meta{font-size:15px;font-weight:800;color:var(--muted)}
+.dh{font-size:18px;font-weight:800;color:var(--accent);margin-top:22px}
+.btn,.link,select,input,textarea{border-radius:0}
+.btn-primary{font-size:16px;font-weight:800;padding:7px 16px}
+.sc{font-weight:800;font-style:italic;font-size:30px}
+.sci input{font-family:var(--score);font-style:italic;font-weight:800;font-size:22px}
+.ovi input{font-family:var(--score);font-style:italic}
+/* club tiles on the cards: logo above the name, as on the BBL site */
+.inn .tm{flex-direction:column;gap:4px;font-size:15px}
+.inn .logo{width:52px;height:52px}
+.inn .crest{width:22px;height:22px;margin:15px 0}
+.vs{font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;padding-top:30px}
+.t .logo{width:28px;height:28px}
+.t .tn{gap:9px}
+.t .tn small{color:var(--accent);font-family:var(--display);font-style:italic;font-weight:800;font-size:12px}
+.t tr.q td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.t tr.cut td{border-bottom:2px dashed var(--pink)}
+.pc-chip{border-radius:0;font-size:14px;font-weight:800}
+.pc-chip.on{background:var(--accent);color:#000;border-color:var(--accent)}
 </style>
 
 <div id="signCard" hidden>
@@ -560,7 +600,7 @@ function positionSteps(season) {
 function positionPanel(season) {
   const steps = positionSteps(season), codes = steps.length ? steps[steps.length - 1].order : [];
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#13221a';
-  const teams = codes.map(c => { const t = teamOf(c) || {}; return { code: c, short: t.short || c, colour: lineColour(t.colour1, t.colour2, bg) }; });
+  const teams = codes.map(c => { const t = teamOf(c) || {}; return { code: c, short: c, name: t.short || t.name || c, colour: lineColour(t.colour1, t.colour2, bg) }; });
   const note = isPast(season) ? 'Worked out from the results we have' : 'After each match day';
   return `<div class="panel"><div class="panel-head"><h2>Ladder position</h2><span class="muted" style="font-size:12.5px">${note}</span></div>${posChart(steps, teams, state.pcSel || [])}</div>`;
 }
@@ -873,8 +913,8 @@ function renderLadder() {
   const hasT = rows.some(r => r.t), hasBp = rows.some(r => r.bp);
   const th = `<tr><th class="l">#</th><th class="l">Team</th><th>P</th><th>W</th><th>L</th>${hasT ? '<th>T</th>' : ''}<th>NR</th>${hasBp ? '<th>BP</th>' : ''}<th>Pts</th><th>NRR</th></tr>`;
   const body = rows.map((r, i) => {
-    const q = !official && i < 4, tag = q ? (i < 2 ? 'Qualifier' : 'Knockout') : '';
-    return `<tr data-code="${esc(r.code)}" class="${q ? 'q' : ''}${!official && i === 3 ? ' cut' : ''}"><td class="l">${r.pos}</td><td class="l"><div class="tn">${dot(r.code)}<span>${esc(tn(r.code))}${tag ? `<small>${tag}</small>` : ''}</span></div></td>
+    const started = rows.some(x => x.p), q = !official && started && i < 4, tag = q ? (i < 2 ? 'Qualifier' : 'Knockout') : '';
+    return `<tr data-code="${esc(r.code)}" class="${q ? 'q' : ''}${q && i === 3 ? ' cut' : ''}"><td class="l">${r.pos}</td><td class="l"><div class="tn">${dot(r.code)}<span>${esc(tn(r.code))}${tag ? `<small>${tag}</small>` : ''}</span></div></td>
       <td>${s(r.p)}</td><td>${s(r.w)}</td><td>${s(r.l)}</td>${hasT ? `<td>${s(r.t)}</td>` : ''}<td>${s(r.nr)}</td>${hasBp ? `<td>${s(r.bp)}</td>` : ''}<td class="pts">${s(r.pts)}</td><td>${fmtNrr(r.nrr)}</td></tr>`;
   }).join('');
   $('view-ladder').innerHTML = `<div class="panel"><div class="panel-head"><h2>Ladder ${esc(season)}</h2><span class="muted" style="font-size:12.5px" id="ladderNote">${esc(note)}</span></div>
