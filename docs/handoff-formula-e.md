@@ -2,7 +2,19 @@
 
 Read `docs/START-HERE.md` and `CLAUDE.md` first. This file is where the Formula E work stands.
 
-## Where things stand (1 Nov 2026)
+## Supabase (30 Nov 2026): read this first
+
+- **Data is in Supabase**, schema `formula_e` (`supabase/formula-e/01-schema.sql`, tested by `tests/sql/formula-e.sh`): one table per old sheet tab, column for column (camelCase headers become snake_case; `updatedAt` is `saved_at`; App Settings `what it does` is `about`). Y/N cells are true/false, numbers are numbers, car numbers stay text. Owner-only lock, no delete grant.
+- **Data layer:** `sbSheet` in `apps/race/index.html` answers the same three calls the app made to the sheet (read a range, change cells in one row, append rows), so the screens and the find-then-write checks are unchanged. A "row number" maps to `row_id` from the latest read of that tab; every write path re-reads first.
+- **One-time copy:** with Supabase empty, the app shows **Copy sheet into Supabase** (Google sign-in, reads all 11 tabs, refuses on duplicate ids, unknown columns or bad cells, inserts, reads back and compares every row). **Check against the sheet** in the footer re-runs the comparison, read-only. After that the sheet is an archive and falls behind as results are entered.
+- **claude.ai copy** still reads the old sheet and is read-only (`state.frozen`). The website is the app.
+- **Logos:** private bucket `logos`, folder `formula-e`, file names from `team_lineage.logo`. Background removal and the browser cache as before. The Drive loader remains only for the frozen claude.ai copy.
+- **Position chart** (drivers and teams) under the Standings grid: position after each race with results, running points, ties split by the final table's order.
+- **Calendar fixed 30 Nov** (FIA update of 12 Nov): Mexico City 16 Jan is round 1; Austin 2, Miami 3, São Paulo 4, Sanya 5 (3 Apr), Jeddah 6–7 (16–17 Apr). Race ids are permanent, so Jeddah keeps `2627-R01`/`R02` with rounds 6/7. Backup tab `Races backup 2026-11-30`.
+- **Tests:** `tests/race.js` (Sheets mode, 265, uses `window.__RACE_SHEET_WRITES` to lift the read-only lock), `tests/race-supabase.js` (Supabase mode, copy, check, saves, driver change, logos, chart; 58), seed shared in `tests/race-seed.js`.
+- **F1:** same app; copy the SQL with `formula_e` replaced by `f1`, and make `SB.schema` / `SB.logos` follow the competition.
+
+## Where things stood (1 Nov 2026)
 
 - **App built (Stage 1)**: `apps/race/index.html`, Pages copy `formula-e/`, test `tests/race.js`. Pages: Races, Standings (Drivers / Teams / Manufacturers), Stats (Drivers / Teams), History, with a season switcher (past seasons read-only).
 - **Sheet filled for 2026/27** from Wikipedia: 21-round calendar (first race of each double-header is the 30-minute "E-Prix Unleashed"), 19 drivers with numbers (Jaguar's second seat, Lola and the unnamed Porsche customer team still TBA), powertrains, placeholder team colours. Backups of `Races`, `Teams`, `Lineups`, `Seasons` were made first (`… backup 2026-11-01`).

@@ -15,7 +15,7 @@ Live site (GitHub Pages, from `main`): https://jcm-book-library.github.io/sports
 | `apps/hub/index.html` | Home page. Add each competition to its `COMPS` list (set `href` once the app exists). |
 | `apps/team-match/index.html` | Team-v-team competitions. Live: A-League Men. Next: NRL, AFL, European football. |
 | `apps/tournament/index.html` | Pool-and-knockout tournaments. Live: Rugby League World Cup (men and women). |
-| `apps/race/index.html` | Motorsport. Live: Formula E (moving to Supabase next). Next: F1 (same app, on Supabase). See `docs/handoff-formula-e.md`. |
+| `apps/race/index.html` | Motorsport. Live: Formula E (on Supabase since Dec 2026). Next: F1 (same app, on Supabase). See `docs/handoff-formula-e.md`. |
 | `apps/cricket/index.html` | Cricket. Live: Big Bash League (first app on Supabase, schema `cricket`; see `docs/handoff-cricket.md`). Tests could join later. |
 | `tools/build_pages.py` | Builds the GitHub Pages copy of every app. Run it after any app change. |
 | `index.html`, `a-league/`, `world-cup/`, `formula-e/` | Built output. Never edit by hand. Each folder has its own `manifest.webmanifest` so it can be saved to a phone home screen. |
@@ -96,6 +96,6 @@ One session per sport or league works well, as long as sessions don't step on ea
 |---|---|---|
 | A-League Men 2026/27 | `apps/team-match` | Live: fixtures, ladder, results, stats, half-time scores, goal scorers (top scorers, who scores first, goals by minute), club logos from Drive. |
 | Rugby League World Cup 2026 | `apps/tournament` | Live: men's and women's, goal kicking, half-time. No scorer lists, by design. Finishes 15 Nov. |
-| Formula E | `apps/race` | Built (Stages 1–2): race cards with tap-in and paste entry, tags and penalties, standings grids, stats, compare, history. Season starts 18 Dec 26. See `docs/handoff-formula-e.md`. |
+| Formula E | `apps/race` | Built (Stages 1–2): race cards with tap-in and paste entry, tags and penalties, standings grids, stats, compare, history. On Supabase, with the championship position chart. Season starts 16 Jan 27 (Mexico City). See `docs/handoff-formula-e.md`. |
 | Big Bash League 2026/27 | `apps/cricket` | Built: fixtures, results, ladder with NRR, finals, stats, history from 2011/12. Data in Supabase. See `docs/handoff-cricket.md`. |
 | NRL (and NRLW), AFL, F1, European football | | Planned. NRL first (season starts 28 Feb 2027). See the hub for dates. |

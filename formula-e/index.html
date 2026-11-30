@@ -348,7 +348,78 @@ dialog[open]{display:flex;flex-direction:column}
 .bt,.bl{position:absolute;font:800 7.5px/1.2 var(--num);padding:0 2px}
 .bt{top:1px;right:1px;background:#e8a33a;color:#111}
 .bl{bottom:1px;left:1px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+
+/* Supabase sign-in card (same as the other apps) */
+body.signed-out .wrap{display:none}
+#signCard{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:var(--bg)}
+.sc-card{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);padding:26px 22px 20px;display:grid;gap:14px;min-width:0}
+.sc-card h2{font-size:16px;text-align:center}
+.sc-brand{text-align:center}
+.sc-card form{display:grid;gap:10px;min-width:0}
+.sc-card label{font-size:12.5px;color:var(--muted)}
+.sc-card input{width:100%;font-size:16px;padding:10px 12px}
+.sc-card input:focus{border-color:var(--violet);outline:none}
+.sc-card .btn{min-height:42px;font-size:15px}
+#scCode{font-size:26px;letter-spacing:.4em;text-align:center;padding-left:calc(12px + .4em)}
+.sc-sub{margin:0;text-align:center;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.sc-msg{margin:0;min-height:1.3em;text-align:center;font-size:13.5px;color:var(--muted)}
+.sc-msg[data-kind="err"]{color:var(--red)}
+.sc-links{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap}
+.linkish{background:none;border:0;padding:4px;font:inherit;font-size:13px;color:var(--violet);text-decoration:underline}
+.linkish[disabled]{color:var(--muted);cursor:default;text-decoration:none}
+.appfoot{margin-top:22px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);text-align:center}
+.copylog{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);text-align:left}
+.copylog li{padding:3px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.copylog li.bad{color:var(--red)}
+
+/* championship position chart (the shared posChart from Big Bash) */
+.pcbox{margin-top:16px}
+.pc-svg{width:100%;max-width:720px;display:block;margin:4px auto 0;color:var(--muted);overflow:visible}
+.pc-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.pc-ax{fill:var(--muted);font-size:9px}
+.pc-lab{font-size:9px;font-weight:700}
+.pc-team{cursor:pointer}.pc-off{opacity:.16}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.pc-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer}
+.pc-chip span{width:9px;height:9px;border-radius:50%}
+.pc-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pc-all{color:var(--muted);border-style:dashed}
+.pc-hint{color:var(--muted);font-size:12.5px;text-align:center;margin-top:6px}
+.pc-cmp{width:100%;max-width:620px;margin:10px auto 0;border-collapse:collapse;font-size:13px}
+.pc-cmp th,.pc-cmp td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.pc-cmp th{color:var(--muted);font-weight:600;font-size:11.5px}
+.pc-cmp .l{text-align:left}
+.pc-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.pc-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
 </style>
+
+<div id="signCard" hidden>
+  <div class="sc-card" role="main">
+    <div class="sc-brand"><div class="eyebrow">Formula E Tracker</div></div>
+    <h2 id="scTitle">Sign in with your email</h2>
+    <form id="scEmailForm" novalidate>
+      <label for="scEmail">Email</label>
+      <input id="scEmail" type="email" inputmode="email" autocomplete="username email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+      <button class="btn btn-primary" type="submit" id="scSend">Send code</button>
+    </form>
+    <form id="scCodeForm" novalidate hidden>
+      <p class="sc-sub">We sent a code to <b id="scSentTo"></b>. It can take a minute to arrive.</p>
+      <label for="scCode">6-digit code</label>
+      <input id="scCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" placeholder="000000">
+      <button class="btn btn-primary" type="submit" id="scGo">Sign in</button>
+      <div class="sc-links"><button class="linkish" type="button" id="scResend" disabled>Resend code</button><button class="linkish" type="button" id="scBack">Use a different email</button></div>
+    </form>
+    <form id="scPwForm" novalidate hidden>
+      <label for="scPwEmail">Email</label>
+      <input id="scPwEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="scPw">Password</label>
+      <input id="scPw" type="password" autocomplete="current-password">
+      <button class="btn btn-primary" type="submit" id="scPwGo">Sign in</button>
+    </form>
+    <p class="sc-msg" id="scMsg" role="alert"></p>
+    <div class="sc-links"><button class="linkish" type="button" id="scAlt">Use password instead</button></div>
+  </div>
+</div>
 
 <div class="wrap">
   <header>
@@ -378,6 +449,16 @@ dialog[open]{display:flex;flex-direction:column}
     <button class="btn btn-primary" id="setupGo" type="button">Use this sheet</button>
   </section>
 
+  <section class="card setup" id="copyPanel" hidden aria-labelledby="copyTtl">
+    <div class="eyebrow">One time only</div>
+    <h2 id="copyTtl">Copy your Formula E sheet into Supabase</h2>
+    <p>Supabase has no Formula E data yet. Paste your Formula E Google Sheet link and press Copy. The app reads every tab (it changes nothing in the sheet), copies it across, then reads it back and checks every row. Google asks you to sign in first.</p>
+    <input id="copyLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" aria-label="Google Sheet link">
+    <button class="btn btn-primary" id="copyGo" type="button">Copy sheet into Supabase</button>
+    <div class="rc-msg" id="copyMsg" role="status" style="text-align:left"></div>
+    <ul class="copylog" id="copyLog"></ul>
+  </section>
+
   <div id="app" hidden>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" id="tab-races" data-tab="races" aria-selected="true">Races</button>
@@ -399,6 +480,7 @@ dialog[open]{display:flex;flex-direction:column}
       <div class="subtabs" id="stSub"></div>
       <div class="legend" id="stLegend"></div>
       <div class="gbox" id="stGrid"></div>
+      <div class="card pcbox" id="stPos" hidden></div>
     </section>
 
     <section id="p-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
@@ -421,6 +503,16 @@ dialog[open]{display:flex;flex-direction:column}
       <p class="foot">Your original season tabs stay in the sheet untouched.</p>
     </section>
   </div>
+
+  <footer class="appfoot" id="appFoot" hidden>
+    <span id="whoLine"></span>
+    <button class="linkish" type="button" id="checkBtn">Check against the sheet</button>
+    <button class="linkish" type="button" id="signOutBtn">Sign out</button>
+  </footer>
+  <dialog id="ckDlg" aria-labelledby="ckTitle">
+    <div class="dlg-head"><h2 id="ckTitle">Check against the sheet</h2><button class="btn" type="button" id="ckClose">Close</button></div>
+    <div class="dlg-body one"><p class="rc-msg" id="ckMsg" style="text-align:left"></p><ul class="copylog" id="ckLog"></ul></div>
+  </dialog>
 </div>
 
 <!-- edit / add race -->
@@ -546,7 +638,7 @@ const quote = tab => /[^A-Za-z0-9_]/.test(tab) ? `'${tab.replace(/'/g, "''")}'` 
 
 /* ---------- state ---------- */
 const state = {
-  mcp: null, live: false, busy: false, google: false,
+  mcp: null, live: false, busy: false, google: false, sb: false, frozen: false, pcSel: { drivers: [], teams: [] }, afterGoogle: null,
   settings: { competition: 'Formula E', season: '', pointsSystem: 'FE', poleBonus: '', fastestLapBonus: '', fastestLapTop10Only: '', teamPoints: 'sum', manufacturerRule: 'best2', manufacturersFrom: '', logoFolder: '' },
   logos: {},
   seasonRows: {}, points: {}, races: [], results: [], drivers: {}, teams: [], lineups: [], circuits: [], lineage: new Map(), lineageRows: [], powertrains: new Map(),
@@ -555,7 +647,8 @@ const state = {
   dc: { code: false, num: false, flag: false }, open: new Set(), folded: new Map(), more: new Set(), penOther: new Set(), paste: {}, drafts: {}, cache: {}, rdMode: 'edit', rdId: '',
   cmp: { who: 'drivers', season: '', picks: { drivers: [], teams: [], manus: [], races: [] }, touched: {}, extra: [], chart: null }
 };
-const isEditable = () => state.live && state.season === state.settings.season;
+const isEditable = () => state.live && !state.frozen && state.season === state.settings.season;
+const srcName = () => state.sb ? 'Supabase' : 'your sheet';
 const raceById = id => state.races.find(r => r.id === id);
 const raceOrder = (a, b) => (a.round ?? 999) - (b.round ?? 999) || (a.heat || 0) - (b.heat || 0) || a.id.localeCompare(b.id);
 const seasonList = () => [...new Set([...state.races.map(r => r.season), state.settings.season].filter(Boolean))].sort().reverse();
@@ -684,10 +777,12 @@ function explain(err) {
     case 'not_in_manifest': case 'consent_required': return 'This page isn\'t allowed to use Google Sheets yet. Allow it from the page\'s permissions, then press Refresh.';
     case 'approval_required': return 'Google Sheets needs your approval for this page. Press Refresh and choose Allow.';
     case 'blocked_by_policy': return 'Your organisation blocks Google Sheets for this page.';
-    case 'server_unavailable': return 'Google Sheets didn\'t answer in time. Press Refresh to try again.';
+    case 'server_unavailable': return (state.sb ? 'Supabase' : 'Google Sheets') + ' didn\'t answer in time. Press Refresh to try again.';
+    case 'sb_signin': return 'Your sign-in has expired. Press Refresh to sign in again.';
+    case 'api': return 'Supabase reported a problem: ' + (err.message || 'unknown error') + '.';
     case 'tool_error': return 'Google Sheets reported a problem: ' + (err.message || 'unknown error') + '.';
     case 'not_granted': case 'capability_disabled': case 'capability_removed': return 'This view can\'t reach your connectors. Open the page in Claude to connect your sheet.';
-    default: return 'Couldn\'t reach your sheet' + (err && err.message ? ': ' + err.message : '') + '. Press Refresh to try again.';
+    default: return 'Couldn\'t reach ' + srcName() + (err && err.message ? ': ' + err.message : '') + '. Press Refresh to try again.';
   }
 }
 async function readRange(range) {
@@ -728,8 +823,8 @@ function loadDrivers(rows) {
   state.drivers = {}; byHeader(rows).forEach(r => { const c = str(r.code); if (c) state.drivers[c] = { code: c, name: str(r.name) || c, flag: str(r.flag), nationality: str(r.nationality), active: str(r.active) }; });
 }
 async function refresh() {
-  if (!state.mcp || !SHEET_ID) return;
-  setStatus('loading', 'Loading from your sheet…');
+  if (!state.mcp || (!state.sb && !SHEET_ID)) return;
+  setStatus('loading', 'Loading from ' + srcName() + '…');
   $('refreshBtn').disabled = true;
   try {
     const [settings, seasons, points, races, results, drivers, teams, lineups, circuits, lineage, powertrains] = await Promise.all(
@@ -750,15 +845,21 @@ async function refresh() {
     state.lineage = new Map(state.lineageRows.map(l => [str(l.team), str(l.lineage) || str(l.team)]));
     state.powertrains = new Map(); byHeader(powertrains).forEach(p => { if (str(p.season) && str(p.team) && str(p.powertrain)) state.powertrains.set(str(p.season) + '|' + str(p.team), str(p.powertrain)); });
     state.cache = {}; state.drafts = {}; state.live = true;
+    if (state.sb) {
+      const empty = !state.races.length && !state.results.length;
+      $('copyPanel').hidden = !empty; $('app').hidden = empty; $('appFoot').hidden = false; $('checkBtn').hidden = empty; $('seasonSel').hidden = empty; $('whoLine').textContent = sb.email() ? 'Signed in as ' + sb.email() : '';
+      if (empty) { if (!$('copyLink').value && SHEET_ID) $('copyLink').value = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`; setStatus('idle', 'Supabase is empty'); notice(''); return; }
+    }
     const list = seasonList(), saved = LS.get('race_season');
     if (!list.includes(state.season)) state.season = list.includes(saved) ? saved : (list.includes(state.settings.season) ? state.settings.season : (list[0] || ''));
     notice('');
-    setStatus('live', 'Live from your sheet · ' + new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }));
+    setStatus('live', (state.frozen ? 'Read-only copy of your sheet (Formula E now lives on the website)' : 'Live from ' + srcName()) + ' · ' + new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }));
     renderAll();
     loadLogos().catch(() => {});
   } catch (err) {
+    if (err && err.code === 'sb_signin') { showSignCard('Please sign in again.'); return; }
     setStatus('error', state.live ? 'Showing the last data loaded' : 'Not connected');
-    notice(explain(err), 'error');
+    notice(explain(err) + (state.sb && !state.live ? ' If the app shows nothing but Supabase has rows, sign out and sign in again.' : ''), 'error');
   } finally { $('refreshBtn').disabled = false; }
 }
 async function reloadResults() {
@@ -1442,7 +1543,7 @@ function renderStandings() {
   $('stLegend').innerHTML = state.stTab === 'drivers'
     ? '<span><i style="background:var(--gold)"></i>1st</span><span><i style="background:var(--silver)"></i>2nd</span><span><i style="background:var(--bronze)"></i>3rd</span><span><i style="background:rgba(60,200,120,.3)"></i>4th to 10th</span><span><i style="background:rgba(239,107,115,.3)"></i>DNF / DNS / DSQ / NC</span><span><span class="badge p" style="margin:0">P</span> pole</span><span><span class="badge f" style="margin:0">FL</span> fastest lap</span>'
     : '<span>Points scored in each round.</span>' + (state.stTab === 'manu' ? '<span>Best two cars of each powertrain count; points are re-awarded to the next eligible car.</span>' : '');
-  if (!races.length) { $('stGrid').innerHTML = '<div class="empty" style="border:0">No races in this season yet.</div>'; return; }
+  if (!races.length) { $('stGrid').innerHTML = '<div class="empty" style="border:0">No races in this season yet.</div>'; $('stPos').hidden = true; return; }
   let body = '';
   if (state.stTab === 'drivers') {
     body = sd.drivers.length ? sd.drivers.map(d => `<tr data-drv="${esc(d.code)}" style="cursor:pointer"><td class="sticky"><div class="who"><span class="ps">${d.pos}</span><span class="fl" aria-hidden="true">${esc(dFlag(d.code))}</span><span class="cd">${esc(d.code)}</span><span class="fn">${esc(dName(d.code))}</span>${teamMark(d.team)}<span class="tot">${pf(d.total)}</span></div></td>${races.map(rc => driverCell(d, rc, sd, state.stView)).join('')}</tr>`).join('') : '';
@@ -1450,6 +1551,7 @@ function renderStandings() {
     const list = state.stTab === 'teams' ? sd.teams.map(t => ({ pos: t.pos, name: t.team, total: t.total, per: t.per, mark: teamMark(t.team, 26) })) : sd.manus.map(m => ({ pos: m.pos, name: m.name, total: m.total, per: m.per, mark: '' }));
     body = list.map(t => `<tr><td class="sticky"><div class="who"><span class="ps">${t.pos}</span>${t.mark}<span class="nmt">${esc(t.name)}</span><span class="tot">${pf(t.total)}</span></div></td>${races.map(rc => `<td><div class="cell">${sd.ran[rc.id] && t.per[rc.id] != null ? pf(t.per[rc.id]) : ''}</div></td>`).join('')}</tr>`).join('');
   }
+  renderPosChart(sd);
   $('stGrid').innerHTML = body ? `<table class="g"><thead><tr><th class="sticky">Pos · ${state.stTab === 'drivers' ? 'Driver' : state.stTab === 'teams' ? 'Team' : 'Maker'} · Pts</th>${headCols(races)}</tr></thead><tbody>${body}</tbody></table>` : '<div class="empty" style="border:0">No results entered yet.</div>';
 }
 
@@ -2010,6 +2112,7 @@ const prepareLogo = src => new Promise((ok, fail) => {
   img.onerror = () => fail(new Error('not an image')); img.src = src;
 });
 async function loadLogos() {
+  if (state.sb) return loadBucketLogos();
   const folder = String(state.settings.logoFolder || '').trim(), names = [...new Set(state.lineageRows.map(l => str(l.logo)).filter(Boolean))];
   if (!folder || !names.length || !state.mcp) return;
   const cache = logoCache(), key = n => folder + '/' + n;
@@ -2082,7 +2185,8 @@ function googleConnect() {
       callback: r => {
         if (r.error) { notice('Google sign-in failed: ' + r.error, 'error'); return; }
         LS.set(google_.tokKey, JSON.stringify({ t: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000 }));
-        $('refreshBtn').textContent = 'Refresh'; refresh();
+        $('refreshBtn').textContent = 'Refresh';
+        if (state.afterGoogle) { const f = state.afterGoogle; state.afterGoogle = null; f(); } else refresh();
       },
       error_callback: e => notice('Google sign-in was closed or blocked' + (e && e.type ? ' (' + e.type + ')' : '') + '. Press Connect to try again.', 'error')
     });
@@ -2103,15 +2207,470 @@ $('gForm').addEventListener('submit', e => {
   google_.saveCfg({ clientId: v }); google_.client = null; googleConnect();
 });
 
+/* ---------- Supabase (Formula E's data from Dec 2026; schema formula_e) ----------
+   The sign-in block is the same in every jcm-book-library app. The publishable key is meant to be public:
+   Row Level Security only lets the signed-in owner see their own rows. All the apps live on
+   jcm-book-library.github.io, so one session under one key (jcm-sb-session) signs in every app on this device.
+   Supabase replaces the refresh token on each refresh, so refreshes are serialised across tabs and apps with a
+   Web Lock and the stored session is re-read inside it. Signing out here signs out every app on this device.
+   F1 will reuse this app with schema f1. */
+const SB = { url: 'https://apeflgdzclpxiktaxyfk.supabase.co', key: 'sb_publishable_AHVRXW-Zi3lLaHilBab1Sg_fPzPvWcg', schema: 'formula_e', sesKey: 'jcm-sb-session', lock: 'jcm-sb-refresh', logos: 'formula-e' };
+const jwtClaims = t => { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } };
+const withLock = fn => (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request) ? navigator.locks.request(SB.lock, fn) : fn();
+const sb = {
+  ses() { try { return JSON.parse(localStorage.getItem(SB.sesKey) || 'null'); } catch (e) { return null; } },
+  keep(b) { const s = { at: b.access_token, rt: b.refresh_token, exp: Date.now() + (Number(b.expires_in || 3600) - 60) * 1000, email: jwtClaims(b.access_token).email || '' };
+    try { localStorage.setItem(SB.sesKey, JSON.stringify(s)); } catch (e) {} return s; },
+  forget() { try { localStorage.removeItem(SB.sesKey); } catch (e) {} },
+  signedIn() { const s = this.ses(); return !!(s && s.rt); },
+  email() { const s = this.ses(); return (s && s.email) || ''; },
+  async post(path, body, token) {
+    const h = { apikey: SB.key, 'Content-Type': 'application/json' }; if (token) h.Authorization = 'Bearer ' + token;
+    const r = await fetch(`${SB.url}/auth/v1/${path}`, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return { r, b: await r.json().catch(() => ({})) };
+  },
+  async sendCode(email) {
+    let res; try { res = await this.post('otp', { email, create_user: false }); } catch (e) { throw { message: 'Couldn\'t reach the sign-in service. Check your connection and try again.' }; }
+    const { r, b } = res; if (r.ok) return;
+    const c = String(b.error_code || b.code || '');
+    if (r.status === 429 || /rate_limit/.test(c)) throw { message: 'Too many codes requested. Wait a minute, then try again.' };
+    if (r.status === 422 || r.status === 400 || /otp_disabled|signup_disabled|user_not_found/.test(c) || /signups? not allowed/i.test(b.msg || b.message || '')) throw { message: 'This email isn\'t set up for these apps.' };
+    throw { message: r.status >= 500 ? 'The sign-in service had a problem (HTTP ' + r.status + '). Try again shortly.' : (b.msg || b.message || b.error_description || 'HTTP ' + r.status) };
+  },
+  async verifyCode(email, token) {
+    let res; try { res = await this.post('verify', { type: 'email', email, token }); } catch (e) { throw { message: 'Couldn\'t reach the sign-in service. Check your connection and try again.' }; }
+    const { r, b } = res;
+    if (r.ok && b.access_token) return this.keep(b);
+    throw { message: r.status === 429 ? 'Too many tries. Wait a minute, then ask for a new code.' : r.status >= 500 ? 'The sign-in service had a problem (HTTP ' + r.status + '). Try again shortly.' : 'That code isn\'t right, or it has expired. Check the latest email, or send a new code.' };
+  },
+  async signInPassword(email, password) {
+    const { r, b } = await this.post('token?grant_type=password', { email, password });
+    if (!r.ok || !b.access_token) throw { message: r.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : r.status >= 500 ? 'Supabase had a problem (HTTP ' + r.status + '). Try again shortly.' : 'That email and password didn\'t match. Try an email code instead.' };
+    return this.keep(b);
+  },
+  async signOut() { const s = this.ses(); this.forget();
+    if (s) try { await fetch(`${SB.url}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + s.at } }); } catch (e) {} },
+  fromRedirect() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has('access_token') && !h.has('error_description')) return null;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (h.get('access_token')) { const s = this.keep(Object.fromEntries(h)); return { ok: true, email: s.email }; }
+    return { ok: false, message: (h.get('error_description') || '').replace(/\+/g, ' ') };
+  },
+  async token(force) {
+    const s0 = this.ses();
+    if (!s0 || !s0.rt) throw { code: 'sb_signin' };
+    if (!force && s0.exp > Date.now()) return s0.at;
+    if (!this._ref) this._ref = withLock(async () => {
+      const s = this.ses();
+      if (!s || !s.rt) throw { code: 'sb_signin' };
+      if (s.at !== s0.at && s.exp > Date.now()) return s.at;
+      const { r, b } = await this.post('token?grant_type=refresh_token', { refresh_token: s.rt });
+      if (r.ok && b.access_token) return this.keep(b).at;
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const now = this.ses();
+        if (now && now.rt && now.rt !== s.rt && now.exp > Date.now()) return now.at;
+        this.forget(); throw { code: 'sb_signin' };
+      }
+      throw { code: 'api', message: b.msg || b.error_description || 'Supabase sign-in HTTP ' + r.status };
+    }).finally(() => { this._ref = null; });
+    return this._ref;
+  },
+  /* PostgREST call in this app's schema. opts: method, body, prefer. A network failure is "unsure": the
+     save may or may not have reached Supabase, so the caller reloads before letting you save again. */
+  async api(path, opts = {}, retried) {
+    const t = await this.token();
+    const o = { method: opts.method || 'GET', headers: { apikey: SB.key, Authorization: 'Bearer ' + t, 'Accept-Profile': SB.schema, 'Content-Profile': SB.schema } };
+    if (opts.prefer) o.headers.Prefer = opts.prefer;
+    if (opts.body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opts.body); }
+    let res; try { res = await fetch(`${SB.url}/rest/v1/${path}`, o); } catch (e) { throw { code: 'server_unavailable', message: 'network' }; }
+    if (res.status === 401 && !retried) { await this.token(true); return this.api(path, opts, true); }
+    const txt = await res.text(), body = txt ? (() => { try { return JSON.parse(txt); } catch (e) { return txt; } })() : null;
+    if (!res.ok) throw { code: 'api', status: res.status, pg: body && body.code, message: (body && (body.message || body.msg)) || 'Supabase HTTP ' + res.status };
+    return body;
+  }
+};
+
+/* Every tab of the old sheet is one table, column for column. Header as the sheet had it = column (snake_case
+   unless given) : type. Types: text (default), int, num, date, bool (Y / N / blank). */
+const snake = h => h.replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+const tdef = (table, spec, need) => ({ table, need, cols: (Array.isArray(spec) ? spec : spec.split(' ')).map(t => {
+  const [hc, ty] = t.split(':'), [h, c] = hc.split('='); return { h, c: c || snake(h), t: ty || 'text' };
+}) });
+const SBT = {
+  'Races': tdef('races', 'id season round:int date:date country flag city circuit name heat:int status notes', ['id', 'season']),
+  'Results': tdef('results', 'id season raceId driver team qualiPos:int grid:int finish:int status pole:bool fastestLap:bool pointsAdj:int notes updatedAt=saved_at groupFastest:bool lapsDown:int pitStops:int outReason penalty penaltyNote investigation:bool', ['id', 'season', 'raceId', 'driver']),
+  'Drivers': tdef('drivers', 'code name flag nationality active:bool notes', ['code']),
+  'Teams': tdef('teams', 'team short powertrain colour1 colour2 active:bool notes', ['team']),
+  'Lineups': tdef('lineups', 'season driver team number fromRound:int toRound:int notes', ['season', 'driver']),
+  'Circuits': tdef('circuits', 'circuit city country flag type notes', ['circuit']),
+  'Points': tdef('points', 'system position:int points:num notes', ['system', 'position']),
+  'App Settings': { table: 'settings', need: ['key'], cols: [{ h: 'key', c: 'key', t: 'text' }, { h: 'value', c: 'value', t: 'text' }, { h: 'what it does', c: 'about', t: 'text' }] },
+  'Seasons': tdef('seasons', 'season poleBonus:int fastestLapBonus:int fastestLapTop10Only:bool groupFastestBonus:int notes qualiPoints', ['season']),
+  'Team Lineage': tdef('team_lineage', 'team lineage fromSeason toSeason notes logo', ['team']),
+  'Powertrains': tdef('powertrains', 'season team powertrain notes', ['season', 'team'])
+};
+const UNIQUE = { 'Races': 'id', 'Results': 'id', 'Drivers': 'code', 'App Settings': 'key', 'Seasons': 'season' };
+/* one database value -> the cell text the sheet would have shown */
+function dbToCell(t, v) {
+  if (v == null) return '';
+  if (t === 'bool') return v ? 'Y' : 'N';
+  if (t === 'date') return String(v).slice(0, 10);
+  return String(v);
+}
+/* one cell (as typed or as written by the app, text with a leading ') -> the database value. Throws on nonsense. */
+function cellToDb(t, v, where) {
+  let s = v == null ? '' : typeof v === 'string' ? (v.startsWith("'") ? v.slice(1) : v) : v;
+  if (typeof s === 'string') s = t === 'text' ? s : s.trim();
+  if (s === '' || s == null) return null;
+  const bad = () => { throw { code: 'tool_error', message: `${where} holds "${s}", which isn't a ${t === 'bool' ? 'Y/N' : t === 'date' ? 'date' : 'number'}` }; };
+  if (t === 'int' || t === 'num') { const n = typeof s === 'number' ? s : Number(String(s).replace(/,/g, '')); if (!Number.isFinite(n) || (t === 'int' && !Number.isInteger(n))) bad(); return n; }
+  if (t === 'date') { const d = toDate(s); if (!d) bad(); return d; }
+  if (t === 'bool') { if (typeof s === 'boolean') return s; if (yes(s)) return true; if (/^(n|no|false|0)$/i.test(String(s))) return false; bad(); }
+  return String(s);
+}
+const colIndex = L => [...L].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+const RANGE_RE = /^(?:'((?:[^']|'')+)'|([^!]+))!([A-Z]+)(\d*)(?::([A-Z]+)(\d*))?$/;
+const sameVal = (t, a, b) => (a == null && b == null) || (t === 'int' || t === 'num' ? Number(a) === Number(b) : t === 'date' ? String(a).slice(0, 10) === String(b).slice(0, 10) : a === b);
+
+/* The data layer: answers the same three calls the app makes to a Google Sheet (read a range, change cells in
+   one row, append rows), from Supabase, so every screen and every safety check stays as it was. Rows come
+   back in the order they were added; a "row number" is only ever used straight after a fresh read of that tab. */
+const sbSheet = {
+  rowIds: {},
+  def(tab) { const d = SBT[tab]; if (!d) throw { code: 'tool_error', message: `there is no table for ${tab}` }; return d; },
+  async all(table, select) {
+    const out = [];
+    for (let off = 0; ; off += 1000) {
+      const part = await sb.api(`${table}?select=${select}&order=row_id.asc&limit=1000&offset=${off}`);
+      const arr = Array.isArray(part) ? part : []; out.push(...arr);
+      if (arr.length < 1000) return out;
+    }
+  },
+  parse(range) {
+    const m = RANGE_RE.exec(String(range || ''));
+    if (!m) throw { code: 'tool_error', message: `can't read the range ${range}` };
+    const tab = m[1] ? m[1].replace(/''/g, "'") : m[2];
+    return { tab, d: this.def(tab), c1: colIndex(m[3]), r1: m[4] ? +m[4] : null, c2: m[5] ? colIndex(m[5]) : colIndex(m[3]), r2: m[6] ? +m[6] : (m[4] ? +m[4] : null) };
+  },
+  async callTool(server, tool, input) {
+    const q = this.parse(input.range), { d } = q;
+    if (tool === 'get_values') {
+      const cols = d.cols.slice(q.c1, Math.min(q.c2, d.cols.length - 1) + 1), head = cols.map(c => c.h);
+      if (q.r1 === 1 && q.r2 === 1) return { payload: { values: [head] } };
+      const rows = await this.all(d.table, ['row_id', ...cols.map(c => c.c)].join(','));
+      this.rowIds[q.tab] = [null, null, ...rows.map(r => r.row_id)];
+      return { payload: { values: [head, ...rows.map(r => cols.map(c => dbToCell(c.t, r[c.c])))] } };
+    }
+    if (tool === 'update_values') {
+      const rid = (this.rowIds[q.tab] || [])[q.r1];
+      if (!rid || q.r1 !== q.r2) throw { code: 'tool_error', message: `row ${q.r1} of ${q.tab} wasn't just read. Press Refresh, then save again` };
+      const body = {}, vals = (input.values || [])[0] || [];
+      for (let i = q.c1; i <= q.c2; i++) { const c = d.cols[i]; if (!c) throw { code: 'tool_error', message: `${q.tab} has no column ${i + 1}` }; body[c.c] = cellToDb(c.t, vals[i - q.c1], `${q.tab} ${c.h}`); }
+      const back = await sb.api(`${d.table}?row_id=eq.${rid}`, { method: 'PATCH', body, prefer: 'return=representation' });
+      if (!Array.isArray(back) || back.length !== 1) throw { code: 'tool_error', message: `that ${q.tab} row is no longer there. Press Refresh` };
+      return { payload: { updatedRows: 1 } };
+    }
+    if (tool === 'append_values') {
+      const recs = (input.values || []).map(row => Object.fromEntries(d.cols.map((c, i) => [c.c, cellToDb(c.t, row[i], `${q.tab} ${c.h}`)])));
+      if (recs.length) await sb.api(d.table, { method: 'POST', body: recs, prefer: 'return=minimal' });
+      this.rowIds[q.tab] = null;
+      return { payload: { updates: { updatedRows: recs.length } } };
+    }
+    throw { code: 'tool_error', message: `${tool} isn't available` };
+  }
+};
+
+/* ---------- one-time copy: Google Sheet -> Supabase, then read back and compare every row ---------- */
+/* Read every tab from the sheet with your Google sign-in and turn it into database rows. Refuses on duplicate ids,
+   unknown columns or cells that aren't what their column holds. Never writes to the sheet. */
+async function sheetAsRows(say) {
+  const out = {}, problems = [];
+  for (const [tab, d] of Object.entries(SBT)) {
+    say(`Reading ${tab} from the sheet…`);
+    let rows;
+    try { rows = (((await google_.callTool(SERVER, 'get_values', { spreadsheetId: SHEET_ID, range: `${quote(tab)}!A:Z` })).payload || {}).values || []); }
+    catch (e) { if (e && e.code === 'tool_error' && /Unable to parse range/i.test(e.message || '')) rows = []; else throw e; }
+    const head = (rows[0] || []).map(h => str(h));
+    head.forEach(h => { if (h && !d.cols.some(c => c.h === h)) problems.push(`${tab} has a column "${h}" that Supabase has no place for`); });
+    const recs = [], skipped = [];
+    rows.slice(1).forEach((r, i) => {
+      if (!r.some(v => str(v) !== '')) return;                          // blank row
+      const o = { _sheetRow: i + 2 };
+      for (const c of d.cols) { const j = head.indexOf(c.h); try { o[c.c] = cellToDb(c.t, j < 0 ? '' : r[j], `${tab} row ${i + 2} ${c.h}`); } catch (e) { problems.push(e.message); } }
+      if (d.need.some(h => { const c = d.cols.find(x => x.h === h); return o[c.c] == null; })) { skipped.push(i + 2); return; }
+      recs.push(o);
+    });
+    const key = UNIQUE[tab];
+    if (key) {
+      const c = d.cols.find(x => x.h === key), seen = new Map();
+      recs.forEach(o => { const k = String(o[c.c]); seen.set(k, (seen.get(k) || 0) + 1); });
+      const dup = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
+      if (dup.length) problems.push(`${tab} has duplicate ${key}s: ${dup.slice(0, 5).join(', ')}${dup.length > 5 ? ' …' : ''}`);
+    }
+    out[tab] = { recs, skipped };
+  }
+  if (problems.length) throw { code: 'copy_stop', message: problems.slice(0, 8).join('. ') + (problems.length > 8 ? ` (and ${problems.length - 8} more)` : '') };
+  return out;
+}
+/* Compare the sheet's rows with what Supabase holds, row by row in order. Returns one line per tab. */
+async function compareWithSupabase(sheet, say) {
+  const lines = [];
+  for (const [tab, d] of Object.entries(SBT)) {
+    say(`Checking ${tab}…`);
+    const have = await sbSheet.all(d.table, ['row_id', ...d.cols.map(c => c.c)].join(',')), want = sheet[tab].recs;
+    const diffs = [];
+    for (let i = 0; i < Math.max(have.length, want.length); i++) {
+      const a = want[i], b = have[i];
+      if (!a || !b) { diffs.push(a ? `sheet row ${a._sheetRow} is missing in Supabase` : `Supabase has an extra row (${b.row_id})`); continue; }
+      const bad = d.cols.filter(c => !sameVal(c.t, a[c.c], b[c.c])).map(c => c.h);
+      if (bad.length) diffs.push(`sheet row ${a._sheetRow}: ${bad.join(', ')} differ`);
+    }
+    const sk = sheet[tab].skipped.length ? ` (${sheet[tab].skipped.length} sheet row${sheet[tab].skipped.length === 1 ? '' : 's'} without ${d.need.join('/')} left out: ${sheet[tab].skipped.slice(0, 4).join(', ')})` : '';
+    lines.push({ ok: !diffs.length, text: `${tab}: ${want.length} in the sheet, ${have.length} in Supabase${diffs.length ? ' · ' + diffs.length + ' difference' + (diffs.length === 1 ? '' : 's') + ': ' + diffs.slice(0, 3).join('; ') : ' · all match'}${sk}` });
+  }
+  return lines;
+}
+function needGoogle(then) {
+  if (google_.valid()) return false;
+  state.afterGoogle = then; googleConnect(); return true;
+}
+let copying = false;
+async function copySheet() {
+  if (copying) return;
+  const id = sheetIdFrom($('copyLink').value);
+  if (!id) { $('copyMsg').textContent = 'That doesn\'t look like a Google Sheet link. Copy the whole address from the browser bar.'; return; }
+  SHEET_ID = id; LS.set(SETTINGS_KEY, JSON.stringify({ ...LS.json(SETTINGS_KEY), sheetId: id }));
+  if (needGoogle(copySheet)) { $('copyMsg').textContent = 'Sign in to Google, then the copy starts.'; return; }
+  copying = true; $('copyGo').disabled = true; $('copyLog').innerHTML = '';
+  const say = t => { $('copyMsg').textContent = t; setStatus('loading', t); };
+  try {
+    const sheet = await sheetAsRows(say);
+    say('Checking Supabase is empty…');
+    for (const d of Object.values(SBT)) {
+      const any = await sb.api(`${d.table}?select=row_id&limit=1`);
+      if (Array.isArray(any) && any.length) throw { code: 'copy_stop', message: `Supabase already has ${d.table} rows, so nothing was copied. Press Refresh; to compare with the sheet use "Check against the sheet" at the bottom` };
+    }
+    for (const [tab, d] of Object.entries(SBT)) {
+      const recs = sheet[tab].recs.map(o => Object.fromEntries(d.cols.map(c => [c.c, o[c.c]])));
+      for (let i = 0; i < recs.length; i += 500) {
+        say(`Copying ${tab} (${Math.min(i + 500, recs.length)} of ${recs.length})…`);
+        await sb.api(d.table, { method: 'POST', body: recs.slice(i, i + 500), prefer: 'return=minimal' });
+      }
+    }
+    const lines = await compareWithSupabase(sheet, say), bad = lines.filter(l => !l.ok).length;
+    $('copyLog').innerHTML = lines.map(l => `<li class="${l.ok ? '' : 'bad'}">${esc(l.text)}</li>`).join('');
+    $('copyMsg').textContent = bad ? `Copied, but ${bad} tab${bad === 1 ? '' : 's'} differ. Nothing has been deleted anywhere. Tell Claude before entering results.` : 'Copied and checked: every row matches. Loading the app…';
+    LS.set('race_copied', today());
+    if (!bad) setTimeout(refresh, 1200); else setStatus('error', 'Copied with differences');
+  } catch (err) {
+    setStatus('error', 'Copy stopped');
+    $('copyMsg').textContent = err && err.code === 'copy_stop' ? 'Stopped: ' + err.message + '.' : err && err.code === 'google_signin' ? 'Google sign-in expired. Press Copy again.' : explain(err);
+    if (err && err.code === 'sb_signin') showSignCard('Please sign in again.');
+  } finally { copying = false; $('copyGo').disabled = false; }
+}
+async function checkSheet() {
+  $('ckLog').innerHTML = ''; $('ckMsg').textContent = ''; if (!$('ckDlg').open) $('ckDlg').showModal();
+  if (!SHEET_ID) { $('ckMsg').textContent = 'No sheet link is saved on this device, so there is nothing to compare with.'; return; }
+  if (needGoogle(checkSheet)) { $('ckMsg').textContent = 'Sign in to Google, then the check starts.'; return; }
+  try {
+    const sheet = await sheetAsRows(t => $('ckMsg').textContent = t), lines = await compareWithSupabase(sheet, t => $('ckMsg').textContent = t);
+    $('ckLog').innerHTML = lines.map(l => `<li class="${l.ok ? '' : 'bad'}">${esc(l.text)}</li>`).join('');
+    const bad = lines.filter(l => !l.ok).length;
+    $('ckMsg').textContent = (bad ? `${bad} tab${bad === 1 ? '' : 's'} differ.` : 'Every row matches.') + ' This only reads; nothing was changed. Once you enter results in the app, the old sheet falls behind, and that is expected.';
+  } catch (err) { $('ckMsg').textContent = err && err.code === 'copy_stop' ? 'The sheet has a problem: ' + err.message + '.' : explain(err); }
+}
+$('copyGo').addEventListener('click', copySheet);
+$('checkBtn').addEventListener('click', checkSheet);
+$('ckClose').addEventListener('click', () => $('ckDlg').close());
+$('signOutBtn').addEventListener('click', async () => {
+  await sb.signOut(); Object.assign(state, { live: false, races: [], results: [], cache: {}, drafts: {} });
+  $('app').hidden = true; $('copyPanel').hidden = true; $('appFoot').hidden = true; showSignCard('');
+});
+
+/* Team logos from the private Supabase bucket "logos", folder formula-e (Team Lineage: logo = file name).
+   Names are matched ignoring capitals and, if needed, the extension. Background removed, cached in this browser. */
+async function loadBucketLogos() {
+  const names = [...new Set(state.lineageRows.map(l => str(l.logo)).filter(Boolean))];
+  if (!names.length) return;
+  try {
+    const folder = str(state.settings.logoPool) || SB.logos, t = await sb.token(), h = { apikey: SB.key, Authorization: 'Bearer ' + t };
+    const list = async prefix => { const r = await fetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) }); return r.ok ? r.json() : []; };
+    const real = ((await list('')).find(f => !f.id && f.name.toLowerCase() === folder.toLowerCase()) || {}).name;
+    if (!real) return;
+    const files = (await list(real)).filter(f => f.id);
+    const cache = logoCache(), key = n => 'sb:' + real + '/' + n;
+    let changed = false;
+    names.forEach(n => { if (cache[key(n)] && state.logos[n] !== cache[key(n)].src) { state.logos[n] = cache[key(n)].src; changed = true; } });
+    for (const n of names) {
+      const lo = n.toLowerCase(), base = lo.replace(/\.[^.]+$/, '');
+      const f = files.find(x => x.name.toLowerCase() === lo) || files.find(x => x.name.toLowerCase().replace(/\.[^.]+$/, '') === base);
+      const mod = f && (f.updated_at || f.created_at || '');
+      if (!f || (cache[key(n)] && cache[key(n)].mod === mod)) continue;
+      try {
+        const res = await fetch(`${SB.url}/storage/v1/object/authenticated/logos/${encodeURIComponent(real)}/${encodeURIComponent(f.name)}`, { headers: h });
+        if (!res.ok) continue;
+        const raw = URL.createObjectURL(await res.blob());
+        let src; try { src = await prepareLogo(raw); } finally { URL.revokeObjectURL(raw); }
+        cache[key(n)] = { src, mod }; state.logos[n] = src; changed = true;
+      } catch (e) {}
+    }
+    if (changed) { saveLogoCache(cache); renderAll(); }
+  } catch (e) { /* logos are optional: the colour dots stay */ }
+}
+
+/* ---------- Championship position through the season (shared pattern: same code in every app with a ladder) ----------
+   posChart(steps, teams, sel): steps = [{ label, tip, order: [code, ...] }] (the table after each round, 1st first);
+   teams = [{ code, short, name, colour }]; sel = the codes picked to compare ([] = none). Returns an inline SVG plus a legend.
+   1st sits at the top. Everyone is always drawn; tap names in the legend (or their lines) to pick one or more and compare them. */
+const sfx = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
+function posChart(steps, teams, sel) {
+  if (steps.length < 2 || !teams.length) return '<div class="pc-empty">The chart starts once two races have results.</div>';
+  sel = (sel || []).filter(c => teams.some(t => t.code === c));
+  const isOn = c => sel.includes(c), any = sel.length > 0;
+  const n = teams.length, W = 360, padL = 22, padR = 40, padT = 10, rowH = n > 12 ? 16 : 22, H = padT * 2 + rowH * (n - 1) + 18;
+  const xw = (W - padL - padR) / (steps.length - 1), X = i => padL + i * xw, Y = p => padT + (p - 1) * rowH;
+  const posOf = code => steps.map(s => s.order.indexOf(code) + 1);
+  const every = Math.max(1, Math.ceil(steps.length / 8));
+  let g = '';
+  for (let p = 1; p <= n; p++) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(p)}" y2="${Y(p)}" class="pc-grid"/><text x="${padL - 6}" y="${Y(p) + 3.5}" class="pc-ax" text-anchor="end">${p}</text>`;
+  const lastI = steps.length - 1;
+  steps.forEach((s, i) => { if (i === lastI || (i % every === 0 && lastI - i >= Math.ceil(every * 0.75))) g += `<text x="${X(i)}" y="${H - 3}" class="pc-ax" text-anchor="middle">${esc(s.label)}</text>`; });
+  const ordered = [...teams].sort((a, b) => isOn(a.code) - isOn(b.code));
+  for (const t of ordered) {
+    const ps = posOf(t.code), on = isOn(t.code), pts = ps.map((p, i) => p ? `${X(i).toFixed(1)},${Y(p)}` : null).filter(Boolean).join(' ');
+    if (!pts) continue;
+    const last = ps[ps.length - 1];
+    g += `<g class="pc-team${any ? (on ? ' pc-on' : ' pc-off') : ''}" data-pc="${esc(t.code)}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke"/><polyline points="${pts}" fill="none" stroke="${esc(t.colour)}" stroke-width="${on ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (on) ps.forEach((p, i) => { if (p) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p)}" r="3.2" fill="${esc(t.colour)}"><title>${esc(t.name || t.short)}, ${esc(steps[i].tip || steps[i].label)}: ${p}${sfx(p)}</title></circle>`; });
+    if (last) g += `<text x="${W - padR + 6}" y="${Y(last) + 3.5}" class="pc-lab" fill="${!any || on ? esc(t.colour) : 'currentColor'}">${esc(t.short)}</text>`;
+    g += '</g>';
+  }
+  const legend = teams.map(t => `<button type="button" class="pc-chip${isOn(t.code) ? ' on' : ''}" data-pc="${esc(t.code)}" aria-pressed="${isOn(t.code)}"><span style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</button>`).join('')
+    + (any ? '<button type="button" class="pc-chip pc-all" data-pc="">Show all</button>' : '');
+  const cmp = !any ? '<div class="pc-hint">Tap names to compare them.</div>' : `<table class="pc-cmp"><thead><tr><th class="l">${esc(steps.who || 'Team')}</th><th>Now</th><th>Best</th><th>Worst</th><th>Top ${Math.ceil(n / 2)}</th></tr></thead><tbody>${
+    sel.map(c => { const t = teams.find(x => x.code === c), ps = posOf(c).filter(Boolean), now = ps[ps.length - 1];
+      return `<tr><td class="l"><span class="pc-dot" style="background:${esc(t.colour)}"></span>${esc(t.name || t.short)}</td><td>${now}${sfx(now)}</td><td>${Math.min(...ps)}${sfx(Math.min(...ps))}</td><td>${Math.max(...ps)}${sfx(Math.max(...ps))}</td><td>${ps.filter(p => p <= Math.ceil(n / 2)).length} of ${ps.length}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Championship position after each ${esc(steps.kind || 'race')}">${g}</svg><div class="pc-legend">${legend}</div>${cmp}`;
+}
+const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
+/* The team colour that stands out more against the page background. */
+function lineColour(c1, c2, bg) {
+  const rgb = h => { const x = String(h || '').replace('#', ''); return x.length === 6 ? [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)) : null; };
+  const b = rgb(bg), d = c => { const a = rgb(c); return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : -1; };
+  return d(c2) > d(c1) * 1.6 ? c2 : (c1 || c2 || '#cccccc');
+}
+/* The championship after each race that has results: running points, ties split by the final table's order. */
+function positionSteps(sd, who) {
+  const ran = sd.races.filter(rc => rc.status !== 'Cancelled' && sd.ran[rc.id]);
+  const list = who === 'teams' ? sd.teams.map(t => ({ code: t.team, pts: rc => t.per[rc.id] || 0 })) : sd.drivers.map(d => ({ code: d.code, pts: rc => d.per[rc.id] ? d.per[rc.id].calc.total : 0 }));
+  const run = new Map(list.map(x => [x.code, 0])), final = list.map(x => x.code);
+  const steps = ran.map(rc => {
+    list.forEach(x => run.set(x.code, run.get(x.code) + x.pts(rc)));
+    const dup = sd.races.filter(x => x.round === rc.round).length > 1, lab = `${rc.round ?? '?'}${dup && rc.heat ? 'abc'[rc.heat - 1] || '' : ''}`;
+    return { label: lab, tip: `after round ${lab}${rc.city ? ' (' + rc.city + ')' : ''}`, order: [...final].sort((a, b) => run.get(b) - run.get(a) || final.indexOf(a) - final.indexOf(b)) };
+  });
+  steps.kind = 'race'; steps.who = who === 'teams' ? 'Team' : 'Driver'; return steps;
+}
+function renderPosChart(sd) {
+  const who = state.stTab, box = $('stPos');
+  if (who !== 'drivers' && who !== 'teams') { box.hidden = true; return; }
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#13171e';
+  const colOf = team => { const t = teamRow(team) || teamRow(lineageOf(team)); return t ? lineColour(safeColour(t.colour1), safeColour(t.colour2), bg) : hashColour(team); };
+  const steps = positionSteps(sd, who);
+  const people = who === 'teams'
+    ? sd.teams.map(t => ({ code: t.team, short: (teamRow(t.team) || {}).short || t.team.slice(0, 3).toUpperCase(), name: t.team, colour: colOf(t.team) }))
+    : sd.drivers.map(d => ({ code: d.code, short: d.code, name: surname(d.code), colour: colOf(d.team) }));
+  box.hidden = false;
+  box.innerHTML = `<div class="panel-head"><div class="eyebrow">Through the season</div><h2>Championship position</h2></div>${posChart(steps, people, state.pcSel[who] || [])}`;
+}
+$('stPos').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; const who = state.stTab; state.pcSel[who] = pcToggle(state.pcSel[who], b.dataset.pc); renderPosChart(seasonData(state.season)); });
+
+/* ---------- Email-code sign-in card (same as the other apps) ---------- */
+const okEmail = em => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+const sc = { email: '', step: 'email', until: 0, tm: 0, busy: false };
+function scMsg(t, ok) { const m = $('scMsg'); m.textContent = t || ''; m.dataset.kind = t && !ok ? 'err' : ''; }
+function scStep(st) {
+  sc.step = st;
+  $('scEmailForm').hidden = st !== 'email'; $('scCodeForm').hidden = st !== 'code'; $('scPwForm').hidden = st !== 'pw';
+  $('scTitle').textContent = st === 'pw' ? 'Sign in with your password' : st === 'code' ? 'Check your email' : 'Sign in with your email';
+  $('scAlt').hidden = st === 'code'; $('scAlt').textContent = st === 'pw' ? 'Use an email code instead' : 'Use password instead';
+  scMsg('');
+  if (st === 'pw') $('scPwEmail').value = sc.email || $('scEmail').value;
+}
+function scBusy(on) { sc.busy = on; for (const id of ['scSend', 'scGo', 'scPwGo']) $(id).disabled = on; }
+function scTick() {
+  const left = Math.ceil((sc.until - Date.now()) / 1000), b = $('scResend');
+  if (left <= 0) { clearInterval(sc.tm); sc.tm = 0; b.disabled = false; b.textContent = 'Resend code'; }
+  else { b.disabled = true; b.textContent = 'Resend code in ' + left + 's'; }
+}
+function scCountdown() { clearInterval(sc.tm); sc.until = Date.now() + 60000; scTick(); sc.tm = setInterval(scTick, 1000); }
+function showSignCard(msg) {
+  document.body.classList.add('signed-out'); $('signCard').hidden = false;
+  setStatus('idle', 'Signed out');
+  scStep('email'); if (msg) scMsg(msg, false);
+}
+function hideSignCard() {
+  clearInterval(sc.tm); sc.tm = 0;
+  document.body.classList.remove('signed-out'); $('signCard').hidden = true;
+  for (const id of ['scCode', 'scPw']) $(id).value = '';
+}
+async function scSend(resend) {
+  if (sc.busy) return;
+  const em = (resend ? sc.email : $('scEmail').value.trim());
+  if (!okEmail(em)) { scMsg('Type your email address first.'); return; }
+  scBusy(true); scMsg(resend ? 'Sending a new code…' : 'Sending…', true);
+  try {
+    await sb.sendCode(em); sc.email = em;
+    $('scSentTo').textContent = em; $('scCode').value = '';
+    scStep('code'); scCountdown(); if (resend) scMsg('A new code is on its way.', true);
+    $('scCode').focus();
+  } catch (err) { scMsg(err.message || 'Couldn\'t send the code.'); }
+  scBusy(false);
+}
+async function scFinish(promise, msgBusy) {
+  scBusy(true); scMsg(msgBusy, true);
+  try { await promise; } catch (err) { scMsg(err.message || 'Couldn\'t sign in.'); scBusy(false); return; }
+  scBusy(false); hideSignCard(); notice(''); sbBoot();
+}
+$('scEmailForm').addEventListener('submit', e => { e.preventDefault(); scSend(false); });
+$('scResend').addEventListener('click', () => scSend(true));
+$('scBack').addEventListener('click', () => { clearInterval(sc.tm); scStep('email'); $('scEmail').focus(); });
+$('scCodeForm').addEventListener('submit', e => {
+  e.preventDefault(); if (sc.busy) return;
+  const code = $('scCode').value.replace(/\s+/g, '');
+  if (!/^\d{6,8}$/.test(code)) { scMsg('Type the 6-digit code from the email.'); return; }
+  scFinish(sb.verifyCode(sc.email, code), 'Signing in…');
+});
+$('scPwForm').addEventListener('submit', e => {
+  e.preventDefault(); if (sc.busy) return;
+  const em = $('scPwEmail').value.trim(), pw = $('scPw').value;
+  if (!okEmail(em)) { scMsg('Type your email address first.'); return; }
+  if (!pw) { scMsg('Type your password.'); return; }
+  sc.email = em; scFinish(sb.signInPassword(em, pw), 'Signing in…');
+});
+$('scAlt').addEventListener('click', () => { if (sc.step === 'pw') { scStep('email'); $('scEmail').focus(); } else { sc.email = sc.email || $('scEmail').value.trim(); scStep('pw'); $('scPw').focus(); } });
+$('scCode').addEventListener('input', () => { const c = $('scCode').value.replace(/\D/g, ''); if (c !== $('scCode').value) $('scCode').value = c; });
+
+/* On the website the data is in Supabase; the sheet is only read once, by the copy above. */
+function sbBoot() {
+  state.sb = true; state.mcp = sbSheet;
+  $('setup').hidden = true; $('settingsBtn').hidden = true;
+  const back = sb.fromRedirect();
+  if (!sb.signedIn()) { showSignCard(back && !back.ok ? back.message : ''); return; }
+  $('app').hidden = false; refresh();
+}
+
 /* ---------- boot ---------- */
 function boot() {
+  if (!(window.claude && window.claude.use)) { sbBoot(); return; }
+  state.frozen = !window.__RACE_SHEET_WRITES;   // the claude.ai copy reads the old sheet and is read-only (tests/race.js lifts this to test the entry screens)
   $('setup').hidden = !!SHEET_ID;
   if (!SHEET_ID) { $('app').hidden = true; setStatus('idle', 'Waiting for your sheet link'); return; }
   $('app').hidden = false;
   if (state.mcp) { refresh(); return; }
   setStatus('loading', 'Connecting to your sheet…');
   (async () => {
-    if (!(window.claude && window.claude.use)) { googleBoot(); return; }
     const mcp = await window.claude.use('mcp');
     if (!mcp) { setStatus('error', 'Not connected'); notice('Open this page in Claude to load your sheet and save results.', 'example'); return; }
     state.mcp = mcp; refresh();

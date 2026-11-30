@@ -3,7 +3,7 @@
 index.html            <- apps/hub/index.html (home page listing every competition)
 a-league/index.html   <- apps/team-match/index.html (A-League)
 world-cup/index.html  <- apps/tournament/index.html (Rugby League World Cup)
-formula-e/index.html  <- apps/race/index.html (Formula E; the sheet link is pasted in the app, never stored here)
+formula-e/index.html  <- apps/race/index.html (Formula E; data in Supabase, schema formula_e)
 cricket/index.html    <- apps/cricket/index.html (Big Bash League; data in Supabase, seed data in cricket/bbl-seed.json)
 Each app folder has its own manifest.webmanifest and its own icons/ (made by tools/make_icons.py), so it can be saved to a phone
 home screen on its own and is easy to tell apart in tabs and sidebars. The hub uses the shared star icons in /icons.

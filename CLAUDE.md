@@ -22,7 +22,7 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 |---|---|---|
 | A-League Men | `a-league` (folder id `1XQnuJ0VcjqrCoDRR3_lkkQtDQ7uA5BMB`) | Done, wired up. Files are named by club (`Melbourne City.png`); the Teams tab's `logo` column holds each file name and App Settings `logoFolder` holds the folder id |
 | Rugby League World Cup 2026 (men's and women's) | `world-cup` | Not yet (flags already built in; logos optional) |
-| Formula E | `formula-e` (folder id in the sheet's App Settings `logoFolder`) | Done for 10 teams, wired up. Files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of the `Team Lineage` tab maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
+| Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | 10 teams in Drive; moving to the bucket (owner uploads). Wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Not yet. Wired up: upload `STR.png`, `HEA.png` … (team codes) in the Supabase dashboard and they appear after sign-in |
 | English football (Premier League down to League Two, cups) | `england-football` (shared pool) | Not yet (planned for August 2027) |
 
@@ -48,7 +48,7 @@ The owner keeps adding detail to each sport, so every matchday/round card follow
 
 ## Every ladder gets a position chart (owner's standard, 28 Nov 2026)
 
-Any competition with a ladder or championship table shows **ladder position after each round** (or match day, or race) as a line graph: 1st at the top, every team always drawn in its colours; tap one or more teams to pick them, which bolds their lines and shows a compare table (now, best, worst, rounds in the top half). Copy `posChart()` and `lineColour()` from `apps/cricket/index.html` (plain SVG, no library) and add a test. Live in Big Bash and A-League; Formula E (drivers and teams) still to add in its own session.
+Any competition with a ladder or championship table shows **ladder position after each round** (or match day, or race) as a line graph: 1st at the top, every team always drawn in its colours; tap one or more teams to pick them, which bolds their lines and shows a compare table (now, best, worst, rounds in the top half). Copy `posChart()` and `lineColour()` from `apps/cricket/index.html` (plain SVG, no library) and add a test. Live in Big Bash, A-League and Formula E (drivers and teams, under the Standings grid).
 
 ## Goal scorers and other event lists (A-League first, NRL next)
 
