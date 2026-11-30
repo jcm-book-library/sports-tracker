@@ -40,7 +40,7 @@ Last rewritten: 30 Nov 2026. **Rewrite this file at the end of each session; don
 ## Open questions for the owner
 - NRL: which team stats, player stats or not, which fixture source was used before the apps, and how much history.
 - Big Bash tie-break order (points, wins, NRR) to check against the BBL|16 playing conditions.
-- Fill the PNG v Fiji half-time in the women's World Cup? Cosmetic.
+- PNG v Fiji half-time (women's World Cup)?
 
 ## Files that matter
 - `CLAUDE.md`, `docs/START-HERE.md`, `docs/handoff-*.md`, `docs/plan-nrl.md`.
