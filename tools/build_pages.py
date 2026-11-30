@@ -38,7 +38,7 @@ for src, out, title, up, theme in [("apps/hub/index.html", "index.html", "Sports
                                    ("apps/team-match/index.html", "a-league/index.html", "A-League", "../", "#2121b8"),
                                    ("apps/tournament/index.html", "world-cup/index.html", "World Cup", "../", "#061633"),
                                    ("apps/race/index.html", "formula-e/index.html", "Formula E", "../", "#13171e"),
-                                   ("apps/cricket/index.html", "cricket/index.html", "Big Bash", "../", "#13221a")]:
+                                   ("apps/cricket/index.html", "cricket/index.html", "Big Bash", "../", "#000000")]:
     app = (root / src).read_text(encoding="utf-8")
     fav = '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">\n' if (root / out).parent.joinpath("icons", "favicon-32.png").exists() else ""
     head = HEAD.replace("@FAVICON@", fav).replace("@TITLE@", title).replace("@UP@", up).replace("@SRC@", src).replace("@THEME@", theme)
