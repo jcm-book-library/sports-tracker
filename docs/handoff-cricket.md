@@ -9,6 +9,7 @@ Read `docs/START-HERE.md` and `CLAUDE.md` first. This file is where the cricket 
 - Sign-in is the shared Supabase sign-in (`jcm-sb-session`): signed in to The Brain or The Library in the same browser means signed in here too. Phone home-screen apps sign in once with the password.
 - BBL|16 runs 12 Dec 2026 (Renegades v Scorchers in Chennai) to the final on 26 Jan 2027.
 
+- Look restyled to the BBL website (30 Nov): black, cut-corner tiles, Barlow Condensed italic capitals, lime `#e4ff1a` and pink `#ff2a7f`. Logos load from the bucket folder `Cricket` (SVGs).
 - Ladder tab has the **ladder position chart** (position after each match day), the owner's cross-app standard.
 
 ## Data

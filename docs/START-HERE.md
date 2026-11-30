@@ -15,7 +15,7 @@ Live site (GitHub Pages, from `main`): https://jcm-book-library.github.io/sports
 | `apps/hub/index.html` | Home page. Add each competition to its `COMPS` list (set `href` once the app exists). |
 | `apps/team-match/index.html` | Team-v-team competitions. Live: A-League Men. Next: NRL, AFL, European football. |
 | `apps/tournament/index.html` | Pool-and-knockout tournaments. Live: Rugby League World Cup (men and women). |
-| `apps/race/index.html` | Motorsport. Live: Formula E. Next: F1 (same app, its own sheet). See `docs/handoff-formula-e.md`. |
+| `apps/race/index.html` | Motorsport. Live: Formula E (moving to Supabase next). Next: F1 (same app, on Supabase). See `docs/handoff-formula-e.md`. |
 | `apps/cricket/index.html` | Cricket. Live: Big Bash League (first app on Supabase, schema `cricket`; see `docs/handoff-cricket.md`). Tests could join later. |
 | `tools/build_pages.py` | Builds the GitHub Pages copy of every app. Run it after any app change. |
 | `index.html`, `a-league/`, `world-cup/`, `formula-e/` | Built output. Never edit by hand. Each folder has its own `manifest.webmanifest` so it can be saved to a phone home screen. |
@@ -30,7 +30,7 @@ Each app is one file with no `<head>`: the same file is published as a private c
 1. **Read the house rules** (linked from `CLAUDE.md`): sheet safety, branches and pull requests, using cheaper models for build work.
 2. **Work on your own branch.** Never commit to `main`. Open a pull request for the owner to merge, and say in plain words what changes on the live site.
 3. **Sheet safety:** back up a tab (dated copy) before any column change; find a row by `id` right before writing; write only changed cells; never delete rows; text gets a `'` prefix; dates are `yyyy-mm-dd`. Show the owner the plan before the first write of a session. Stay inside the tabs your app owns.
-4. **Look and layout:** dark theme in each competition's own colours (ask the owner for a screenshot of the official site). Symmetrical layouts wherever possible, home on the left and away on the right. Scores in the rounded `Nunito` face. Match cards show only the teams, score and half-time (or the essential result); everything else goes under a centred **Details** toggle.
+4. **Look and layout:** each app follows its competition's own website. At the start of each season the owner shares a screenshot of the official site and the app is restyled to match (colours, lettering, tile shapes; never official artwork in the repo). Symmetrical layouts wherever possible, home on the left and away on the right. Scores in a bold face that suits the competition (Nunito by default; Big Bash uses Barlow Condensed italic). Match cards show only the teams, score and half-time (or the essential result); everything else goes under a centred **Details** toggle.
 5. **Test before every publish** at 360px, 390px and 1280px: no sideways scrolling, no page errors. Run `python3 tools/build_pages.py` and the test file for your app.
 6. **Logos:** private, in the owner's Google Drive, never in the repo. Remind the owner at the end of each new build (the checklist is in `CLAUDE.md`).
 7. **Before ending a session:** update your competition's handoff file (and `CLAUDE.md` if a rule changed), so the next session starts where you stopped.
