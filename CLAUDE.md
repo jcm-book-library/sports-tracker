@@ -23,7 +23,7 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 | A-League Men | `a-league` (folder id `1XQnuJ0VcjqrCoDRR3_lkkQtDQ7uA5BMB`) | Done, wired up. Files are named by club (`Melbourne City.png`); the Teams tab's `logo` column holds each file name and App Settings `logoFolder` holds the folder id |
 | Rugby League World Cup 2026 (men's and women's) | `world-cup` | Not yet (flags already built in; logos optional) |
 | Formula E | `formula-e` (folder id in the sheet's App Settings `logoFolder`) | Done for 10 teams, wired up. Files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of the `Team Lineage` tab maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
-| Cricket (BBL and Tests) | `cricket` | Not yet |
+| Big Bash League | `cricket` | Not yet. The app is on Supabase with no Google sign-in, so logos need a new route (Supabase Storage); colour dots for now |
 | English football (Premier League down to League Two, cups) | `england-football` (shared pool) | Not yet (planned for August 2027) |
 
 Add a row for each new competition and update it when the user says a folder is done.
@@ -43,6 +43,10 @@ The owner keeps adding detail to each sport, so every matchday/round card follow
 - Warnings about hidden fields (for example "breakdown adds to 18, score is 20") stay visible outside the fold, and the toggle shows a dot when there are unsaved changes inside it.
 - Which cards are open is remembered while the page is open (`state.open`), so saving never snaps them shut.
 - Keep layouts symmetrical (home left, away right, labels centred) and test at 360px, 390px and 1280px with no sideways scrolling.
+
+## Every ladder gets a position chart (owner's standard, 28 Nov 2026)
+
+Any competition with a ladder or championship table shows **ladder position after each round** (or match day, or race) as a line graph: 1st at the top, one line per team in its colours, tap a team to highlight it. Copy `posChart()` and `lineColour()` from `apps/cricket/index.html` (plain SVG, no library) and add a test. Live in Big Bash and A-League; Formula E (drivers and teams) still to add in its own session.
 
 ## Goal scorers and other event lists (A-League first, NRL next)
 

@@ -287,6 +287,20 @@ fs.writeFileSync(path.join(__dirname, 'page.html'), doc);
   console.log('after reschedule:', JSON.stringify(await page.evaluate(id => { const r = window.__SHEET.Matches.find(r => r[0] === id); return [r[4], r[19], r[20]]; }, ids[4])), 'held hidden:', await page.$eval('#held', e => e.hidden));
   console.log('after edit venue cell:', (await page.evaluate(() => window.__SHEET.Matches[1][12])));
 
+  {
+    await page.click('#tab-ladder'); await page.waitForTimeout(200);
+    const pc = await page.evaluate(() => { const st = positionSteps(); return { steps: st.length, last: st.length ? st[st.length - 1].order : [], lad: currentLadder().map(r => r.code), lines: document.querySelectorAll('#posChart .pc-team').length, teams: state.teams.length, empty: !!document.querySelector('#posChart .pc-empty') }; });
+    check('position chart: last step equals the ladder', JSON.stringify(pc.last) === JSON.stringify(pc.lad) || pc.steps === 0, pc);
+    check('position chart: a line per club once two rounds have results, else a note', pc.steps >= 2 ? pc.lines === pc.teams : pc.empty, pc);
+    // a made-up season of three rounds, to check drawing and highlighting whatever the test data holds
+    const demo = await page.evaluate(() => { const codes = state.teams.map(t => t.code), rot = k => codes.map((_, i) => codes[(i + k) % codes.length]);
+      const steps = [{ label: 'R1', order: rot(0) }, { label: 'R2', order: rot(1) }, { label: 'R3', order: rot(2) }];
+      const teams = codes.map(c => ({ code: c, short: c, colour: '#ffcc00' }));
+      const box = document.createElement('div'); box.innerHTML = posChart(steps, teams, codes[0]);
+      return { lines: box.querySelectorAll('.pc-team').length, on: box.querySelectorAll('.pc-on').length, dots: box.querySelectorAll('.pc-on circle').length, n: codes.length,
+        firstY: +box.querySelector(`.pc-lab`).getAttribute('y') }; });
+    check('position chart: draws every club, highlights one with a dot per round', demo.lines === demo.n && demo.on === 1 && demo.dots === 3, demo);
+  }
   for (const tab of ['ladder', 'results', 'stats', 'history']) {
     await page.click(`#tab-${tab}`);
     await page.waitForTimeout(300);
