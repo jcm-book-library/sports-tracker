@@ -67,6 +67,7 @@ select{padding:6px 8px;font-size:14px;max-width:100%}
 .tm .nm{min-width:0;overflow-wrap:anywhere}
 .tm .tbc{font-weight:500;color:var(--muted)}
 .logo{width:20px;height:20px;object-fit:contain;flex:none}
+.inn .logo{width:28px;height:28px}
 .crest{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
 .sc{font:800 24px/1.1 var(--score);font-variant-numeric:tabular-nums}
 .ovs{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -963,14 +964,19 @@ async function loadLogos() {
     const folder = String(setting('logoFolder', 'cricket')).replace(/^\/+|\/+$/g, '');
     const t = await sb.token();
     const h = { apikey: SB.key, Authorization: 'Bearer ' + t };
-    const r = await fetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: folder, limit: 1000, offset: 0 }) });
-    if (!r.ok) return;
-    const names = new Set((await r.json()).map(f => f.name));
+    // Folder and file names are matched ignoring capitals ("Cricket/STR.SVG" works as well as "cricket/STR.svg").
+    const list = async prefix => { const r = await fetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) });
+      return r.ok ? r.json() : []; };
+    const top = await list('');
+    const real = (top.find(f => !f.id && f.name.toLowerCase() === folder.toLowerCase()) || {}).name;
+    if (!real) return;
+    const files = new Map((await list(real)).filter(f => f.id).map(f => [f.name.toLowerCase(), f.name]));
     const logos = {};
     await Promise.all(state.teams.map(async tm => {
-      const file = [tm.logo, tm.code + '.png', tm.code + '.svg', tm.code + '.webp'].find(f => f && names.has(f));
-      if (!file) return;
-      const res = await fetch(`${SB.url}/storage/v1/object/authenticated/logos/${folder}/${encodeURIComponent(file)}`, { headers: h });
+      const want = [tm.logo, tm.code + '.png', tm.code + '.svg', tm.code + '.webp'].find(f => f && files.has(f.toLowerCase()));
+      if (!want) return;
+      const file = files.get(want.toLowerCase());
+      const res = await fetch(`${SB.url}/storage/v1/object/authenticated/logos/${encodeURIComponent(real)}/${encodeURIComponent(file)}`, { headers: h });
       if (res.ok) logos[tm.code] = URL.createObjectURL(await res.blob());
     }));
     if (Object.keys(logos).length) { Object.values(state.logos || {}).forEach(u => URL.revokeObjectURL(u)); state.logos = logos; paint(); }
