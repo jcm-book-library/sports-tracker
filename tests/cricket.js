@@ -80,8 +80,13 @@ async function installRoutes(ctx, store) {
     const req = r.request(), u = new URL(req.url());
     store.calls.push({ kind: 'storage', method: req.method(), url: req.url(), auth: req.headers().authorization || '' });
     if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
-    if (u.pathname === '/storage/v1/object/list/logos') return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify([{ name: 'STR.png' }, { name: 'league.png' }]) });
-    if (u.pathname === '/storage/v1/object/authenticated/logos/cricket/STR.png') return r.fulfill({ status: 200, headers: CORS, contentType: 'image/png', body: PNG });
+    if (u.pathname === '/storage/v1/object/list/logos') {
+      const prefix = JSON.parse(req.postData() || '{}').prefix || '';
+      // Like the owner's real bucket: the folder is "Cricket" (capital C) and holds SVGs; folders have no id.
+      const body = prefix === '' ? [{ name: 'Cricket', id: null }] : prefix === 'Cricket' ? [{ name: 'STR.svg', id: 'a1' }, { name: 'league.png', id: 'a2' }] : [];
+      return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    if (u.pathname === '/storage/v1/object/authenticated/logos/Cricket/STR.svg') return r.fulfill({ status: 200, headers: CORS, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#0b8fd6"/></svg>' });
     r.fulfill({ status: 404, headers: CORS, body: '{}' });
   });
   await ctx.route(SUPA + '/rest/v1/**', async r => {
@@ -191,7 +196,7 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   const lg = await page.$$eval('#fx-BBL16-03 .inn', e => e.map(x => [x.innerText.split('\n')[0], !!x.querySelector('img.logo'), !!x.querySelector('.crest')]));
   check('L Strikers show their logo, others keep the colour dot', lg.some(x => /Strikers/.test(x[0]) && x[1]) && lg.some(x => !/Strikers/.test(x[0]) && x[2] && !x[1]), lg);
   const sc = store.calls.filter(c => c.kind === 'storage' && c.method !== 'OPTIONS');
-  check('L logos: one listing, one download for the file that exists, all signed in', sc.filter(c => /object\/list\/logos/.test(c.url)).length >= 1 && sc.filter(c => /authenticated\/logos/.test(c.url)).every(c => /STR\.png$/.test(c.url)) && sc.every(c => /^Bearer /.test(c.auth)), sc.map(c => c.url));
+  check('L logos: one listing, one download for the file that exists, all signed in', sc.filter(c => /object\/list\/logos/.test(c.url)).length >= 1 && sc.filter(c => /authenticated\/logos/.test(c.url)).every(c => /Cricket\/STR\.svg$/.test(c.url)) && sc.every(c => /^Bearer /.test(c.auth)), sc.map(c => c.url));
 
   // ---- 4. enter a result
   await fillInn('BBL16-01', 'home', '6', '180', '20'); await fillInn('BBL16-01', 'away', '7', '175', '20');
