@@ -22,7 +22,7 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 |---|---|---|
 | A-League Men | `a-league` (folder id `1XQnuJ0VcjqrCoDRR3_lkkQtDQ7uA5BMB`) | Done, wired up. Files are named by club (`Melbourne City.png`); the Teams tab's `logo` column holds each file name and App Settings `logoFolder` holds the folder id |
 | Rugby League World Cup 2026 (men's and women's) | `world-cup` | Not yet (flags already built in; logos optional) |
-| Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | 10 teams in Drive; moving to the bucket (owner uploads). Wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
+| Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | Done for 10 teams (uploaded 30 Nov), wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Not yet. Wired up: upload `STR.png`, `HEA.png` … (team codes) in the Supabase dashboard and they appear after sign-in |
 | English football (Premier League down to League Two, cups) | `england-football` (shared pool) | Not yet (planned for August 2027) |
 

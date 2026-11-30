@@ -1,17 +1,13 @@
 # Sports Tracker: handover
 
-Last rewritten: 30 Nov 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Keep it under 800 words. Reference material goes in `docs/` (start with `docs/START-HERE.md`).
+Last rewritten: 30 Nov 2026 (after the Formula E switch). **Rewrite this file at the end of each session; don't add to the bottom.** Keep it under 800 words. Reference material goes in `docs/` (start with `docs/START-HERE.md`).
 
-## Owner: to finish the Formula E move (about 10 minutes, once the pull request is merged)
-1. Supabase, **SQL Editor**, **New query**: paste `supabase/formula-e/01-schema.sql`, **Run**. Expect `tables 11, owner_locked 11`.
-2. **Integrations**, **Data API**, **Settings**, **Exposed schemas**: add `formula_e`, **Save**.
-3. Open the Formula E site, sign in, paste the Formula E sheet link, press **Copy sheet into Supabase**. Expect "every row matches".
-4. Logos: download the 10 files from the Drive folder `formula-e` and upload them to the bucket **logos**, folder `formula-e` (Storage in Supabase).
-5. control-room: add `formula_e` and `cricket` to `v_schemas` in `supabase/owner-only.sql` and run it again.
+## Owner: one step left
+- control-room: add `formula_e` and `cricket` to `v_schemas` in `supabase/owner-only.sql` and run it again (expect `owner_locked` 11 for `formula_e`). Both schemas already lock themselves; this keeps control-room's check list complete.
 
 ## Where things stand
 - Live on GitHub Pages from `main`: the hub, **A-League Men** (`apps/team-match`), **Rugby League World Cup** (`apps/tournament`, finished), **Formula E** (`apps/race`, see `docs/handoff-formula-e.md`) and **Big Bash League** (`apps/cricket`, see `docs/handoff-cricket.md`).
-- **Formula E is on Supabase** (schema `formula_e`), waiting for the steps above; details in its handoff. The claude.ai copy is now read-only.
+- **Formula E switched to Supabase on 30 Nov** (schema `formula_e`): schema run, exposed, sheet copied (all 11 tabs matched), logos uploaded to the bucket. The sheet is now an archive; the claude.ai copy is read-only. Details in its handoff.
 - **Formula E calendar fixed** in the sheet (FIA update, 12 Nov): Mexico City 16 Jan is round 1; Sanya 3 Apr; Jeddah 16–17 Apr (rounds 6–7, ids `2627-R01`/`R02` kept).
 - **Big Bash** is on Supabase (schema `cricket`); BBL|16 starts 12 Dec.
 - **Ladder position chart** is live in Big Bash, A-League and Formula E (drivers and teams). It is the standard for every ladder (`CLAUDE.md`).
@@ -29,7 +25,7 @@ Last rewritten: 30 Nov 2026. **Rewrite this file at the end of each session; don
 - `main` is live; every change reaches it by a pull request the owner merges.
 
 ## Next steps (in order)
-1. **Owner steps above**, then a quick look: enter nothing until Mexico City (16 Jan).
+1. **Formula E:** first race Mexico City 16 Jan; fix anything that looks off when results go in.
 2. **NRL:** owner ticks the stats in `docs/plan-nrl.md`; build on Supabase (schema `nrl`) in January, with the position chart and NRLW switch.
 3. **Formula E look:** restyle to the official site from a screenshot at the season start; Opel and Fortescue logos; TBA seats in `lineups`.
 4. Owner keeps pasting A-League scorers; fix anything the reader gets wrong.

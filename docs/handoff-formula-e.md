@@ -4,6 +4,8 @@ Read `docs/START-HERE.md` and `CLAUDE.md` first. This file is where the Formula 
 
 ## Supabase (30 Nov 2026): read this first
 
+**Switched over 30 Nov:** schema run and exposed, sheet copied (all 11 tabs matched on read-back), logos uploaded to `logos/formula-e`. Still to do: add `formula_e` to control-room's `v_schemas`.
+
 - **Data is in Supabase**, schema `formula_e` (`supabase/formula-e/01-schema.sql`, tested by `tests/sql/formula-e.sh`): one table per old sheet tab, column for column (camelCase headers become snake_case; `updatedAt` is `saved_at`; App Settings `what it does` is `about`). Y/N cells are true/false, numbers are numbers, car numbers stay text. Owner-only lock, no delete grant.
 - **Data layer:** `sbSheet` in `apps/race/index.html` answers the same three calls the app made to the sheet (read a range, change cells in one row, append rows), so the screens and the find-then-write checks are unchanged. A "row number" maps to `row_id` from the latest read of that tab; every write path re-reads first.
 - **One-time copy:** with Supabase empty, the app shows **Copy sheet into Supabase** (Google sign-in, reads all 11 tabs, refuses on duplicate ids, unknown columns or bad cells, inserts, reads back and compares every row). **Check against the sheet** in the footer re-runs the comparison, read-only. After that the sheet is an archive and falls behind as results are entered.
