@@ -30,6 +30,7 @@ Category 1 (see START-HERE). The owner enters every stat by hand; nothing is imp
 
 ## Stats pages (ideas)
 
+- Ladder position chart (standard): the whole ladder always shown; pick one or more teams to compare. Owner wants this for NRL comparisons.
 - Ladder with points difference, for/against, home/away and form.
 - Top try scorers and point scorers, goal kicking %, who scores first, points by half.
 - Team averages from the team stats (completion, metres, errors), with rank, and a compare view for two teams.

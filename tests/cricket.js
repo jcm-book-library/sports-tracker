@@ -74,6 +74,16 @@ async function installRoutes(ctx, store) {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ access_token: 'x.' + Buffer.from('{"email":"owner@example.com"}').toString('base64') + '.y', refresh_token: 'rt2', expires_in: 3600 }) });
   });
+  // Fake storage: the private logos bucket holds a Strikers logo only.
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+  await ctx.route(SUPA + '/storage/v1/**', async r => {
+    const req = r.request(), u = new URL(req.url());
+    store.calls.push({ kind: 'storage', method: req.method(), url: req.url(), auth: req.headers().authorization || '' });
+    if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+    if (u.pathname === '/storage/v1/object/list/logos') return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify([{ name: 'STR.png' }, { name: 'league.png' }]) });
+    if (u.pathname === '/storage/v1/object/authenticated/logos/cricket/STR.png') return r.fulfill({ status: 200, headers: CORS, contentType: 'image/png', body: PNG });
+    r.fulfill({ status: 404, headers: CORS, body: '{}' });
+  });
   await ctx.route(SUPA + '/rest/v1/**', async r => {
     const req = r.request(), method = req.method(), u = new URL(req.url()), table = u.pathname.replace('/rest/v1/', '');
     if (method === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
@@ -160,7 +170,7 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   const want = Object.fromEntries(Object.keys(store.t).map(k => [k, SEED[k].length]));
   check('2 setup: counts equal the seed', JSON.stringify(counts) === JSON.stringify(want) && counts.matches === 712 && counts.ladders === 120 && counts.teams === 8 && counts.venues === 23, { counts, want });
   check('2 setup: uniform keys, batches of 200 or fewer, no user_id sent', store.nonUniform === 0 && store.bigBatch === 0);
-  const sets = store.calls.filter(c => c.method === 'POST');
+  const sets = store.calls.filter(c => c.kind === 'rest' && c.method === 'POST');
   check('2 setup: ignore-duplicates + on_conflict on user_id', sets.length > 0 && sets.every(c => /ignore-duplicates/.test(c.prefer) && /on_conflict=user_id/.test(c.url)) && sets.some(c => /on_conflict=user_id%2Ccomp%2Cseason%2Cteam|on_conflict=user_id,comp,season,team/.test(c.url)));
   const msg = await text('#setupMsg');
   check('2 setup: summary message', /Loaded 712 matches, 120 ladder rows/.test(msg), msg);
@@ -176,6 +186,12 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
   const qText = await text('#fx-BBL16-Q'), cText = await text('#fx-BBL16-C');
   check('3 finals show slot labels', /1st/.test(qText) && /2nd/.test(qText) && /Loser of Qualifier/.test(cText) && /Winner of Knockout/.test(cText) && /Qualifier/i.test(qText));
   check('3 Details start folded; fixture-edit/save buttons present', !(await page.isVisible('#fx-BBL16-01 [data-f=bat]')) && (await page.isVisible('#fx-BBL16-01 [data-act=save]')) && (await page.isVisible('#fx-BBL16-01 [data-act=edit]')));
+
+  await page.waitForSelector('img.logo', { timeout: 3000 }).catch(() => {});
+  const lg = await page.$$eval('#fx-BBL16-03 .inn', e => e.map(x => [x.innerText.split('\n')[0], !!x.querySelector('img.logo'), !!x.querySelector('.crest')]));
+  check('L Strikers show their logo, others keep the colour dot', lg.some(x => /Strikers/.test(x[0]) && x[1]) && lg.some(x => !/Strikers/.test(x[0]) && x[2] && !x[1]), lg);
+  const sc = store.calls.filter(c => c.kind === 'storage' && c.method !== 'OPTIONS');
+  check('L logos: one listing, one download for the file that exists, all signed in', sc.filter(c => /object\/list\/logos/.test(c.url)).length >= 1 && sc.filter(c => /authenticated\/logos/.test(c.url)).every(c => /STR\.png$/.test(c.url)) && sc.every(c => /^Bearer /.test(c.auth)), sc.map(c => c.url));
 
   // ---- 4. enter a result
   await fillInn('BBL16-01', 'home', '6', '180', '20'); await fillInn('BBL16-01', 'away', '7', '175', '20');
@@ -231,6 +247,12 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
     check('P tapping a team highlights only its line', (await page.$$eval('.pc-svg .pc-on', g => g.length)) === 1 && (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 7 && (await page.$$eval('.pc-svg .pc-on circle', c => c.length)) >= 2);
     await page.click('.pc-chip[data-pc="SIX"]');
     check('P tapping it again shows all', (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 0);
+    await page.click('.pc-chip[data-pc="SIX"]'); await page.click('.pc-chip[data-pc="REN"]');
+    check('P two teams picked: both lines bold, the rest faded, a compare row each', (await page.$$eval('.pc-svg .pc-on', g => g.length)) === 2 && (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 6 && (await page.$$eval('.pc-cmp tbody tr', r => r.length)) === 2);
+    await page.$eval('.pc-svg .pc-team[data-pc="STA"] polyline', e => e.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    check('P tapping a line adds that team too', (await page.$$eval('.pc-svg .pc-on', g => g.length)) === 3);
+    await page.click('.pc-chip.pc-all');
+    check('P Show all clears the picks', (await page.$$eval('.pc-svg .pc-off', g => g.length)) === 0 && !(await page.$('.pc-cmp')) && !(await page.$('.pc-chip.pc-all')));
   }
 
   // ---- 7. all-out rule
@@ -344,11 +366,11 @@ const session = { at: 'x.' + Buffer.from('{"email":"owner@example.com"}').toStri
 
   // chart picture for a person to look at: a past season, one team highlighted
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.click('.pc-chip[data-pc="HUR"]');
+  await page.click('.pc-chip[data-pc="HUR"]'); await page.click('.pc-chip[data-pc="SIX"]');
   await (await page.$('.pc-svg')).scrollIntoViewIfNeeded();
   await (await page.$('.pc-svg')).evaluate(e => e.closest('.panel').id = 'pcPanel');
   await page.locator('#pcPanel').screenshot({ path: path.join(__dirname, 'cricket-position-chart.png') });
-  await page.click('.pc-chip[data-pc="HUR"]');
+  await page.click('.pc-chip.pc-all');
   // ---- 12. widths (before the final error/DELETE checks so everything is covered)
   await season('2026/27'); await tab('matches');
   await openDetails('BBL16-09'); await openDetails('BBL16-F');
