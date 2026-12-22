@@ -20,7 +20,7 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 
 - Sundries and the total are separate boxes, because a phone's number pad has no space or slash.
 - A finished "how out" folds into its scorebook line; tap it to change it.
-- Tests header is neutral green and cream until the owner sends a cricket site to follow.
+- Cricket pages follow cricket.com.au's match centre (owner's screenshot, 23 Dec), dark by default: deep teal header, lime and yellow marks, slanted capitals, cut corners. The page is a dark teal instead of the shared charcoal. No official artwork: the team tiles are plain colours.
 - The menu lists only sports that have something to open. "Find a team or player" isn't built.
 
 ## Not built yet

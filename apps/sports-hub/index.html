@@ -10,8 +10,8 @@
 :root{
   /* the menu, the same in both looks */
   --menu:#c9cdd3; --menu-item:#b7bcc4; --menu-edge:#a3a9b2; --menu-ink:#1c2026; --menu-quiet:#454b54; --menu-on:#2b2f36; --menu-on-ink:#ffffff; --menu-field:#dde0e4;
-  /* the Tests header, the same in both looks (neutral until the owner sends a cricket site to follow) */
-  --head:#0f1512; --head-ink:#ffffff; --head-quiet:#b9c4bd; --comp:#f1e9d2; --comp-ink:#14181b; --head-art:#1f4a35; --head-stripe:linear-gradient(90deg,#1f7a4d,#f1e9d2 55%,#1f7a4d);
+  /* the cricket header, the same in both looks: colours from cricket.com.au (owner's screenshot, 23 Dec 2026) */
+  --head:linear-gradient(180deg,#103234,#003335); --head-ink:#ffffff; --head-quiet:#b5c9c9; --comp:#c4e93a; --tab-line:#faec25; --aus-ink:#14181b; --nz-ink:#ffffff;
   --aus:#ffcd00; --nz:#0b0b0b; --dot-edge:#ffffff;
 }
 :root,:root[data-theme="dark"]{
@@ -27,6 +27,15 @@
   --mark:#1f7a4d; --tint:#eef3fc; --accent:#2f5fb3; --accent-soft:#b9cdf0; --accent-ink:#1e3f7a; --on-accent:#ffffff;
   --warm:#c8621b; --warm-ink:#9a4712; --warm-bg:#fdf1e8; --warm-line:#ecd2c0;
   --bad:#c62828; --bad-ink:#c62828; --bad-bg:#fdecec; --good:#178a48; --good-ink:#12703a; --tip:#16213a; --tip-ink:#ffffff; --shade:rgba(47,95,179,.12);
+}
+/* Cricket pages only: the same site, dark (preferred) and light. Delete these two blocks to go back to the shared page. */
+:root[data-comp="cricket"][data-theme="dark"]{
+  --page:#0e1b1c; --box:#1a2c2d; --box-edge:#456062; --line:#273b3c; --axis:#6f8a8b; --ink:#eef4f3; --quiet:#acc0c0; --tabs:#1a2c2d; --tabs-ink:#ffffff;
+  --mark:#c4e93a; --tint:#15302f; --accent:#5cc8bd; --accent-soft:#2c5f5d; --accent-ink:#8fe0d7; --on-accent:#06201f; --shade:rgba(92,200,189,.18); --tip:#002425;
+}
+:root[data-comp="cricket"][data-theme="light"]{
+  --page:#f5f5f5; --box:#ffffff; --box-edge:#bfcaca; --line:#dbe1e1; --axis:#8fa0a0; --ink:#14201f; --quiet:#4c5c5c; --tabs:#ffffff; --tabs-ink:#14201f;
+  --mark:#085251; --tint:#e3efee; --accent:#085251; --accent-soft:#a9cfcd; --accent-ink:#085251; --shade:rgba(8,82,81,.12); --tip:#003335;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -57,16 +66,23 @@ main{min-width:0;padding:0 32px 56px;max-width:1040px;width:100%}
 #view{display:flex;flex-direction:column;gap:20px}
 
 /* competition header */
-.comphead{position:relative;overflow:hidden;margin:0 -32px;background:var(--head);color:var(--head-ink)}
-.comphead .in{position:relative;padding:24px 32px 16px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-.comphead .art{position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 34px,var(--head-art) 34px 52px,transparent 52px 78px);clip-path:polygon(74% 0,100% 0,100% 100%,62% 100%)}
-.comphead .kick{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--comp)}
-.comphead h1{font-size:38px;line-height:1.1;font-weight:900;margin-top:4px}
-.comphead .stripe{height:5px;position:relative;background:var(--head-stripe)}
-.tabs{display:flex;align-items:center}
-.tabs .save{margin-left:auto;color:var(--head-ink)}
-.tabs a{padding:12px 22px;font-size:14px;font-weight:700;text-decoration:none;color:var(--head-ink)}
-.tabs a[aria-current]{background:var(--comp);color:var(--comp-ink)}
+.comphead{margin:0 -32px 30px;background:var(--head);color:var(--head-ink)}
+.comphead .in{position:relative;padding:22px 32px 0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.comphead h1{font-size:34px;line-height:1.1;font-weight:900;font-style:italic;text-transform:uppercase}
+.comphead .save{position:absolute;right:32px;top:32px;color:var(--head-ink)}
+.centre{width:100%;max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 20px;align-items:center}
+.side{display:flex;align-items:center;gap:18px;min-width:0}.side.a{flex-direction:row-reverse}
+.flag{flex:none;width:92px;height:60px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;font-style:italic;border-radius:2px}
+.big{font-size:32px;font-weight:700;line-height:1.15;min-width:0}
+.tn{font-size:21px;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.15;text-align:left}.tn.a{text-align:right}
+.tag{border:2px solid var(--comp);color:var(--comp);font-size:12px;font-weight:700;letter-spacing:.03em;padding:5px 10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+.comphead .where{font-size:15px}.comphead .state{font-size:16px;font-weight:700}
+.comphead #matchSel{width:auto;max-width:100%;background:transparent;border-color:var(--head-quiet);color:var(--head-ink)}
+.comphead #matchSel option{background:var(--box);color:var(--ink)}
+.tabs{display:flex;margin:6px 0 -22px;background:var(--tabs);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.tabs a{position:relative;padding:14px 32px 13px;font-size:16px;font-weight:700;text-decoration:none;color:var(--quiet);border-top:3px solid transparent}
+.tabs a+a::before{content:"";position:absolute;left:0;top:25%;height:50%;border-left:1px solid var(--axis)}
+.tabs a[aria-current]{color:var(--tabs-ink);border-top-color:var(--tab-line)}
 .pagehead{padding-top:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
 .pagehead h1{font-size:32px}
 h2.sec{font-size:18px;padding-left:12px;border-left:5px solid var(--mark)}
@@ -96,7 +112,7 @@ select.f{padding:6px 4px}
 .matchbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
 .matchbar h2{font-size:24px}
 .matchbar .f{width:auto;max-width:100%}
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .strip>div{padding:12px 6px;text-align:center;min-width:0}
 .strip .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--quiet);display:flex;align-items:center;justify-content:center;gap:7px}
 .strip .v{font-size:20px;font-weight:700;margin-top:4px;overflow-wrap:anywhere}
@@ -112,7 +128,7 @@ select.f{padding:6px 4px}
 .gh,.gr{display:grid;gap:8px;align-items:center}
 .bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) 58px 58px 48px 48px 50px}
 .bowl .gh,.bowl .gr{grid-template-columns:minmax(0,1fr) 70px 60px 70px 60px 60px}
-.gh{padding:0 8px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--quiet);text-align:center}
+.gh{padding:0 8px 8px;font-size:13px;font-weight:900;font-style:italic;letter-spacing:.06em;color:var(--quiet);text-align:center}
 .gh>:first-child{text-align:left}.bat .gh>:nth-child(2){text-align:left}.gh>:last-child{text-align:right}
 .row{border-top:1px solid var(--line);padding:5px 8px}
 .row.in{background:var(--tint)}
@@ -171,8 +187,9 @@ select.f{padding:6px 4px}
   .menulist{display:none;padding-top:8px}
   nav.menu.open .menulist{display:flex}
   main{padding:0 12px 48px}
-  .comphead{margin:0 -12px}.comphead .in{padding:16px 12px 0;min-height:0}.comphead .art{display:none}.comphead h1{font-size:28px}
-  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .comphead{margin:0 -12px 28px}.comphead .in{padding:16px 12px 0;gap:10px}.comphead h1{font-size:24px;align-self:flex-start}.comphead .save{right:12px;top:20px}
+  .centre{gap:8px 8px}.side{flex-direction:column;align-items:flex-start;gap:6px}.side.a{flex-direction:column;align-items:flex-end}.flag{width:58px;height:36px;font-size:16px}
+  .big{font-size:23px;text-align:left}.side.a .big{text-align:right}.tn{font-size:16px}.tabs a{padding:11px 26px 10px;font-size:15px}
   .f{font-size:16px}.how .f{font-size:16px}
 }
 @media (max-width:640px){
@@ -680,23 +697,28 @@ function bowlRow(w) {
     <span class="r" title="Runs an over">${w.balls && w.runs != null ? (w.runs / (w.balls / 6)).toFixed(2) : ''}</span></div>${notes(w, wrong)}</div>`;
 }
 const msgHtml = c => c.t ? `<span class="${c.ok === false ? 'bad-t' : c.ok ? 'ok-t' : 'q'}">${c.ok === false ? '✕ ' : ''}${esc(c.t)}</span>` : '';
-const compHead = tab => `<header class="comphead"><div class="art" aria-hidden="true"></div><div class="in"><div><div class="kick">CRICKET</div><h1>Test cricket</h1></div><div class="tabs">${[['tests', 'Scorebook'], ['insights', 'Insights']].map(([p, l]) => `<a href="#${p}"${p === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}${saveHtml()}</div></div><div class="stripe" aria-hidden="true"></div></header>`;
+const TABS = [['tests', 'Scorebook'], ['insights', 'Insights']];
+const flag = c => `<span class="flag" style="background:var(--${c.toLowerCase()});color:var(--${c.toLowerCase()}-ink)" aria-hidden="true">${esc(c)}</span>`;
+/* The match centre: scores either side, where it's up to in the middle, then the tabs. */
+const centreHtml = B => { const { m, M, last } = B, d = today(), tag = M.winner ? 'COMPLETED' : d < m.start_date ? 'UPCOMING' : last && d > m.end_date ? 'TO FINISH' : 'IN PROGRESS';
+  return `<div class="where">${esc(m.venue)} · ${esc(dates(m))}</div><div class="centre"><div class="side">${flag(m.home)}<span class="big">${esc(B.score(m.home) || '–')}</span></div><span class="tag">${tag}</span><div class="side a">${flag(m.away)}<span class="big">${esc(B.score(m.away) || '–')}</span></div>
+    <span class="tn">${esc(tname(m.home))}</span><span></span><span class="tn a">${esc(tname(m.away))}</span></div><p class="state">${esc(B.state)}</p>`; };
+const compHead = (tab, B) => `<header class="comphead"><div class="in"><h1>${B ? 'Match centre' : 'Test cricket'}</h1>${saveHtml()}
+  ${B ? `<select class="f" id="matchSel" aria-label="Which Test">${matches().map(y => opt(y.id, `${y.title}, ${y.city}`, B.m.id)).join('')}</select>${centreHtml(B)}` : ''}
+  <div class="tabs">${TABS.map(([p, l]) => `<a href="#${p}"${p === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div></header>`;
 const dates = m => `${fmtDay(m.start_date)} – ${fmtDay(m.end_date)} ${String(m.end_date || '').slice(0, 4)}`;
 function curInn(m) { const B = book(m), u = B.used; if (state.inn[m.id]) return state.inn[m.id]; return !u.length ? 1 : u[u.length - 1].over && u.length < 4 && !B.M.winner && !B.auto ? u.length + 1 : u[u.length - 1].inn; }
 function testsPage() {
-  const all = matches(), m = all.find(x => x.id === state.match) || mainMatch(), n = curInn(m), B = book(m, n), x = B.list[n - 1], M = B.M, sq = state.squads[m.id] || {};
+  const m = matches().find(x => x.id === state.match) || mainMatch(), n = curInn(m), B = book(m, n), x = B.list[n - 1], M = B.M, sq = state.squads[m.id] || {};
   const bats = sq[x.team] || (x.team ? [] : [...(sq[m.home] || []), ...(sq[m.away] || [])]), field = x.team ? sq[x.opp] || [] : bats;
   const tb = B.used.flatMap(i => i.bat.filter(b => b.runs != null)).sort((a, b) => b.runs - a.runs)[0], bb = B.used.flatMap(i => i.bowl.filter(w => w.wickets != null)).sort((a, b) => b.wickets - a.wickets || (a.runs || 0) - (b.runs || 0))[0];
-  const cell = (k, v, dot) => `<div><div class="k">${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}${esc(k)}</div><div class="v">${esc(v || '–')}</div></div>`;
+  const cell = (k, v) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v || '–')}</div></div>`;
   const shown = [1, 2, 3, 4].filter(i => i === 1 || i === n || B.list[i - 1].used || B.list[i - 2].used);
   const nth = i => { const t = B.list[i - 1].team; return t ? `${t} ${B.list.slice(0, i).filter(y => y.team === t).length === 1 ? '1st' : '2nd'}` : ['1st', '2nd', '3rd', '4th'][i - 1] + ' innings'; };
   const fk = 'facts|' + m.id, open = state.open.has(fk), side = c => opt(c, tname(c), M.toss_winner), W = B.auto;
-  const mine = [m.home, m.away].map(c => cell(tname(c).toUpperCase(), B.score(c), TEAMS[c] && TEAMS[c].dot));
+
   const live = x.bat.filter(b => b.name && !isOut(b) && b.how !== 'rh' && !x.over).map(b => ({ n: b.name, t: x.team, r: b.runs || 0 })).concat(x.over ? [] : x.bowl.filter(w => w.name && w.wickets).map(w => ({ n: w.name, t: x.opp, w: w.wickets, r: w.runs || 0 })));
-  return compHead('tests') + problemHtml() + `<div class="matchbar"><div><h2>${esc(tname(m.home))} v ${esc(tname(m.away))}</h2><p class="q">${esc(m.venue)} · ${esc(dates(m))}</p></div>
-    <select class="f" id="matchSel" aria-label="Which Test">${all.map(y => opt(y.id, `${y.title}, ${y.city}`, m.id)).join('')}</select></div>
-  <div class="strip">${mine.join('')}${cell('TOP SCORE', tb && `${tb.name || '?'} ${tb.runs}${isOut(tb) ? '' : '*'}`)}${cell('BEST BOWLING', bb && `${bb.name || '?'} ${bb.wickets}/${bb.runs ?? '?'}`)}</div>
-  <p class="state">${esc(B.state)}</p>
+  return compHead('tests', B) + problemHtml() + `<div class="strip">${cell('TOP SCORE', tb && `${tb.name || '?'} ${tb.runs}${isOut(tb) ? '' : '*'}`)}${cell('BEST BOWLING', bb && `${bb.name || '?'} ${bb.wickets}/${bb.runs ?? '?'}`)}</div>
   <div><button class="toggle" data-act="fold" data-key="${esc(fk)}" aria-expanded="${open}">Toss and result ${open ? '▴' : '▾'}</button>
   ${open ? `<div class="facts">
     <label>Won the toss${sel(M, 'toss_winner', 'Won the toss', opt('', '–', M.toss_winner || '') + side(m.home) + side(m.away))}</label>
@@ -761,6 +783,7 @@ function paint() {
   if (paintAgain) { paintAgain = false; setTimeout(paint, 0); }
 }
 function paintNow() {
+  document.documentElement.dataset.comp = state.page === 'today' ? '' : 'cricket';
   const v = $('view'); $('menu').classList.toggle('open', state.menu); draw($('menu'), menuHtml());
   if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
   else draw(v, state.page === 'tests' ? testsPage() : todayPage());
