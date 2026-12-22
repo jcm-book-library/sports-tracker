@@ -3,9 +3,10 @@
 Last rewritten: 30 Nov 2026 (after the Formula E switch). **Rewrite this file at the end of each session; don't add to the bottom.** Keep it under 800 words. Reference material goes in `docs/` (start with `docs/START-HERE.md`).
 
 ## Owner: one step left
-- control-room: add `formula_e` and `cricket` to `v_schemas` in `supabase/owner-only.sql` and run it again (expect `owner_locked` 11 for `formula_e`). Both schemas already lock themselves; this keeps control-room's check list complete.
+- control-room: add `formula_e`, `cricket` and `sports` to `v_schemas` in `supabase/owner-only.sql` and run it again (expect `owner_locked` 11 for `formula_e`). Both schemas already lock themselves; this keeps control-room's check list complete.
 
 ## Where things stand
+- **Sports Hub, Drop 1** (built 23 Dec, branch `claude/sports-hub-drop-1`): Test scorebook and Insights at `sports-hub/`, schema `sports`. See `docs/handoff-sports-hub.md`. Drop 2 (refinements after the MCG Test, then Big Bash) is due 3 Jan.
 - Live on GitHub Pages from `main`: the hub, **A-League Men** (`apps/team-match`), **Rugby League World Cup** (`apps/tournament`, finished), **Formula E** (`apps/race`, see `docs/handoff-formula-e.md`) and **Big Bash League** (`apps/cricket`, see `docs/handoff-cricket.md`).
 - **Formula E switched to Supabase on 30 Nov** (schema `formula_e`): schema run, exposed, sheet copied (all 11 tabs matched), logos uploaded to the bucket. The sheet is now an archive; the claude.ai copy is read-only. Details in its handoff.
 - **Formula E calendar fixed** in the sheet (FIA update, 12 Nov): Mexico City 16 Jan is round 1; Sanya 3 Apr; Jeddah 16–17 Apr (rounds 6–7, ids `2627-R01`/`R02` kept).

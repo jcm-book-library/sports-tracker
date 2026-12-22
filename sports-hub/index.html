@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9cdd3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sports Hub">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<!-- Built from apps/sports-hub/index.html by tools/build_pages.py. Edit the source, not this file. -->
+<title>Sports Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('jcm-sports-theme') === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }</script>
+<style>
+/* Sports Hub. One app for every sport: silver menu, a header per competition, one page style.
+   Data lives in Supabase (schema sports); sign-in is shared with the owner's other apps.
+
+   EVERY COLOUR IS SET HERE and nowhere else. Dark is look D, light is look B. */
+:root{
+  /* the menu, the same in both looks */
+  --menu:#c9cdd3; --menu-item:#b7bcc4; --menu-edge:#a3a9b2; --menu-ink:#1c2026; --menu-quiet:#454b54; --menu-on:#2b2f36; --menu-on-ink:#ffffff; --menu-field:#dde0e4;
+  /* the Tests header, the same in both looks (neutral until the owner sends a cricket site to follow) */
+  --head:#0f1512; --head-ink:#ffffff; --head-quiet:#b9c4bd; --comp:#f1e9d2; --comp-ink:#14181b; --head-art:#1f4a35; --head-stripe:linear-gradient(90deg,#1f7a4d,#f1e9d2 55%,#1f7a4d);
+  --aus:#ffcd00; --nz:#0b0b0b; --dot-edge:#ffffff;
+}
+:root,:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#23262b; --box:#33373d; --box-edge:#565c65; --line:#41464d; --axis:#7b828d; --ink:#eceef1; --quiet:#b4bac4;
+  --mark:#f1e9d2; --tint:#2c3340; --accent:#7fa9f2; --accent-soft:#44587d; --accent-ink:#a9c5f8; --on-accent:#10151d;
+  --warm:#e58a45; --warm-ink:#f3b182; --warm-bg:#38302a; --warm-line:#5d4a3c;
+  --bad:#ff5a5a; --bad-ink:#ff8f8f; --bad-bg:#40292c; --good:#3ddc7c; --good-ink:#5fe394; --tip:#0f1216; --tip-ink:#ffffff; --shade:rgba(127,169,242,.18);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --page:#ffffff; --box:#ffffff; --box-edge:#c7cedb; --line:#e3e7ee; --axis:#9aa5b8; --ink:#1b2233; --quiet:#4c566b;
+  --mark:#1f7a4d; --tint:#eef3fc; --accent:#2f5fb3; --accent-soft:#b9cdf0; --accent-ink:#1e3f7a; --on-accent:#ffffff;
+  --warm:#c8621b; --warm-ink:#9a4712; --warm-bg:#fdf1e8; --warm-line:#ecd2c0;
+  --bad:#c62828; --bad-ink:#c62828; --bad-bg:#fdecec; --good:#178a48; --good-ink:#12703a; --tip:#16213a; --tip-ink:#ffffff; --shade:rgba(47,95,179,.12);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* frame */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+nav.menu{background:var(--menu);color:var(--menu-ink);padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.brandrow{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px}
+.brand b{display:block;font-size:18px}.brand span{font-size:11px;letter-spacing:.12em;color:var(--menu-quiet)}
+#menuBtn{display:none}
+.menulist{display:flex;flex-direction:column;gap:6px;flex:1}
+.menulist a.item{display:flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:6px;background:var(--menu-item);border:1px solid var(--menu-edge);color:var(--menu-ink);text-decoration:none;font-size:14px;font-weight:500}
+.menulist a.item[aria-current]{background:var(--menu-on);border-color:var(--menu-on);color:var(--menu-on-ink);font-weight:700}
+.sub{display:flex;flex-direction:column;gap:2px;padding:2px 0 6px 14px;font-size:13px}
+.sub a{padding:8px 10px;border-left:2px solid var(--menu-edge);color:var(--menu-quiet);text-decoration:none}
+.sub a[aria-current]{border-color:var(--menu-ink);color:var(--menu-ink);font-weight:700}
+.menufoot{margin-top:auto;padding:14px 4px 0;border-top:1px solid var(--menu-edge);font-size:12px;color:var(--menu-quiet);display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.menufoot button{border:1px solid var(--menu-edge);background:var(--menu-field);color:var(--menu-ink);border-radius:6px;min-height:38px;padding:6px 10px;font-size:13px}
+.menufoot .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+main{min-width:0;padding:0 32px 56px;max-width:1040px;width:100%}
+#view{display:flex;flex-direction:column;gap:20px}
+
+/* competition header */
+.comphead{position:relative;overflow:hidden;margin:0 -32px;background:var(--head);color:var(--head-ink)}
+.comphead .in{position:relative;padding:24px 32px 16px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.comphead .art{position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 34px,var(--head-art) 34px 52px,transparent 52px 78px);clip-path:polygon(74% 0,100% 0,100% 100%,62% 100%)}
+.comphead .kick{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--comp)}
+.comphead h1{font-size:38px;line-height:1.1;font-weight:900;margin-top:4px}
+.comphead .stripe{height:5px;position:relative;background:var(--head-stripe)}
+.tabs{display:flex;align-items:center}
+.tabs .save{margin-left:auto;color:var(--head-ink)}
+.tabs a{padding:12px 22px;font-size:14px;font-weight:700;text-decoration:none;color:var(--head-ink)}
+.tabs a[aria-current]{background:var(--comp);color:var(--comp-ink)}
+.pagehead{padding-top:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.pagehead h1{font-size:32px}
+h2.sec{font-size:18px;padding-left:12px;border-left:5px solid var(--mark)}
+
+/* save state, notices */
+.save{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--quiet)}
+.save i{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
+.save[data-s="busy"] i{background:var(--accent)}.save[data-s="wait"] i{background:var(--warm)}.save[data-s="bad"] i{background:var(--bad)}
+/* anything waiting or wrong stays in sight while you scroll */
+.save[data-s="wait"],.save[data-s="bad"]{position:fixed;z-index:10;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);margin:0;padding:9px 14px;border-radius:8px;background:var(--tip);color:var(--tip-ink)}
+.notice{border-left:5px solid var(--warm);background:var(--warm-bg);padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.btn{border:1px solid var(--box-edge);background:var(--box);border-radius:6px;min-height:40px;padding:8px 14px;font-size:14px;font-weight:500}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.dash{border-style:dashed;color:var(--accent-ink)}
+.btn.small{min-height:34px;padding:5px 12px;font-size:13px}
+
+/* inputs */
+.f{width:100%;min-width:0;min-height:40px;padding:6px 8px;border:1px solid var(--box-edge);border-radius:6px;background:var(--box);font-size:15px}
+.f.n{text-align:center;font-family:'Roboto Mono',ui-monospace,monospace;padding:6px 2px}
+.f.b{font-weight:700}
+.f.bad{border:2px solid var(--bad)}
+.f::placeholder{color:var(--quiet);opacity:.75}
+select.f{padding:6px 4px}
+.bad-t{color:var(--bad-ink);font-weight:500}.ok-t{color:var(--accent-ink);font-weight:500}.q{color:var(--quiet)}
+
+/* scorebook */
+.matchbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.matchbar h2{font-size:24px}
+.matchbar .f{width:auto;max-width:100%}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip>div{padding:12px 6px;text-align:center;min-width:0}
+.strip .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--quiet);display:flex;align-items:center;justify-content:center;gap:7px}
+.strip .v{font-size:20px;font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--dot-edge);flex:none;box-shadow:0 0 0 1px var(--axis)}
+.state{text-align:center;font-size:15px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--box-edge);background:var(--box);border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:var(--page);font-weight:700}
+.toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;min-height:42px;font-size:14px;font-weight:500;color:var(--quiet)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:4px 0 8px}
+.facts label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--quiet)}
+.facts label .f{color:var(--ink);font-weight:400;letter-spacing:0}
+.gh,.gr{display:grid;gap:8px;align-items:center}
+.bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) 58px 58px 48px 48px 50px}
+.bowl .gh,.bowl .gr{grid-template-columns:minmax(0,1fr) 70px 60px 70px 60px 60px}
+.gh{padding:0 8px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--quiet);text-align:center}
+.gh>:first-child{text-align:left}.bat .gh>:nth-child(2){text-align:left}.gh>:last-child{text-align:right}
+.row{border-top:1px solid var(--line);padding:5px 8px}
+.row.in{background:var(--tint)}
+.row.wrong{background:var(--bad-bg)}
+.row .r{text-align:right;font-size:13px;color:var(--quiet)}
+.row .msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;padding:6px 0 3px}
+.how{display:flex;gap:5px;min-width:0}
+.how .f{flex:1 1 0;font-size:14px}
+.how .kind{flex:1 1 104px}
+.line{border:0;background:transparent;text-align:left;width:100%;min-height:40px;padding:4px 6px;font-size:14px;border-bottom:1px dotted var(--axis);overflow-wrap:anywhere}
+.addrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px}
+.sum{border-top:1px solid var(--line);padding:9px 8px;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.sum.total{border-top:2px solid var(--ink)}
+.sum.total.wrong{background:var(--bad-bg)}
+.sum .name{font-weight:700}
+.minis{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.minis label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--quiet)}
+.minis label .f{width:52px;color:var(--ink)}
+.minis label.w .f{width:74px}
+.minis .tick{flex-direction:row;min-height:40px;gap:7px;font-size:14px;color:var(--ink)}
+.minis .tick input{width:20px;height:20px;accent-color:var(--accent)}
+.sum .msgs{font-size:13px;text-align:right;max-width:230px}
+
+#insights{display:flex;flex-direction:column;gap:26px}
+
+/* today */
+.game{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding:12px 0;text-decoration:none;color:var(--ink)}
+.game .t{display:flex;align-items:center;gap:8px;font-weight:700}
+.game .t.h{justify-content:flex-end}
+.game .s{min-width:76px;padding:8px 8px;text-align:center;font-weight:700;background:var(--box);border:1px solid var(--box-edge);border-radius:6px}
+.game .u{grid-column:1/-1;text-align:center;font-size:13px;color:var(--quiet)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 28px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+.links span{font-size:13px;color:var(--quiet);font-weight:400}
+
+/* sign-in */
+#signCard{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:var(--page)}
+#signCard[hidden]{display:none}
+.sc-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.sc-card h2{font-size:22px}
+.sc-card form{display:flex;flex-direction:column;gap:10px}.sc-card form[hidden]{display:none}
+.sc-card label{font-size:13px;font-weight:700;color:var(--quiet)}
+.sc-card input{min-height:46px;padding:8px 12px;border:1px solid var(--box-edge);border-radius:6px;background:var(--box);font-size:16px}
+#scCode{font-size:26px;letter-spacing:.4em;text-align:center}
+.sc-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.linkish{border:0;background:transparent;color:var(--accent-ink);text-decoration:underline;min-height:40px;padding:0;font-size:14px}
+.linkish:disabled{color:var(--quiet);text-decoration:none}
+.sc-msg{min-height:20px;font-size:14px;color:var(--quiet)}.sc-msg[data-kind="err"]{color:var(--bad-ink)}
+
+@media (max-width:860px){
+  .shell{display:block}
+  nav.menu{padding:10px 14px}
+  .brandrow{padding:0}
+  .brand span{display:none}
+  #menuBtn{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border:1px solid var(--menu-edge);border-radius:6px;background:var(--menu-item);color:var(--menu-ink);font-weight:700;font-size:14px}
+  .menulist{display:none;padding-top:8px}
+  nav.menu.open .menulist{display:flex}
+  main{padding:0 12px 48px}
+  .comphead{margin:0 -12px}.comphead .in{padding:16px 12px 0;min-height:0}.comphead .art{display:none}.comphead h1{font-size:28px}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .f{font-size:16px}.how .f{font-size:16px}
+}
+@media (max-width:640px){
+  .bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) 50px 50px 40px 40px;gap:6px}
+  .bat .gh>:nth-child(2),.bat .gh>:last-child{display:none}
+  .bat .gr>:nth-child(1){grid-area:1/1}.bat .gr>:nth-child(2){grid-area:2/1/3/5}
+  .bat .gr>:nth-child(3){grid-area:1/2}.bat .gr>:nth-child(4){grid-area:1/3}.bat .gr>:nth-child(5){grid-area:1/4}.bat .gr>:nth-child(6){grid-area:1/5}.bat .gr>:nth-child(7){grid-area:2/5}
+  .bowl .gh,.bowl .gr{grid-template-columns:minmax(0,1fr) 58px 42px 50px 42px;gap:6px}
+  .bowl .gh>:last-child,.bowl .gr>:last-child{display:none}
+  .f::-webkit-calendar-picker-indicator{display:none!important}
+  .how{flex-wrap:wrap}.how .kind{flex:1 1 100%}
+  .gh{padding:0 4px 8px}.row{padding:7px 4px}
+  .sum{grid-template-columns:auto minmax(0,1fr);padding:10px 4px}.sum>:nth-child(2){grid-row:2;grid-column:1/-1}.sum>:nth-child(3){text-align:right;max-width:none}
+  .minis{gap:6px}
+}
+</style>
+
+<div id="signCard" hidden>
+  <div class="sc-card" role="main">
+    <b>Sports Hub</b>
+    <h2 id="scTitle">Sign in with your email</h2>
+    <form id="scEmailForm" novalidate>
+      <label for="scEmail">Email</label>
+      <input id="scEmail" type="email" inputmode="email" autocomplete="username email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+      <button class="btn main" type="submit" id="scSend">Send code</button>
+    </form>
+    <form id="scCodeForm" novalidate hidden>
+      <p>We sent a code to <b id="scSentTo"></b>. It can take a minute to arrive.</p>
+      <label for="scCode">6-digit code</label>
+      <input id="scCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" placeholder="000000">
+      <button class="btn main" type="submit" id="scGo">Sign in</button>
+      <div class="sc-links"><button class="linkish" type="button" id="scResend" disabled>Resend code</button><button class="linkish" type="button" id="scBack">Use a different email</button></div>
+    </form>
+    <form id="scPwForm" novalidate hidden>
+      <label for="scPwEmail">Email</label>
+      <input id="scPwEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="scPw">Password</label>
+      <input id="scPw" type="password" autocomplete="current-password">
+      <button class="btn main" type="submit" id="scPwGo">Sign in</button>
+    </form>
+    <p class="sc-msg" id="scMsg" role="alert"></p>
+    <div class="sc-links"><button class="linkish" type="button" id="scAlt">Use password instead</button><button class="linkish" type="button" id="scLater" hidden>Back to the scorebook</button></div>
+  </div>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <nav class="menu" id="menu" aria-label="Sports"></nav>
+  <main><div id="view"></div></main>
+</div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const fmtDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? `${+m[3]} ${MON[+m[2] - 1]}` : ''; };
+const fmtDate = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return `${DOW[d.getUTCDay()]} ${+m[3]} ${MON[+m[2] - 1]} ${m[1].slice(2)}`; };
+const fmtTime = t => { const m = /^(\d\d):(\d\d)/.exec(t || ''); if (!m) return ''; const h = +m[1]; return `${h % 12 || 12}:${m[2]}${h < 12 ? 'am' : 'pm'}`; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const fmtOvers = b => b == null || b === '' ? '' : Math.floor(b / 6) + (b % 6 ? '.' + (b % 6) : '');
+const fmtNrr = x => x == null || x === '' ? '' : (x > 0 ? '+' : '') + Number(x).toFixed(3);
+const pInt = s => { s = String(s ?? '').trim(); if (s === '') return null; return /^\d+$/.test(s) ? +s : undefined; };
+const pOvers = s => { s = String(s ?? '').trim(); if (s === '') return null; const m = /^(\d+)(?:\.([0-5]))?$/.exec(s); return m ? +m[1] * 6 + +(m[2] || 0) : undefined; };
+const xfetch = (u, o = {}) => fetch(u, { ...o, signal: AbortSignal.timeout(o.ms || 15000) });   // a stalled phone signal must not hold up the next try
+
+/* ---------- Supabase sign-in (shared by every jcm-book-library app) ----------
+   The publishable key is meant to be public: Row Level Security only lets the signed-in owner see their own rows.
+   All the apps live on jcm-book-library.github.io, so they share browser storage: one session under one key
+   (jcm-sb-session) signs in every app on this device. Supabase replaces the refresh token on each refresh, so
+   two apps refreshing at once could sign each other out: refreshes are serialised across tabs and apps with a
+   Web Lock, and the stored session is re-read inside the lock (another app may already have refreshed it).
+   Signing out here signs out every app on this device. */
+const SB = { url: 'https://apeflgdzclpxiktaxyfk.supabase.co', key: 'sb_publishable_AHVRXW-Zi3lLaHilBab1Sg_fPzPvWcg', schema: 'sports', sesKey: 'jcm-sb-session', lock: 'jcm-sb-refresh' };
+const jwtClaims = t => { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } };
+const withLock = fn => (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request) ? navigator.locks.request(SB.lock, fn) : fn();
+const sb = {
+  ses() { try { return JSON.parse(localStorage.getItem(SB.sesKey) || 'null'); } catch (e) { return null; } },
+  keep(b) { const s = { at: b.access_token, rt: b.refresh_token, exp: Date.now() + (Number(b.expires_in || 3600) - 60) * 1000, email: jwtClaims(b.access_token).email || '' };
+    try { localStorage.setItem(SB.sesKey, JSON.stringify(s)); } catch (e) {} return s; },
+  forget() { try { localStorage.removeItem(SB.sesKey); } catch (e) {} },
+  signedIn() { const s = this.ses(); return !!(s && s.rt); },
+  email() { const s = this.ses(); return (s && s.email) || ''; },
+  async post(path, body, token) {
+    const h = { apikey: SB.key, 'Content-Type': 'application/json' }; if (token) h.Authorization = 'Bearer ' + token;
+    const r = await xfetch(`${SB.url}/auth/v1/${path}`, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return { r, b: await r.json().catch(() => ({})) };
+  },
+  /* Email code (the usual way in): Supabase emails a 6-digit code. Invite-only: create_user false. */
+  async sendCode(email) {
+    let res; try { res = await this.post('otp', { email, create_user: false }); } catch (e) { throw { message: 'Couldn\'t reach the sign-in service. Check your connection and try again.' }; }
+    const { r, b } = res; if (r.ok) return;
+    const c = String(b.error_code || b.code || '');
+    if (r.status === 429 || /rate_limit/.test(c)) throw { message: 'Too many codes requested. Wait a minute, then try again.' };
+    if (r.status === 422 || r.status === 400 || /otp_disabled|signup_disabled|user_not_found/.test(c) || /signups? not allowed/i.test(b.msg || b.message || '')) throw { message: 'This email isn\'t set up for these apps.' };
+    throw { message: r.status >= 500 ? 'The sign-in service had a problem (HTTP ' + r.status + '). Try again shortly.' : (b.msg || b.message || b.error_description || 'HTTP ' + r.status) };
+  },
+  async verifyCode(email, token) {
+    let res; try { res = await this.post('verify', { type: 'email', email, token }); } catch (e) { throw { message: 'Couldn\'t reach the sign-in service. Check your connection and try again.' }; }
+    const { r, b } = res;
+    if (r.ok && b.access_token) return this.keep(b);
+    throw { message: r.status === 429 ? 'Too many tries. Wait a minute, then ask for a new code.' : r.status >= 500 ? 'The sign-in service had a problem (HTTP ' + r.status + '). Try again shortly.' : 'That code isn\'t right, or it has expired. Check the latest email, or send a new code.' };
+  },
+  async signInPassword(email, password) {
+    const { r, b } = await this.post('token?grant_type=password', { email, password });
+    if (!r.ok || !b.access_token) throw { message: r.status === 429 ? 'too many tries. Wait a few minutes and try again.' : r.status >= 500 ? 'Supabase had a problem (HTTP ' + r.status + '). Try again shortly.' : 'that email and password didn\'t match. If you haven\'t set a password yet, sign in with the email link on your laptop and set one first.' };
+    return this.keep(b);
+  },
+  async setPassword(password) {
+    const t = await this.token();
+    const r = await xfetch(`${SB.url}/auth/v1/user`, { method: 'PUT', headers: { apikey: SB.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw { message: b.msg || b.message || b.error_description || 'HTTP ' + r.status };
+  },
+  async signOut() { const s = this.ses(); this.forget();
+    if (s) try { await xfetch(`${SB.url}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + s.at } }); } catch (e) {} },
+  /* Back from an emailed link: Supabase puts the session (or an error) in the address after #. */
+  fromRedirect() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has('access_token') && !h.has('error_description')) return null;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (h.get('access_token')) { const s = this.keep(Object.fromEntries(h)); return { ok: true, email: s.email }; }
+    return { ok: false, message: (h.get('error_description') || '').replace(/\+/g, ' ') };
+  },
+  /* Access tokens last an hour; the refresh token keeps you signed in. One refresh at a time, across every app. */
+  async token(force) {
+    const s0 = this.ses();
+    if (!s0 || !s0.rt) throw { code: 'sb_signin' };
+    if (!force && s0.exp > Date.now()) return s0.at;
+    if (!this._ref) this._ref = withLock(async () => {
+      const s = this.ses();                                  // re-read: another app may have refreshed while we waited
+      if (!s || !s.rt) throw { code: 'sb_signin' };
+      if (s.at !== s0.at && s.exp > Date.now()) return s.at;
+      const { r, b } = await this.post('token?grant_type=refresh_token', { refresh_token: s.rt });
+      if (r.ok && b.access_token) return this.keep(b).at;
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const now = this.ses();                              // refreshed elsewhere in the meantime: keep that one
+        if (now && now.rt && now.rt !== s.rt && now.exp > Date.now()) return now.at;
+        this.forget(); throw { code: 'sb_signin' };
+      }
+      throw { code: 'api', message: b.msg || b.error_description || 'Supabase sign-in HTTP ' + r.status };
+    }).finally(() => { this._ref = null; });
+    return this._ref;
+  },
+  /* PostgREST call in the sports schema. opts: method, body, prefer, schema. */
+  async api(path, opts = {}, retried) {
+    const t = await this.token(), sc = opts.schema || SB.schema;
+    const o = { method: opts.method || 'GET', headers: { apikey: SB.key, Authorization: 'Bearer ' + t, 'Accept-Profile': sc, 'Content-Profile': sc } };
+    if (opts.prefer) o.headers.Prefer = opts.prefer;
+    if (opts.body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opts.body); }
+    const res = await xfetch(`${SB.url}/rest/v1/${path}`, o);
+    if (res.status === 401 && !retried) { await this.token(true); return this.api(path, opts, true); }
+    const txt = await res.text(), body = txt ? (() => { try { return JSON.parse(txt); } catch (e) { return txt; } })() : null;
+    if (!res.ok) throw { code: 'api', status: res.status, pg: body && body.code, message: (body && (body.message || body.msg)) || 'Supabase HTTP ' + res.status };
+    return body;
+  }
+};
+
+/* ---------- drawing: build the new page as text, then change only what differs ----------
+   The box you are typing in is never touched, so a save or a refresh can't move the cursor or eat a keystroke. */
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || (a.nodeType === 1 && a.getAttribute('data-k') !== b.getAttribute('data-k'))) { a.replaceWith(b); return; }
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.hasAttribute('data-skip')) return;
+  for (const n of [...a.getAttributeNames()]) if (!b.hasAttribute(n)) a.removeAttribute(n);
+  for (const n of b.getAttributeNames()) if (a.getAttribute(n) !== b.getAttribute(n)) a.setAttribute(n, b.getAttribute(n));
+  a._on = b._on;
+  morphKids(a, b);
+  if (a.nodeName === 'INPUT') { if (a.type === 'checkbox') a.checked = b.checked; else if (a !== document.activeElement && a.value !== b.value) a.value = b.value; }
+  else if (a.nodeName === 'TEXTAREA') { if (a !== document.activeElement && a.value !== b.value) a.value = b.value; }
+  else if (a.nodeName === 'SELECT' && a.value !== b.value) a.value = b.value;
+}
+function morphKids(a, b) {
+  const A = [...a.childNodes], B = [...b.childNodes];
+  B.forEach((n, i) => { if (A[i]) morph(A[i], n); else a.appendChild(n); });
+  A.slice(B.length).forEach(n => n.remove());
+}
+function draw(el, html) { const t = document.createElement('template'); t.innerHTML = html; morphKids(el, document.importNode(t.content, true)); }
+
+/* ---------- what is stored where ----------
+   key: the columns that name a row. cols: what each box holds (i whole number, o overs, t text, h how out, y yes/no). */
+const TABLES = {
+  cricket_matches: { key: ['id'], cols: { toss_winner: 't', toss_decision: 't', winner: 't', margin: 't', player_of_match: 't', notes: 't' } },
+  cricket_innings: { key: ['match_id', 'inn'], cols: { team: 't', byes: 'i', leg_byes: 'i', wides: 'i', no_balls: 'i', penalties: 'i', runs: 'i', wickets: 'w', declared: 'y', balls: 'o', fow: 't' } },
+  cricket_batting: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', how: 'h', bowler: 't', fielder: 't', runs: 'i', balls: 'i', fours: 'i', sixes: 'i' } },
+  cricket_bowling: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', balls: 'o', maidens: 'i', runs: 'i', wickets: 'w' } },
+  notes:           { key: ['sport', 'kind', 'ref'], cols: { body: 't', was_there: 'y' } }
+};
+const NUMKEY = { inn: 1, pos: 1 };
+const keyOf = (t, ...k) => [t, ...k].join('|');
+const rowKey = (t, r) => keyOf(t, ...TABLES[t].key.map(c => r[c]));
+const splitKey = k => { const [t, ...v] = k.split('|'); return { t, ids: Object.fromEntries(TABLES[t].key.map((c, i) => [c, NUMKEY[c] ? +v[i] : v[i]])) }; };
+function parseCell(type, raw) {   // undefined = can't be read, so it stays in the box, in red, until it is fixed
+  const s = String(raw ?? '').trim();
+  if (type === 'y') return s === 'true';
+  if (type === 'h') return s || 'no';
+  if (s === '') return null;
+  if (type === 'i') return /^\d{1,4}$/.test(s) ? +s : undefined;
+  if (type === 'w') return /^\d{1,2}$/.test(s) && +s <= 10 ? +s : undefined;
+  if (type === 'o') return pOvers(s);
+  return s;
+}
+const showCell = (type, v) => type === 'y' ? (v ? 'true' : '') : type === 'h' ? (v || 'no') : v == null ? '' : type === 'o' ? fmtOvers(v) : String(v);
+
+/* ---------- your typing is kept on this device first, then sent ----------
+   Every keystroke goes straight into the queue in this browser (localStorage). It leaves the queue only when
+   the database has confirmed it, so a dropped connection, a closed tab or an expired sign-in loses nothing.
+   A queue entry: { c: { column: { v: what was typed, b: what was there before, s: values sent but not confirmed, x: someone else's value } }, err } */
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const whoAmI = () => { const s = sb.ses(), id = s && jwtClaims(s.at).sub; if (id) { LS.set('jcm-sports-last', id); return id; } return LS.get('jcm-sports-last', ''); };
+const store = {
+  uid: '', rows: {}, mem: {}, kept: true,
+  qk() { return 'jcm-sports-queue:' + this.uid; }, ck() { return 'jcm-sports-cache:' + this.uid; },
+  open(uid) { this.uid = uid; this.rows = LS.get(this.ck(), {}); this.mem = {}; this.kept = true; },
+  q() { return this.kept ? LS.get(this.qk(), {}) : this.mem; },
+  put(q) { this.mem = q; this.kept = LS.set(this.qk(), q); },
+  keepRows() { LS.set(this.ck(), this.rows); },
+  /* one box typed in */
+  edit(key, col, v) {
+    const q = this.q(), e = q[key] || (q[key] = { c: {} }), row = this.rows[key], cell = e.c[col];
+    if (cell) cell.v = v; else e.c[col] = { v, b: row ? row[col] ?? null : null };
+    delete e.err; this.put(q); flushSoon();
+  },
+  /* what a box shows: typed and waiting, else saved */
+  raw(key, col, q) { const e = (q || this.q())[key], c = e && e.c[col]; if (c) return c.v; const r = this.rows[key]; return showCell(TABLES[key.split('|')[0]].cols[col], r ? r[col] : null); },
+  waiting() { return Object.values(this.q()).reduce((n, e) => n + Object.keys(e.c).length, 0); }
+};
+const same = (a, b) => (a ?? null) === (b ?? null);
+const isNet = e => e && !e.code && /failed to fetch|networkerror|load failed|timed? ?out|aborted|signal/i.test((e.name || '') + ' ' + (e.message || ''));
+const notReady = e => e && (e.pg === 'PGRST106' ? 'schema' : e.pg === 'PGRST205' || e.pg === '42P01' ? 'tables' : '');
+const net = { state: 'saved', timer: 0, wait: 0, busy: false, problem: '' };
+function flushSoon(ms) { clearTimeout(net.timer); net.timer = setTimeout(flush, ms == null ? 900 : ms); setSave(); }
+async function flush() {
+  clearTimeout(net.timer);
+  if (net.busy || !store.uid) return;
+  const uid = store.uid;
+  if (!store.waiting()) { net.problem = ''; setSave(); return; }
+  if (!sb.signedIn()) { net.problem = 'signin'; setSave(); paint(); return; }
+  net.busy = true; setSave();
+  let again = false, held = '';
+  try {
+    if (jwtClaims(await sb.token()).sub !== uid) { net.busy = false; start(); return; }   // someone else signed in: their own queue, not this one
+    for (const key of Object.keys(store.q())) {
+      if (store.uid !== uid) break;
+      try { await sendRow(key); }
+      catch (e) {
+        if (isNet(e) || (e && (e.code === 'sb_signin' || notReady(e) || e.status >= 500 || e.status === 401 || e.status === 429))) throw e;
+        const q = store.q(); if (q[key]) { q[key].err = (e && e.message) || 'not saved'; store.put(q); }   // this row only; the rest still go
+      }
+    }
+    net.wait = 0; net.problem = '';
+    again = Object.values(store.q()).some(e => !e.err && Object.keys(e.c).some(c => ready(e, c)));
+    if (Object.values(store.q()).some(e => e.err)) net.problem = 'row';
+  } catch (e) {
+    held = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline';
+    net.problem = held; net.wait = Math.min(60000, (net.wait || 2500) * 2);
+  }
+  net.busy = false;
+  if (again) flushSoon(300); else if (held && held !== 'signin') net.timer = setTimeout(flush, net.wait);
+  setSave(); paint();
+}
+const ready = (e, col) => !e.c[col].x && !e.c[col].bad;
+async function sendRow(key) {
+  const { t, ids } = splitKey(key), def = TABLES[t], filter = def.key.map(c => `${c}=eq.${encodeURIComponent(ids[c])}`).join('&');
+  const q0 = store.q()[key]; if (!q0 || q0.err) return;
+  const mine = {};
+  for (const [col, c] of Object.entries(q0.c)) { if (c.x) continue; const v = parseCell(def.cols[col], c.v); if (v !== undefined) mine[col] = v; }
+  if (!Object.keys(mine).length) { markBad(key, def); return; }
+  const cur = (await sb.api(`${t}?${filter}&select=*`) || [])[0] || null;
+  // Has another device changed the same box since it was last seen here? Then ask, don't overwrite.
+  const send = {}; let q = store.q(), e = q[key]; if (!e) return;
+  for (const [col, v] of Object.entries(mine)) {
+    const c = e.c[col]; if (!c) continue;
+    const there = cur ? cur[col] ?? null : null;
+    const blank = def.cols[col] === 'h' ? 'no' : def.cols[col] === 'y' ? false : null;
+    if (cur && !same(there, c.b) && !same(there, v) && !same(there, blank) && !(c.s || []).some(x => same(x, there))) { c.x = { v: there }; continue; }
+    send[col] = v; c.s = [...new Set([...(c.s || []), v])].slice(-6);
+  }
+  store.put(q);
+  let row = cur;
+  if (Object.keys(send).some(c => !cur || !same(cur[c], send[c]))) {
+    const res = t === 'cricket_matches'
+      ? await sb.api(`${t}?${filter}`, { method: 'PATCH', body: send, prefer: 'return=representation' })
+      : await sb.api(`${t}?on_conflict=user_id,${def.key.join(',')}`, { method: 'POST', body: [{ ...ids, ...send }], prefer: 'resolution=merge-duplicates,return=representation' });
+    if (!Array.isArray(res) || res.length !== 1) throw { code: 'api', message: 'not saved: the match isn\'t in the database. Press Refresh.' };
+    row = res[0];
+  }
+  if (row) { store.rows[key] = row; if (store.fresh) store.fresh.add(key); store.keepRows(); }
+  q = store.q(); e = q[key]; if (!e) return;
+  for (const [col, v] of Object.entries(send)) {
+    const c = e.c[col]; if (!c) continue;
+    if (c.v === q0.c[col].v) delete e.c[col]; else { c.b = v; c.s = []; }   // typed more while this was on its way: keep it for the next send
+  }
+  if (!Object.keys(e.c).length) delete q[key];
+  store.put(q); markBad(key, def);
+}
+function markBad(key, def) {
+  const q = store.q(), e = q[key]; if (!e) return;
+  for (const [col, c] of Object.entries(e.c)) if (parseCell(def.cols[col], c.v) === undefined) c.bad = 1; else delete c.bad;
+  store.put(q);
+}
+/* Two devices disagree: keep yours, or take theirs. */
+function settle(key, col, mine) {
+  const q = store.q(), e = q[key], c = e && e.c[col]; if (!c || !c.x) return;
+  if (mine) { c.b = c.x.v; c.s = []; delete c.x; }
+  else { store.rows[key] = { ...(store.rows[key] || splitKey(key).ids), [col]: c.x.v }; store.keepRows(); delete e.c[col]; if (!Object.keys(e.c).length) delete q[key]; }
+  store.put(q); flushSoon(100); paint();
+}
+function saveText() {
+  const n = store.waiting(), w = `${plural(n, 'change')} waiting, kept on this device`;
+  if (!store.kept) return ['bad', 'This browser can\'t keep a copy: stay on this page until it says Saved'];
+  if (net.problem === 'signin') return ['bad', n ? 'Signed out. ' + w : 'Signed out'];
+  if (net.problem === 'schema' || net.problem === 'tables') return ['bad', n ? 'Database not ready. ' + w : 'Database not ready'];
+  if (!n) return ['ok', 'Saved'];
+  const q = Object.values(store.q()), cells = q.flatMap(e => Object.values(e.c));
+  if (net.problem === 'offline') return ['wait', 'No connection. ' + w];
+  if (q.some(e => e.err)) return ['bad', plural(n, 'change') + ' not saved: see below'];
+  if (cells.every(c => c.x || c.bad)) return ['bad', plural(n, 'box') .replace('boxs', 'boxes') + ' to fix'];
+  return ['busy', 'Saving…'];
+}
+function setSave() { const [s, t] = saveText(); document.querySelectorAll('.save').forEach(el => { if (el.dataset.s !== s) el.dataset.s = s; const b = el.querySelector('span'); if (b.textContent !== t) b.textContent = t; }); }
+const saveHtml = () => { const [s, t] = saveText(); return `<span class="save" data-s="${s}" role="status"><i></i><span>${esc(t)}</span></span>`; };
+
+/* ---------- loading ---------- */
+const TEAMS = { AUS: { name: 'Australia', dot: 'var(--aus)' }, NZ: { name: 'New Zealand', dot: 'var(--nz)' } };
+const tname = c => (TEAMS[c] || {}).name || c || '';
+/* The matches the scorebook starts with. The app adds them to the database once, if they aren't there. */
+const FIRST = [
+  { id: 'test-1528713', format: 'Test', season: '2026/27', series: 'New Zealand in Australia', title: '3rd Test', test_no: 2653, home: 'AUS', away: 'NZ', venue: 'Melbourne Cricket Ground', city: 'Melbourne', start_date: '2026-12-26', end_date: '2026-12-30', start_time: '10:30', espn_event: '1528713', espn_league: '24270' },
+  { id: 'test-1528714', format: 'Test', season: '2026/27', series: 'New Zealand in Australia', title: '4th Test', test_no: null, home: 'AUS', away: 'NZ', venue: 'Sydney Cricket Ground', city: 'Sydney', start_date: '2027-01-04', end_date: '2027-01-08', start_time: '10:30', espn_event: '1528714', espn_league: '24270' }
+];
+const state = { page: 'today', match: '', inn: {}, extra: {}, open: new Set(), how: '', loadedAt: 0, loading: false, menu: false, squads: {} };
+const matches = () => { const m = new Map(FIRST.map(r => [r.id, r])); for (const [k, r] of Object.entries(store.rows)) if (k.startsWith('cricket_matches|')) m.set(r.id, { ...m.get(r.id), ...r }); return [...m.values()].sort((a, b) => String(a.start_date).localeCompare(String(b.start_date))); };
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
+/* the match on now, else the next one, else the last */
+const mainMatch = () => { const l = matches(), d = today(); return (l.find(m => d >= m.start_date && d <= m.end_date) || l.find(m => m.start_date > d) || l[l.length - 1]); };
+async function pull(t) {
+  const rows = [];
+  for (let off = 0; ; off += 1000) { const p = await sb.api(`${t}?select=*&order=row_id&limit=1000&offset=${off}`); rows.push(...(p || [])); if (!p || p.length < 1000) break; }
+  return rows;
+}
+async function refresh() {
+  if (state.loading || !store.uid) return;
+  if (!sb.signedIn()) { net.problem = 'signin'; paint(); return; }
+  state.loading = true; const uid = store.uid; store.fresh = new Set();
+  try {
+    let ms = await pull('cricket_matches');
+    const miss = FIRST.filter(f => !ms.some(m => m.id === f.id));
+    if (miss.length) { await sb.api('cricket_matches?on_conflict=user_id,id', { method: 'POST', body: miss, prefer: 'resolution=ignore-duplicates,return=minimal' }); ms = await pull('cricket_matches'); }
+    const rest = await Promise.all(['cricket_innings', 'cricket_batting', 'cricket_bowling', 'notes'].map(async t => [t, await pull(t)]));
+    if (store.uid === uid) {
+      const rows = {}; for (const [t, l] of [['cricket_matches', ms], ...rest]) for (const r of l) rows[rowKey(t, r)] = r;
+      for (const k of store.fresh) if (store.rows[k]) rows[k] = store.rows[k];   // saved while this was loading: newer than what was read
+      store.rows = rows; store.keepRows(); state.loadedAt = Date.now(); net.problem = '';
+    }
+  } catch (e) { net.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
+  state.loading = false; paint();
+  if (store.waiting()) flush();
+}
+/* Player names to pick from, from ESPN's public squad list. Optional: every name can be typed. */
+async function loadSquads(m) {
+  if (!m || !m.espn_event || state.squads[m.id]) return;
+  const ck = 'jcm-sports-squad:' + m.id, had = LS.get(ck, null);
+  state.squads[m.id] = (had && had.t) || {};
+  if (had && Date.now() - had.at < (had.xi ? 6 * 3600e3 : 1800e3)) return;
+  try {
+    const r = await xfetch(`https://site.api.espn.com/apis/site/v2/sports/cricket/${encodeURIComponent(m.espn_league)}/summary?event=${encodeURIComponent(m.espn_event)}`); if (!r.ok) return;
+    const d = await r.json(), t = {}; let xi = true;
+    for (const code of [m.home, m.away]) {
+      const is = x => x.team && (x.team.abbreviation === code || x.team.displayName === tname(code));
+      const side = (d.rosters || []).find(is), squad = (d.squads || []).find(is);
+      let l = ((side && side.roster) || []).map(p => p.athlete);
+      if (l.length < 11) { xi = false; l = (squad && squad.athletes) || l; }
+      const last = l.map(a => a.lastName || a.displayName);
+      t[code] = l.map((a, i) => last.filter(x => x === last[i]).length > 1 ? a.displayName : last[i]).filter(Boolean);
+    }
+    if (Object.values(t).some(l => l.length)) { state.squads[m.id] = t; LS.set(ck, { at: Date.now(), xi, t }); paint(); }
+  } catch (e) { /* names can be typed */ }
+}
+
+/* ---------- the scorebook: reading an innings ---------- */
+const KINDS = [['no', 'not out'], ['b', 'bowled'], ['c', 'caught'], ['cb', 'caught & bowled'], ['lbw', 'lbw'], ['st', 'stumped'], ['ro', 'run out'], ['hw', 'hit wicket'], ['rh', 'retired hurt'], ['oth', 'other']];
+const NEED_B = { b: 1, c: 1, cb: 1, lbw: 1, st: 1, hw: 1 }, NEED_F = { c: 'Caught by', st: 'Stumped by', ro: 'Run out by', oth: 'What happened' };
+const BATCOLS = ['name', 'how', 'bowler', 'fielder', 'runs', 'balls', 'fours', 'sixes'], BOWLCOLS = ['name', 'balls', 'maidens', 'runs', 'wickets'], INNCOLS = ['team', 'byes', 'leg_byes', 'wides', 'no_balls', 'penalties', 'runs', 'wickets', 'declared', 'balls', 'fow'];
+const isOut = b => b.how !== 'no' && b.how !== 'rh';
+/* The scorebook line: c Latham b O'Rourke */
+function howLine(b) {
+  const w = b.bowler || '?', f = b.fielder || '?';
+  return { no: 'not out', b: `b ${w}`, c: b.fielder && b.fielder === b.bowler ? `c & b ${w}` : `c ${f} b ${w}`, cb: `c & b ${w}`, lbw: `lbw b ${w}`, st: `st ${f} b ${w}`, ro: b.fielder ? `run out (${f})` : 'run out', hw: `hit wicket b ${w}`, rh: 'retired hurt', oth: b.fielder || 'other' }[b.how] || '';
+}
+const howDone = b => (!NEED_B[b.how] || b.bowler) && (!['c', 'st', 'oth'].includes(b.how) || b.fielder);
+function readRow(t, ids, cols, q) {
+  const key = keyOf(t, ...ids), o = { key, raw: {}, bad: [], clash: [] }, e = q[key];
+  for (const c of cols) {
+    const raw = store.raw(key, c, q), v = parseCell(TABLES[t].cols[c], raw);
+    o.raw[c] = raw; o[c] = v === undefined ? null : v; if (v === undefined) o.bad.push(c);
+    if (e && e.c[c] && e.c[c].x) o.clash.push({ col: c, mine: raw, theirs: showCell(TABLES[t].cols[c], e.c[c].x.v) });
+  }
+  o.err = e && e.err; o.blank = cols.every(c => o.raw[c] === '' || (c === 'how' && o.raw[c] === 'no'));
+  return o;
+}
+function readLines(t, m, inn, cols, q, least, on) {
+  const pos = [];
+  for (const k of new Set([...Object.keys(store.rows), ...Object.keys(q)])) if (k.startsWith(`${t}|${m.id}|${inn}|`)) { const p = +k.split('|')[3]; if (!readRow(t, [m.id, inn, p], cols, q).blank) pos.push(p); }
+  const top = Math.max(0, ...pos), n = on ? Math.max(least, top, state.extra[`${t}|${m.id}|${inn}`] || 0) : top;
+  return Array.from({ length: n }, (_, i) => ({ pos: i + 1, ...readRow(t, [m.id, inn, i + 1], cols, q) }));
+}
+const add = (l, f) => l.reduce((s, x) => s + (f(x) || 0), 0);
+function innings(m, inn, q, on) {
+  const I = readRow('cricket_innings', [m.id, inn], INNCOLS, q), bat = readLines('cricket_batting', m, inn, BATCOLS, q, 2, on), bowl = readLines('cricket_bowling', m, inn, BOWLCOLS, q, 2, on);
+  const x = { inn, I, bat, bowl, used: !I.blank || bat.some(b => !b.blank) || bowl.some(b => !b.blank) };
+  x.sundries = add([I], i => i.byes) + add([I], i => i.leg_byes) + add([I], i => i.wides) + add([I], i => i.no_balls) + add([I], i => i.penalties);
+  x.batRuns = add(bat, b => b.runs); x.sum = x.batRuns + x.sundries; x.out = bat.filter(isOut).length;
+  x.runs = I.runs != null ? I.runs : x.sum; x.wkts = I.wickets != null ? I.wickets : x.out; x.over = x.wkts >= 10 || !!I.declared;
+  x.text = x.wkts >= 10 ? String(x.runs) : `${x.runs}/${x.wkts}${I.declared ? 'd' : ''}`;
+  // does it add up?
+  x.tot = I.runs == null ? { ok: null, t: x.sum ? `Batters and sundries make ${x.sum}` : '' }
+    : I.runs !== x.sum ? { ok: false, t: `Batters and sundries make ${x.sum}` }
+    : I.wickets != null && I.wickets !== x.out ? { ok: false, t: `${plural(x.out, 'batter')} out above, not ${I.wickets}` } : { ok: true, t: '✓ Adds up' };
+  const br = add(bowl, w => w.runs), bs = x.batRuns + (I.wides || 0) + (I.no_balls || 0), bw = add(bowl, w => w.wickets), bo = bat.filter(b => NEED_B[b.how]).length, bb = add(bowl, w => w.balls);
+  const typed = bowl.some(w => !w.blank);
+  x.bowlSum = !typed ? { ok: null, t: '' } : br !== bs ? { ok: false, t: `Bowlers’ runs make ${br}, should be ${bs}` }
+    : bw !== bo ? { ok: false, t: `Bowlers’ wickets make ${bw}, should be ${bo}` }
+    : I.balls != null && bb !== I.balls ? { ok: false, t: `Bowlers’ overs make ${fmtOvers(bb) || 0}, not ${fmtOvers(I.balls)}` } : { ok: true, t: '✓ Adds up' };
+  return x;
+}
+const other = (m, c) => c === m.home ? m.away : m.home;
+function battingTeam(m, inn, list, toss) {
+  if (list[inn - 1].I.team) return list[inn - 1].I.team;
+  if (inn === 1) return toss.toss_winner && toss.toss_decision ? (toss.toss_decision === 'bat' ? toss.toss_winner : other(m, toss.toss_winner)) : '';
+  if (inn === 3) return battingTeam(m, 1, list, toss);
+  const b = battingTeam(m, inn - 1, list, toss); return b && other(m, b);
+}
+const MCOLS = ['toss_winner', 'toss_decision', 'winner', 'margin', 'player_of_match', 'notes'];
+function book(m, on) {
+  const q = store.q(), M = readRow('cricket_matches', [m.id], MCOLS, q), list = [1, 2, 3, 4].map(i => innings(m, i, q, on === i));
+  list.forEach(x => { x.team = battingTeam(m, x.inn, list, M); x.opp = x.team && other(m, x.team); });
+  const used = list.filter(x => x.used), last = used[used.length - 1];
+  const tot = c => add(used.filter(x => x.team === c), x => x.runs), score = c => used.filter(x => x.team === c).map(x => x.text).join(' & ');
+  const B = { m, M, list, used, last, tot, score };
+  B.auto = autoResult(B); B.state = situation(B);
+  return B;
+}
+/* Who won, and by how much, worked out from the totals. */
+function autoResult({ m, used, last, tot }) {
+  if (!last || used.length < 3 || used.some(x => !x.team)) return null;
+  const a = last.team, b = last.opp, d = tot(a) - tot(b), na = used.filter(x => x.team === a).length, nb = used.filter(x => x.team === b).length;
+  if (d > 0 && nb === 2 && na === 2) return { winner: a, margin: `by ${plural(10 - last.wkts, 'wicket')}` };
+  if (last.wkts >= 10 && d < 0 && na === 2) return { winner: b, margin: nb === 1 ? `by an innings and ${plural(-d, 'run')}` : `by ${plural(-d, 'run')}` };
+  if (last.wkts >= 10 && d === 0 && na === 2 && nb === 2) return { winner: 'tie', margin: '' };
+  return null;
+}
+function resultText({ M, auto }) {
+  if (!M.winner) return '';
+  if (M.winner === 'draw') return 'Match drawn'; if (M.winner === 'tie') return 'Match tied'; if (M.winner === 'nr') return 'No result';
+  const mg = M.margin || (auto && auto.winner === M.winner ? auto.margin : '');
+  return `${tname(M.winner)} won${mg ? ' ' + mg : ''}`;
+}
+function situation(B) {
+  const { m, M, last, tot, used, auto } = B, r = resultText(B); if (r) return r;
+  if (!last) return M.toss_winner && M.toss_decision ? `${tname(M.toss_winner)} won the toss and ${M.toss_decision === 'bat' ? 'batted' : 'bowled'}` : `Starts ${fmtDate(m.start_date)}, ${fmtTime(m.start_time)}`;
+  if (!last.team) return '';
+  if (auto) return auto.winner === 'tie' ? 'Scores level, all out' : `${tname(auto.winner)} win ${auto.margin}`;
+  const a = last.team, d = tot(a) - tot(last.opp), n = tname(a);
+  if (used.length === 1) return `${n} ${last.text}${last.I.balls ? ` after ${fmtOvers(last.I.balls)} overs` : ''}`;
+  if (last.inn === 4) return `${n} need ${plural(1 - d, 'more run')}, ${plural(10 - last.wkts, 'wicket')} left`;
+  return d === 0 ? 'Scores level' : `${n} ${d > 0 ? 'lead' : 'trail'} by ${Math.abs(d)}`;
+}
+
+/* ---------- the scorebook: drawing it ---------- */
+const LABEL = { name: 'name', how: 'how out', bowler: 'bowler', fielder: 'fielder', runs: 'runs', balls: 'balls', fours: '4s', sixes: '6s', maidens: 'maidens', wickets: 'wickets', byes: 'byes', leg_byes: 'leg byes', wides: 'wides', no_balls: 'no-balls', penalties: 'penalty runs', declared: 'declared', team: 'batting side', fow: 'fall of wickets', toss_winner: 'toss', toss_decision: 'toss choice', winner: 'result', margin: 'margin', player_of_match: 'player of the match', body: 'note', was_there: 'I was there' };
+const box = (r, col, label, cls, more = '') => `<input class="f ${cls}${r.bad.includes(col) || r.clash.some(c => c.col === col) ? ' bad' : ''}" data-key="${esc(r.key)}" data-col="${col}" aria-label="${esc(label)}" value="${esc(r.raw[col])}" autocomplete="off" ${more}>`;
+const num = 'inputmode="numeric"', dec = 'inputmode="decimal"', txt = 'autocapitalize="words" spellcheck="false"';
+const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+const sel = (r, col, label, opts, cls = '') => `<select class="f ${cls}${r.clash.some(c => c.col === col) ? ' bad' : ''}" data-key="${esc(r.key)}" data-col="${col}" aria-label="${esc(label)}">${opts}</select>`;
+function notes(r, extra) {
+  const l = extra.map(t => `<span class="bad-t">✕ ${esc(t)}</span>`);
+  for (const c of r.bad) l.push(`<span class="bad-t">✕ ${esc(LABEL[c])}: “${esc(r.raw[c])}” can’t be saved</span>`);
+  for (const c of r.clash) l.push(`<span class="bad-t">✕ ${esc(LABEL[c.col])}: ${esc(c.mine || 'blank')} here, ${esc(c.theirs || 'blank')} on your other device</span><button class="btn small" data-act="theirs" data-key="${esc(r.key)}" data-col="${c.col}">Use ${esc(c.theirs || 'blank')}</button><button class="btn small" data-act="mine" data-key="${esc(r.key)}" data-col="${c.col}">Keep ${esc(c.mine || 'blank')}</button>`);
+  if (r.err) l.push(`<span class="bad-t">✕ Not saved yet: ${esc(r.err)}</span>`);
+  return l.length ? `<div class="msg">${l.join('')}</div>` : '';
+}
+function batRow(x, b, side) {
+  const who = b.name || 'Batter ' + b.pos, out = isOut(b), wrong = [], four = (b.fours || 0) * 4 + (b.sixes || 0) * 6;
+  if (b.runs != null && four > b.runs) wrong.push(`4s and 6s make ${four}, more than ${b.runs}`);
+  const show = b.how !== 'no' && howDone(b) && state.how !== b.key;
+  const names = [...new Set(x.bowl.map(w => w.name).filter(Boolean))], rest = side.filter(n => !names.includes(n)), stray = b.bowler && !names.includes(b.bowler) && !rest.includes(b.bowler) ? [b.bowler] : [];
+  const how = show ? `<button class="line" data-act="how" data-key="${esc(b.key)}" aria-label="${esc(who)}: ${esc(howLine(b))}. Change">${esc(howLine(b))}</button>`
+    : sel(b, 'how', who + ', how out', KINDS.map(([v, l]) => opt(v, l, b.how)).join(''), 'kind')
+      + (NEED_F[b.how] ? `<input class="f" data-key="${esc(b.key)}" data-col="fielder" aria-label="${esc(who)}, ${NEED_F[b.how].toLowerCase()}" placeholder="${NEED_F[b.how]}" value="${esc(b.raw.fielder)}" autocomplete="off" ${txt} ${b.how === 'oth' ? '' : 'list="fieldNames"'}>` : '')
+      + (NEED_B[b.how] ? sel(b, 'bowler', who + ', bowler', opt('', 'Bowler', b.bowler || '') + [...names, ...stray].map(n => opt(n, n, b.bowler)).join('') + (rest.length ? `<optgroup label="Not bowled yet">${rest.map(n => opt(n, n, b.bowler)).join('')}</optgroup>` : '')) : '');
+  return `<div class="row${!out && !b.blank ? ' in' : ''}${wrong.length || b.bad.length || b.clash.length ? ' wrong' : ''}" data-k="${esc(b.key)}"><div class="gr">
+    ${box(b, 'name', 'Batter ' + b.pos + ' name', out ? '' : 'b', `placeholder="Batter ${b.pos}" list="batNames" ${txt}`)}<div class="how">${how}</div>
+    ${box(b, 'runs', who + ', runs', 'n b', num)}${box(b, 'balls', who + ', balls', 'n', num)}${box(b, 'fours', who + ', fours', 'n', num)}${box(b, 'sixes', who + ', sixes', 'n', num)}
+    <span class="r" title="Strike rate">${b.balls && b.runs != null ? (100 * b.runs / b.balls).toFixed(1) : ''}</span></div>${notes(b, wrong)}</div>`;
+}
+function bowlRow(w) {
+  const who = w.name || 'Bowler ' + w.pos, wrong = [];
+  if (w.maidens != null && w.balls != null && w.maidens > Math.floor(w.balls / 6)) wrong.push(`${plural(w.maidens, 'maiden')} in ${fmtOvers(w.balls) || 0} overs`);
+  return `<div class="row${wrong.length || w.bad.length || w.clash.length ? ' wrong' : ''}" data-k="${esc(w.key)}"><div class="gr">
+    ${box(w, 'name', 'Bowler ' + w.pos + ' name', '', `placeholder="Bowler ${w.pos}" list="fieldNames" ${txt}`)}${box(w, 'balls', who + ', overs', 'n', dec)}${box(w, 'maidens', who + ', maidens', 'n', num)}${box(w, 'runs', who + ', runs', 'n', num)}${box(w, 'wickets', who + ', wickets', 'n b', num)}
+    <span class="r" title="Runs an over">${w.balls && w.runs != null ? (w.runs / (w.balls / 6)).toFixed(2) : ''}</span></div>${notes(w, wrong)}</div>`;
+}
+const msgHtml = c => c.t ? `<span class="${c.ok === false ? 'bad-t' : c.ok ? 'ok-t' : 'q'}">${c.ok === false ? '✕ ' : ''}${esc(c.t)}</span>` : '';
+const compHead = tab => `<header class="comphead"><div class="art" aria-hidden="true"></div><div class="in"><div><div class="kick">CRICKET</div><h1>Test cricket</h1></div><div class="tabs">${[['tests', 'Scorebook'], ['insights', 'Insights']].map(([p, l]) => `<a href="#${p}"${p === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}${saveHtml()}</div></div><div class="stripe" aria-hidden="true"></div></header>`;
+const dates = m => `${fmtDay(m.start_date)} – ${fmtDay(m.end_date)} ${String(m.end_date || '').slice(0, 4)}`;
+function curInn(m) { const B = book(m), u = B.used; if (state.inn[m.id]) return state.inn[m.id]; return !u.length ? 1 : u[u.length - 1].over && u.length < 4 && !B.M.winner && !B.auto ? u.length + 1 : u[u.length - 1].inn; }
+function testsPage() {
+  const all = matches(), m = all.find(x => x.id === state.match) || mainMatch(), n = curInn(m), B = book(m, n), x = B.list[n - 1], M = B.M, sq = state.squads[m.id] || {};
+  const bats = sq[x.team] || (x.team ? [] : [...(sq[m.home] || []), ...(sq[m.away] || [])]), field = x.team ? sq[x.opp] || [] : bats;
+  const tb = B.used.flatMap(i => i.bat.filter(b => b.runs != null)).sort((a, b) => b.runs - a.runs)[0], bb = B.used.flatMap(i => i.bowl.filter(w => w.wickets != null)).sort((a, b) => b.wickets - a.wickets || (a.runs || 0) - (b.runs || 0))[0];
+  const cell = (k, v, dot) => `<div><div class="k">${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}${esc(k)}</div><div class="v">${esc(v || '–')}</div></div>`;
+  const shown = [1, 2, 3, 4].filter(i => i === 1 || i === n || B.list[i - 1].used || B.list[i - 2].used);
+  const nth = i => { const t = B.list[i - 1].team; return t ? `${t} ${B.list.slice(0, i).filter(y => y.team === t).length === 1 ? '1st' : '2nd'}` : ['1st', '2nd', '3rd', '4th'][i - 1] + ' innings'; };
+  const fk = 'facts|' + m.id, open = state.open.has(fk), side = c => opt(c, tname(c), M.toss_winner), W = B.auto;
+  const mine = [m.home, m.away].map(c => cell(tname(c).toUpperCase(), B.score(c), TEAMS[c] && TEAMS[c].dot));
+  const live = x.bat.filter(b => b.name && !isOut(b) && b.how !== 'rh' && !x.over).map(b => ({ n: b.name, t: x.team, r: b.runs || 0 })).concat(x.over ? [] : x.bowl.filter(w => w.name && w.wickets).map(w => ({ n: w.name, t: x.opp, w: w.wickets, r: w.runs || 0 })));
+  return compHead('tests') + problemHtml() + `<div class="matchbar"><div><h2>${esc(tname(m.home))} v ${esc(tname(m.away))}</h2><p class="q">${esc(m.venue)} · ${esc(dates(m))}</p></div>
+    <select class="f" id="matchSel" aria-label="Which Test">${all.map(y => opt(y.id, `${y.title}, ${y.city}`, m.id)).join('')}</select></div>
+  <div class="strip">${mine.join('')}${cell('TOP SCORE', tb && `${tb.name || '?'} ${tb.runs}${isOut(tb) ? '' : '*'}`)}${cell('BEST BOWLING', bb && `${bb.name || '?'} ${bb.wickets}/${bb.runs ?? '?'}`)}</div>
+  <p class="state">${esc(B.state)}</p>
+  <div><button class="toggle" data-act="fold" data-key="${esc(fk)}" aria-expanded="${open}">Toss and result ${open ? '▴' : '▾'}</button>
+  ${open ? `<div class="facts">
+    <label>Won the toss${sel(M, 'toss_winner', 'Won the toss', opt('', '–', M.toss_winner || '') + side(m.home) + side(m.away))}</label>
+    <label>Chose to${sel(M, 'toss_decision', 'Chose to', opt('', '–', M.toss_decision || '') + opt('bat', 'bat', M.toss_decision) + opt('bowl', 'bowl', M.toss_decision))}</label>
+    <label>Result${sel(M, 'winner', 'Result', opt('', 'Still playing', M.winner || '') + opt(m.home, tname(m.home) + ' won', M.winner) + opt(m.away, tname(m.away) + ' won', M.winner) + opt('draw', 'Draw', M.winner) + opt('tie', 'Tie', M.winner) + opt('nr', 'No result', M.winner))}</label>
+    <label>Margin${box(M, 'margin', 'Margin', '', `placeholder="${esc((W && W.margin) || 'by 5 wickets')}"`)}</label>
+    <label>Player of the match${box(M, 'player_of_match', 'Player of the match', '', `list="allNames" ${txt}`)}</label></div>${notes(M, [])}` : ''}</div>
+  <div class="matchbar"><div class="chips" role="group" aria-label="Innings">${shown.map(i => `<button class="chip" data-act="inn" data-n="${i}" aria-pressed="${i === n}">${esc(nth(i))}${B.list[i - 1].used ? ' · ' + esc(B.list[i - 1].text) : ''}</button>`).join('')}</div></div>
+  ${!x.team || n === 1 || n === 3 ? `<div class="chips" role="group" aria-label="Batting side"><span class="q">${x.team ? 'Batting' : 'Who’s batting?'}</span>${[m.home, m.away].map(c => `<button class="chip" data-act="team" data-key="${esc(x.I.key)}" data-v="${c}" aria-pressed="${x.team === c}">${esc(tname(c))}</button>`).join('')}</div>` : ''}
+  <section class="bat" aria-label="Batting" data-k="bat${n}"><div class="gh"><span>${esc(x.team)} BATTING</span><span>HOW OUT</span><span>R</span><span>B</span><span>4S</span><span>6S</span><span>SR</span></div>
+    ${x.bat.map(b => batRow(x, b, field)).join('')}
+    <div class="addrow"><button class="btn dash" data-act="addbat" ${x.bat.length >= 15 ? 'disabled' : ''}>+ Next batter</button></div>
+    <div class="sum"><span class="name">Sundries</span><div class="minis">${[['byes', 'b'], ['leg_byes', 'lb'], ['wides', 'w'], ['no_balls', 'nb'], ['penalties', 'pen']].map(([c, l]) => `<label>${l}${box(x.I, c, LABEL[c], 'n', num)}</label>`).join('')}</div><b>${x.sundries}</b></div>
+    <div class="sum total${x.tot.ok === false ? ' wrong' : ''}"><span class="name">Total</span><div class="minis"><label class="w">runs${box(x.I, 'runs', 'Total runs', 'n b', num)}</label><label>wkts${box(x.I, 'wickets', 'Wickets', 'n b', num)}</label><label class="w">overs${box(x.I, 'balls', 'Overs', 'n', dec)}</label><label class="tick"><input type="checkbox" data-key="${esc(x.I.key)}" data-col="declared" ${x.I.declared ? 'checked' : ''}>declared</label></div><div class="msgs">${msgHtml(x.tot)}</div></div>
+    <div class="sum"><span class="name">Fall</span>${box(x.I, 'fow', 'Fall of wickets', '', 'placeholder="1-12 Head, 2-55 Smith" spellcheck="false"')}<span></span></div>${notes(x.I, [])}
+  </section>
+  <section class="bowl" aria-label="Bowling" data-k="bowl${n}"><div class="gh"><span>${esc(x.opp || '')} BOWLING</span><span>O</span><span>M</span><span>R</span><span>W</span><span>ECON</span></div>
+    ${x.bowl.map(bowlRow).join('')}
+    <div class="addrow"><button class="btn dash" data-act="addbowl" ${x.bowl.length >= 15 ? 'disabled' : ''}>+ Bowler</button><span style="font-size:13px">${msgHtml(x.bowlSum)}</span></div></section>
+  ${live.length ? `<div class="chips"><span class="q">Right now</span>${live.map(l => `<button class="chip" data-act="now" data-n="${esc(l.n)}" data-t="${l.t}">${esc(l.n)} ${l.w != null ? l.w + '/' + l.r : l.r + '*'}</button>`).join('')}</div>` : ''}
+  <datalist id="batNames">${bats.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist><datalist id="fieldNames">${field.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist><datalist id="allNames">${[...(sq[m.home] || []), ...(sq[m.away] || [])].map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`;
+}
+/* Runs or wickets a player has right now, for Insights. */
+function liveNow(name, code) {
+  const m = mainMatch(), B = book(m), x = B.last; if (!x || x.over || B.M.winner) return null;
+  const hit = l => l.find(p => p.name && plain(p.name) === plain(name));
+  const b = x.team === code && hit(x.bat), w = x.opp === code && hit(x.bowl);
+  return b && !isOut(b) ? { runs: b.runs || 0 } : w ? { wkts: w.wickets || 0 } : null;
+}
+const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'").toLowerCase().replace(/^.*\s(?=\S+$)/, '');
+
+/* ---------- Today and the frame ---------- */
+function problemHtml() {
+  const p = net.problem;
+  if (p === 'signin') return `<div class="notice"><span>Sign in again to save. You can keep typing: it’s kept on this device.</span><button class="btn main" data-act="signin">Sign in</button></div>`;
+  if (p === 'schema') return `<div class="notice"><span><b>Add <code>sports</code> to the exposed schemas.</b> In Supabase: Integrations, Data API, Settings, Exposed schemas, add sports, Save.</span><button class="btn" data-act="refresh">Try again</button></div>`;
+  if (p === 'tables') return `<div class="notice"><span><b>Run the Sports Hub script.</b> In Supabase: SQL Editor, New query, paste 01-schema.sql, Run.</span><button class="btn" data-act="refresh">Try again</button></div>`;
+  return '';
+}
+const APPS = [['Big Bash', '../cricket/', 'BBL|16'], ['A-League Men', '../a-league/', '2026/27'], ['Formula E', '../formula-e/', '2026/27'], ['Rugby League World Cup', '../world-cup/', '2026']];
+function todayPage() {
+  const d = new Date(), tz = { timeZone: 'Australia/Melbourne' }, day = d.toLocaleDateString('en-AU', { ...tz, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  return `<header class="pagehead"><h1>${esc(day)}</h1>${saveHtml()}</header>${problemHtml()}
+  <section><h2 class="sec">Test cricket</h2><div style="height:10px"></div>${matches().map(m => { const B = book(m), t = c => `<i class="dot" style="background:${TEAMS[c] ? TEAMS[c].dot : 'var(--axis)'}"></i>`;
+    return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>
+  <section><h2 class="sec">Your other apps</h2><div style="height:10px"></div><div class="links">${APPS.map(([n, h, s]) => `<a href="${h}">${esc(n)}<span>${esc(s)}</span></a>`).join('')}</div></section>`;
+}
+function menuHtml() {
+  const p = state.page, cr = p !== 'today', dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
+  return `<div class="brandrow"><div class="brand"><b>Sports Hub</b><span>RESULTS AND STATS</span></div><button id="menuBtn" data-act="menu" aria-expanded="${state.menu}">Menu</button></div>
+  <div class="menulist">${item('#today', 'Today', !cr)}${item('#tests', 'Cricket', cr)}<div class="sub"><a href="#tests"${cr ? ' aria-current="page"' : ''}>Tests</a><a href="../cricket/">Big Bash</a></div>
+  ${item('../a-league/', 'Football')}${item('../formula-e/', 'Motorsport')}${item('../world-cup/', 'Rugby league')}
+  <div class="menufoot"><div class="two"><button data-act="theme">${dark ? 'Light look' : 'Dark look'}</button><button data-act="refresh">${state.loading ? 'Loading…' : 'Refresh'}</button></div><button data-act="signout">Sign out</button><span>${esc(sb.email())}</span><span>Powered by Cricsheet and ESPN</span></div></div>`;
+}
+/* Taking a box off the page can fire its own events, which ask for another paint: finish this one first. */
+let painting = false, paintAgain = false;
+function paint() {
+  if (!store.uid) return;
+  if (painting) { paintAgain = true; return; }
+  painting = true;
+  try { paintNow(); } finally { painting = false; }
+  if (paintAgain) { paintAgain = false; setTimeout(paint, 0); }
+}
+function paintNow() {
+  const v = $('view'); $('menu').classList.toggle('open', state.menu); draw($('menu'), menuHtml());
+  if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
+  else draw(v, state.page === 'tests' ? testsPage() : todayPage());
+  setSave();
+  if (state.page === 'insights') openInsights();
+  if (state.page === 'tests') loadSquads(matches().find(x => x.id === state.match) || mainMatch());
+}
+let insightsJs = null;
+function openInsights() {
+  if (!insightsJs) insightsJs = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'insights.js'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
+    .then(() => xfetch('tests-history.json', { ms: 60000 })).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => window.HubInsights.load(d));
+  insightsJs.then(() => { const el = $('insights'); if (el && state.page === 'insights') window.HubInsights.show(el, state.jump); state.jump = null; },
+    () => { insightsJs = null; const el = $('insights'); if (el) draw(el, '<div class="notice"><span>Insights couldn’t load. Check your connection.</span><button class="btn" data-act="again">Try again</button></div>'); });
+}
+function route() {
+  const p = location.hash.slice(1); state.page = ['tests', 'insights'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
+  paint(); window.scrollTo(0, 0);
+}
+
+/* ---------- typing and tapping ---------- */
+let was = null;
+const view = $('view');
+function typed(el) { if (!el.dataset || !el.dataset.col) return false; store.edit(el.dataset.key, el.dataset.col, el.type === 'checkbox' ? String(el.checked) : el.value); return true; }
+view.addEventListener('focusin', e => { const el = e.target; if (el.dataset && el.dataset.col === 'name') was = { key: el.dataset.key, v: el.value.trim() }; });
+view.addEventListener('input', e => { if (e.target.nodeName !== 'SELECT' && typed(e.target)) paint(); });
+view.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'matchSel') { state.match = el.value; paint(); return; }
+  if (!el.dataset || !el.dataset.col) return;
+  const { key, col } = el.dataset;
+  if (el.nodeName === 'SELECT') { typed(el); if (col === 'how') { state.how = NEED_B[el.value] || NEED_F[el.value] ? key : ''; } }
+  if (col === 'bowler' && el.value) addBowlerNamed(key, el.value);
+  if (col === 'name' && key.startsWith('cricket_bowling|') && was && was.key === key && was.v && was.v !== el.value.trim()) renameBowler(key, was.v, el.value.trim());
+  flushSoon(150); paint();
+});
+view.addEventListener('focusout', e => {   // leaving a finished "how out" folds it into its scorebook line
+  if (!state.how) return; const row = e.target.closest('.row'), to = e.relatedTarget;
+  if (row && row.dataset.k === state.how && to && !(to.closest('.how') && row.contains(to))) { state.how = ''; setTimeout(paint, 0); }
+});
+view.addEventListener('keydown', e => {   // Enter goes to the next box
+  if (e.key !== 'Enter' || e.target.nodeName !== 'INPUT' || !e.target.dataset.col) return; e.preventDefault();
+  const l = [...view.querySelectorAll('input.f,select.f')].filter(x => x.dataset.col), n = l[l.indexOf(e.target) + 1]; if (n) { n.focus(); if (n.select) n.select(); }
+});
+function lineKey(key) { const [, m, inn] = key.split('|'); return { m, inn: +inn }; }
+/* A wicket for someone not on the bowling list yet: give them a line. */
+function addBowlerNamed(key, name) {
+  const { m, inn } = lineKey(key), match = matches().find(x => x.id === m), l = innings(match, inn, store.q(), false).bowl;
+  if (l.some(w => w.name === name)) return;
+  const free = l.find(w => w.blank); store.edit(keyOf('cricket_bowling', m, inn, free ? free.pos : l.length + 1), 'name', name);
+}
+function renameBowler(key, from, to) {
+  if (!to) return; const { m, inn } = lineKey(key), match = matches().find(x => x.id === m), x = innings(match, inn, store.q(), false);
+  if (x.bowl.some(w => w.name === from)) return;
+  x.bat.forEach(b => { if (b.bowler === from) store.edit(b.key, 'bowler', to); });
+}
+function addLine(t) {
+  const m = matches().find(x => x.id === state.match) || mainMatch(), n = curInn(m), x = book(m, n).list[n - 1], len = (t === 'cricket_batting' ? x.bat : x.bowl).length + 1;
+  state.inn[m.id] = n; state.extra[`${t}|${m.id}|${n}`] = len; paint();
+  const el = view.querySelector(`[data-key="${keyOf(t, m.id, n, len)}"][data-col="name"]`); if (el) el.focus();
+}
+document.addEventListener('click', async e => {
+  const g = e.target.closest('[data-match]'); if (g) state.match = g.dataset.match;
+  const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === '#' + state.page) { state.menu = false; paint(); }
+  const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, key = b.dataset.key;
+  if (act === 'menu') { state.menu = !state.menu; paint(); }
+  else if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('jcm-sports-theme', t); } catch (x) {} paint(); }
+  else if (act === 'refresh') { const q = store.q(); for (const r of Object.values(q)) delete r.err; store.put(q); refresh(); paint(); }
+  else if (act === 'signin') showSignCard('', true);
+  else if (act === 'signout') signOut();
+  else if (act === 'fold') { state.open.has(key) ? state.open.delete(key) : state.open.add(key); paint(); }
+  else if (act === 'inn') { const m = matches().find(x => x.id === state.match) || mainMatch(); state.inn[m.id] = +b.dataset.n; state.how = ''; paint(); }
+  else if (act === 'team') { store.edit(key, 'team', b.dataset.v); paint(); }
+  else if (act === 'how') { state.how = key; paint(); const s = view.querySelector(`select[data-key="${key}"][data-col="how"]`); if (s) s.focus(); }
+  else if (act === 'addbat') addLine('cricket_batting');
+  else if (act === 'addbowl') addLine('cricket_bowling');
+  else if (act === 'mine' || act === 'theirs') settle(key, b.dataset.col, act === 'mine');
+  else if (act === 'now') { state.jump = { name: b.dataset.n, team: b.dataset.t }; location.hash = '#insights'; }
+  else if (act === 'again') openInsights();
+});
+async function signOut() {
+  if (store.waiting()) { await flush(); if (store.waiting() && !confirm('Some typing hasn\'t reached the database yet. It stays on this device and will be sent when you sign in here again. Sign out?')) return; }
+  await sb.signOut(); LS.set('jcm-sports-last', ''); store.uid = ''; store.rows = {}; $('shell').hidden = true; showSignCard('');
+}
+
+/* ---------- Email-code sign-in card ---------- */
+const okEmail = em => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+const sc = { email: '', step: 'email', until: 0, tm: 0, busy: false };
+function scMsg(t, ok) { const m = $('scMsg'); m.textContent = t || ''; m.dataset.kind = t && !ok ? 'err' : ''; }
+function scStep(st) {
+  sc.step = st;
+  $('scEmailForm').hidden = st !== 'email'; $('scCodeForm').hidden = st !== 'code'; $('scPwForm').hidden = st !== 'pw';
+  $('scTitle').textContent = st === 'pw' ? 'Sign in with your password' : st === 'code' ? 'Check your email' : 'Sign in with your email';
+  $('scAlt').hidden = st === 'code'; $('scAlt').textContent = st === 'pw' ? 'Use an email code instead' : 'Use password instead';
+  scMsg('');
+  if (st === 'pw') $('scPwEmail').value = sc.email || $('scEmail').value;
+}
+function scBusy(on) { sc.busy = on; for (const id of ['scSend', 'scGo', 'scPwGo']) $(id).disabled = on; }
+function scTick() {
+  const left = Math.ceil((sc.until - Date.now()) / 1000), b = $('scResend');
+  if (left <= 0) { clearInterval(sc.tm); sc.tm = 0; b.disabled = false; b.textContent = 'Resend code'; }
+  else { b.disabled = true; b.textContent = 'Resend code in ' + left + 's'; }
+}
+function scCountdown() { clearInterval(sc.tm); sc.until = Date.now() + 60000; scTick(); sc.tm = setInterval(scTick, 1000); }
+function showSignCard(msg, later) {   // later: typing goes on underneath, so offer the way back
+  $('signCard').hidden = false; $('scLater').hidden = !later;
+  scStep('email'); if (msg) scMsg(msg, false);
+}
+function hideSignCard() {
+  clearInterval(sc.tm); sc.tm = 0;
+  $('signCard').hidden = true;
+  for (const id of ['scCode', 'scPw']) $(id).value = '';
+}
+async function scSend(resend) {
+  if (sc.busy) return;
+  const em = (resend ? sc.email : $('scEmail').value.trim());
+  if (!okEmail(em)) { scMsg('Type your email address first.'); return; }
+  scBusy(true); scMsg(resend ? 'Sending a new code…' : 'Sending…', true);
+  try {
+    await sb.sendCode(em); sc.email = em;
+    $('scSentTo').textContent = em; $('scCode').value = '';
+    scStep('code'); scCountdown(); if (resend) scMsg('A new code is on its way.', true);
+    $('scCode').focus();
+  } catch (err) { scMsg(err.message || 'Couldn\'t send the code.'); }
+  scBusy(false);
+}
+async function scFinish(promise, msgBusy) {
+  scBusy(true); scMsg(msgBusy, true);
+  try { await promise; } catch (err) { scMsg(err.message || 'Couldn\'t sign in.'); scBusy(false); return; }
+  scBusy(false); hideSignCard(); start();
+}
+$('scEmailForm').addEventListener('submit', e => { e.preventDefault(); scSend(false); });
+$('scResend').addEventListener('click', () => scSend(true));
+$('scBack').addEventListener('click', () => { clearInterval(sc.tm); scStep('email'); $('scEmail').focus(); });
+$('scCodeForm').addEventListener('submit', e => {
+  e.preventDefault(); if (sc.busy) return;
+  const code = $('scCode').value.replace(/\s+/g, '');
+  if (!/^\d{6,8}$/.test(code)) { scMsg('Type the 6-digit code from the email.'); return; }
+  scFinish(sb.verifyCode(sc.email, code), 'Signing in…');
+});
+$('scPwForm').addEventListener('submit', e => {
+  e.preventDefault(); if (sc.busy) return;
+  const em = $('scPwEmail').value.trim(), pw = $('scPw').value;
+  if (!okEmail(em)) { scMsg('Type your email address first.'); return; }
+  if (!pw) { scMsg('Type your password.'); return; }
+  sc.email = em;
+  scFinish(sb.signInPassword(em, pw).catch(err => { throw { message: /didn.t match/.test(err.message || '') ? 'That email and password didn\'t match. Try an email code instead.' : err.message }; }), 'Signing in…');
+});
+$('scAlt').addEventListener('click', () => { if (sc.step === 'pw') { scStep('email'); $('scEmail').focus(); } else { sc.email = sc.email || $('scEmail').value.trim(); scStep('pw'); $('scPw').focus(); } });
+$('scCode').addEventListener('input', () => { const c = $('scCode').value.replace(/\D/g, ''); if (c !== $('scCode').value) $('scCode').value = c; });
+
+$('scLater').addEventListener('click', hideSignCard);
+
+/* ---------- start ---------- */
+function start() {
+  const uid = whoAmI(); if (!uid) { showSignCard(''); return; }
+  net.problem = ''; net.wait = 0;
+  if (uid !== store.uid) { store.open(uid); Object.assign(state, { inn: {}, extra: {}, match: '', loadedAt: 0 }); }
+  $('shell').hidden = false; route(); refresh();
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('online', () => { net.wait = 0; flush(); });
+window.addEventListener('storage', e => { if (store.uid && (e.key === store.qk() || e.key === store.ck())) { store.rows = LS.get(store.ck(), store.rows); paint(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!store.uid) return;
+  if (document.visibilityState === 'hidden') flush();
+  else if (Date.now() - state.loadedAt > 20000) refresh();   // back from another app or device: fetch what changed
+});
+window.addEventListener('beforeunload', e => { if (!store.kept && store.waiting()) e.preventDefault(); });
+/* Keeps a copy of the page itself, so the scorebook still opens with no signal. */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+(function boot() {
+  const back = sb.fromRedirect();
+  if (!sb.signedIn()) { showSignCard(back && !back.ok ? back.message : ''); return; }
+  start();
+})();
+</script>
+
+</body>
+</html>

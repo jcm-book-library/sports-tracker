@@ -21,6 +21,7 @@ APPS = [
     ("world-cup", "WC", "#061633", "#00e1e6", "#ffffff"),
     ("formula-e", "FE", "#13171e", "#5b2ee6", "#c6f432"),
     ("cricket", "BBL", "#000000", "#ff2a7f", "#e4ff1a"),
+    ("sports-hub", "SH", "#c9cdd3", "#1f7a4d", "#1c2026"),
 ]
 # Not built yet; drawn in the preview only, to check how three letters look.
 PREVIEW_ONLY = [

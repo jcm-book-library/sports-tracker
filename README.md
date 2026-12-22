@@ -90,3 +90,7 @@ Test: `node tests/tournament.js` plays a whole made-up tournament through the pa
 - The app never deletes: the database gives it no delete permission. Saving finds the match by id, checks nobody else changed it, and writes only the changed columns.
 
 Test: `node tests/cricket.js` runs the app against a fake Supabase: setup, results, ladder and NRR, conflicts, read-only past seasons and phone layout.
+
+## Sports Hub
+
+One app for every sport, at `sports-hub/` (source `apps/sports-hub/`, database script `supabase/sports/01-schema.sql`). Drop 1 holds sign-in, the Today page, the Test scorebook and Test Insights. Notes: `docs/handoff-sports-hub.md`. Tests: `node tests/sports-hub.js` and `bash tests/sql/sports.sh`.

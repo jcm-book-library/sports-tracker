@@ -1,0 +1,221 @@
+// Headless test of the Sports Hub (sports-hub/, built from apps/sports-hub) against an in-memory fake of Supabase.
+// Run: python3 tools/build_pages.py && node tests/sports-hub.js   (prints PASS/FAIL lines, exits 1 on any failure)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const DIR = path.resolve(__dirname, '..', 'sports-hub'), SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
+const BASE = 'https://jcm-book-library.github.io/sports-tracker/sports-hub/', SUPA = 'https://apeflgdzclpxiktaxyfk.supabase.co';
+const SCHEMA = fs.readFileSync(path.join(__dirname, '../supabase/sports/01-schema.sql'), 'utf8');
+// Columns, defaults and keys come from the SQL file itself, so the fake can't drift from the real tables.
+const DB = {};
+for (const m of SCHEMA.matchAll(/create table if not exists sports\.(\w+) \(([\s\S]*?)\n\);/g)) {
+  const cols = {}; for (const l of m[2].split('\n')) { const c = /^\s{2}(\w+)\s+(bigint|uuid|text|date|boolean|timestamptz|integer|smallint)(.*)$/.exec(l); if (c) cols[c[1]] = { type: c[2], nn: /not null/.test(c[3]), def: (/default '([^']*)'/.exec(c[3]) || [])[1] ?? (/default false/.test(c[3]) ? false : undefined), enum: (/in \(([^)]*)\)/.exec(c[3]) || [])[1] }; }
+  DB[m[1]] = { cols, key: /unique \(user_id, ([^)]*)\)/.exec(m[2])[1].split(', ') };
+}
+const jwt = (sub, n = 0) => 'x.' + Buffer.from(JSON.stringify({ sub, email: sub + '@example.com', n })).toString('base64') + '.y';
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+class Store {
+  constructor() { this.t = Object.fromEntries(Object.keys(DB).map(k => [k, []])); this.n = 0; this.clock = Date.parse('2026-12-20T00:00:00Z'); this.mode = 'ok'; this.writes = []; this.calls = []; this.delay = 0; }
+  bad(code, message, status = 400) { return { status, body: { code, message } }; }
+  check(t, r) { for (const [k, v] of Object.entries(r)) { const c = DB[t].cols[k]; if (!c) return `Could not find the '${k}' column`; if (v != null && /int/.test(c.type) && !Number.isInteger(v)) return `invalid integer ${k}`; if (c.enum && v != null && !/^\d/.test(c.enum) && !c.enum.includes(`'${v}'`)) return `check ${k}`; } return ''; }
+  get(t, match) { return this.t[t].find(r => Object.entries(match).every(([k, v]) => String(r[k]) === String(v))); }
+  handle(method, t, sp, body, prefer, uid) {
+    const flt = r => r.user_id === uid && [...sp].every(([k, v]) => ['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k) || String(r[k]) === v.replace(/^eq\./, ''));
+    if (!DB[t]) return this.bad('PGRST205', 'no table', 404);
+    if (method === 'GET') { const o = +(sp.get('offset') || 0); return { status: 200, body: this.t[t].filter(flt).slice(o, o + 1000) }; }
+    this.writes.push({ method, t, body });
+    const stamp = () => new Date(this.clock += 1000).toISOString();
+    if (method === 'PATCH') { const e = this.check(t, body); if (e) return this.bad('23514', e); const l = this.t[t].filter(flt); l.forEach(r => Object.assign(r, body, { updated_at: stamp() })); return { status: 200, body: l }; }
+    const out = [];
+    for (const r of body) {
+      const e = this.check(t, r); if (e) return this.bad('23514', e);
+      const ex = this.t[t].find(x => x.user_id === uid && DB[t].key.every(k => String(x[k]) === String(r[k])));
+      if (ex) { if (/merge-duplicates/.test(prefer)) { Object.assign(ex, r, { updated_at: stamp() }); out.push(ex); } continue; }
+      const full = { row_id: ++this.n, user_id: uid }; for (const [k, c] of Object.entries(DB[t].cols)) if (!(k in full)) full[k] = r[k] !== undefined ? r[k] : c.def !== undefined ? c.def : null;
+      for (const [k, c] of Object.entries(DB[t].cols)) if (c.nn && full[k] == null && k !== 'updated_at') return this.bad('23502', 'null in ' + k);
+      full.updated_at = stamp(); this.t[t].push(full); out.push(full);
+    }
+    return { status: 201, body: /minimal/.test(prefer) ? null : out };
+  }
+}
+const SQUADS = { rosters: [], squads: [{ team: { abbreviation: 'AUS', displayName: 'Australia' }, athletes: ['Travis Head', 'Steven Smith', 'Scott Boland', 'Pat Cummins', 'Mitchell Starc'].map(n => ({ displayName: n, lastName: n.split(' ').pop() })) }, { team: { abbreviation: 'NZ', displayName: 'New Zealand' }, athletes: ['Tom Latham', 'Matt Henry', 'Will O’Rourke', 'Tom Blundell'].map(n => ({ displayName: n, lastName: n.split(' ').pop() })) }] };
+async function device(browser, store, { uid = 'u1', width = 1280, signedIn = true, now, theme } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await ctx.route('https://jcm-book-library.github.io/**', r => { const f = path.join(DIR, new URL(r.request().url()).pathname.split('/sports-hub/')[1] || 'index.html'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
+  await ctx.route('https://site.api.espn.com/**', r => { store.calls.push('espn'); return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(SQUADS) }); });
+  await ctx.route(SUPA + '/**', async r => {
+    const q = r.request(), u = new URL(q.url()); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+    if (store.mode === 'offline') return r.abort('internetdisconnected');
+    if (u.pathname.startsWith('/auth/')) { if (store.mode === 'expired') return r.fulfill({ status: 400, headers: CORS, body: '{"error_code":"refresh_token_not_found"}' }); return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ access_token: jwt(uid, 1), refresh_token: 'rt2', expires_in: 3600 }) }); }
+    const h = q.headers(), who = JSON.parse(Buffer.from((h.authorization || '').split('.')[1] || 'e30=', 'base64')).sub;
+    if (store.mode === 'expired') return r.fulfill({ status: 401, headers: CORS, body: '{}' });
+    if (store.mode === 'noschema') return r.fulfill({ status: 406, headers: CORS, body: '{"code":"PGRST106","message":"Invalid schema: sports"}' });
+    if ((h['accept-profile'] || h['content-profile']) !== 'sports') return r.fulfill({ status: 406, headers: CORS, body: '{"code":"PGRST106"}' });
+    if (store.delay) await new Promise(x => setTimeout(x, store.delay));
+    const res = store.handle(q.method(), u.pathname.split('/').pop(), u.searchParams, q.postData() ? JSON.parse(q.postData()) : null, h.prefer || '', who);
+    if (store.mode === 'lostreply' && q.method() !== 'GET') return r.abort('connectionreset');   // saved, but the answer never arrives
+    r.fulfill({ status: res.status, headers: CORS, contentType: 'application/json', body: res.body == null ? '' : JSON.stringify(res.body) }).catch(() => {});
+  });
+  await ctx.addInitScript(({ s, th }) => { if (s && !sessionStorage.t) { sessionStorage.t = 1; localStorage.setItem('jcm-sb-session', JSON.stringify(s)); } if (th) localStorage.setItem('jcm-sports-theme', th); }, { s: signedIn ? { at: jwt(uid), rt: 'rt', exp: Date.now() + 3e9, email: uid + '@example.com' } : null, th: theme });
+  const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
+  if (now) await page.clock.setFixedTime(new Date(now));
+  return page;
+}
+let pass = 0, fail = 0;
+const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  got: ' + JSON.stringify(x))); };
+const K = (t, inn, pos, col) => `[data-key="cricket_${t}|test-1528713|${inn}${pos ? '|' + pos : ''}"][data-col="${col}"]`;
+const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await new Promise(r => setTimeout(r, 60)); } return false; };
+const saved = p => until(async () => (await p.locator('.save').first().textContent()) === 'Saved');
+const saveTxt = p => p.locator('.save').first().textContent();
+const wide = p => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const openTests = async p => { await p.goto(BASE + '#tests'); await p.waitForSelector('section.bat'); };
+
+async function play(browser) {
+  { // sign-in
+    const s = new Store(), p = await device(browser, s, { signedIn: false }); await p.goto(BASE);
+    ok('signed out: sign-in card, no hub', await p.isVisible('#signCard') && !(await p.isVisible('#shell')));
+    ok('signed out: the database is never asked', !s.writes.length);
+    await p.click('#scAlt'); await p.fill('#scPwEmail', 'u1@example.com'); await p.fill('#scPw', 'x'); await p.click('#scPwGo');
+    ok('password sign-in opens the hub', await until(() => p.isVisible('.game')));
+    ok('the two Tests are added once', await until(() => s.t.cricket_matches.length === 2));
+    await p.reload(); await p.waitForSelector('.game'); await saved(p); ok('and not added again', s.t.cricket_matches.length === 2);
+    ok('dark by default', await p.evaluate(() => document.documentElement.dataset.theme) === 'dark');
+    await p.click('[data-act=theme]'); await p.reload(); ok('light look is remembered', await p.evaluate(() => document.documentElement.dataset.theme) === 'light');
+    ok('no page errors', !p.errs.length, p.errs);
+  }
+  const s = new Store(), p = await device(browser, s, { now: '2026-12-26T02:00:00Z' }); await openTests(p); await saved(p);
+  { // a day's play
+    ok('opens on the MCG Test', /Melbourne Cricket Ground/.test(await p.textContent('#view')));
+    await p.click('[data-act=fold]'); await p.selectOption('[data-col=toss_winner]', 'AUS'); await p.selectOption('[data-col=toss_decision]', 'bat');
+    ok('toss sets who is batting', /AUS BATTING/.test(await p.textContent('section.bat')) && /NZ BOWLING/.test(await p.textContent('section.bowl')));
+    ok('toss saved', await until(() => s.get('cricket_matches', { id: 'test-1528713' }).toss_decision === 'bat'));
+    ok('names to pick from', await until(async () => (await p.locator('#batNames option').count()) === 5));
+    const type = async (sel, v) => { await p.click(sel); await p.keyboard.type(v); };
+    await type(K('batting', 1, 1, 'name'), 'Head'); await type(K('batting', 1, 1, 'runs'), '64'); await type(K('batting', 1, 1, 'balls'), '80'); await type(K('batting', 1, 1, 'fours'), '7'); await type(K('batting', 1, 1, 'sixes'), '1');
+    await p.selectOption(K('batting', 1, 1, 'how'), 'c'); await type(K('batting', 1, 1, 'fielder'), 'Latham'); await p.selectOption(K('batting', 1, 1, 'bowler'), 'Henry');
+    ok('picking a bowler gives them a line', await until(async () => (await p.inputValue(K('bowling', 1, 1, 'name'))) === 'Henry'));
+    await type(K('batting', 1, 2, 'name'), 'Smith'); await type(K('batting', 1, 2, 'runs'), '20');
+    ok('how out is written up', (await p.textContent('.line')) === 'c Latham b Henry', await p.textContent('.line'));
+    ok('strike rate', /80\.0/.test(await p.textContent('section.bat .row')));
+    await type(K('innings', 1, 0, 'byes'), '4'); await type(K('innings', 1, 0, 'no_balls'), '2');
+    await type(K('innings', 1, 0, 'runs'), '91'); await type(K('innings', 1, 0, 'wickets'), '1'); await type(K('innings', 1, 0, 'balls'), '24.3');
+    ok('wrong total is flagged', /make 90/.test(await p.textContent('.sum.total')) && await p.locator('.sum.total.wrong').count() === 1);
+    await p.fill(K('innings', 1, 0, 'runs'), '90'); ok('right total adds up', /Adds up/.test(await p.textContent('.sum.total')));
+    await type(K('bowling', 1, 1, 'balls'), '24.3'); await type(K('bowling', 1, 1, 'maidens'), '3'); await type(K('bowling', 1, 1, 'runs'), '80'); await type(K('bowling', 1, 1, 'wickets'), '1');
+    ok('bowlers checked without byes', /make 80, should be 86/.test(await p.textContent('section.bowl')));
+    await p.fill(K('bowling', 1, 1, 'runs'), '86'); ok('bowlers add up', /Adds up/.test(await p.textContent('section.bowl')));
+    await p.fill(K('batting', 1, 1, 'fours'), '17'); ok('too many boundaries flagged', /4s and 6s make 74/.test(await p.textContent('section.bat'))); await p.fill(K('batting', 1, 1, 'fours'), '7');
+    ok('all saved', await saved(p), await saveTxt(p));
+    const b = s.get('cricket_batting', { inn: 1, pos: 1 }), w = s.get('cricket_bowling', { inn: 1, pos: 1 }), i = s.get('cricket_innings', { inn: 1 });
+    ok('batter row is right', b.name === 'Head' && b.runs === 64 && b.how === 'c' && b.bowler === 'Henry' && b.fielder === 'Latham' && b.fours === 7, b);
+    ok('overs stored as balls', w.balls === 147 && i.balls === 147 && i.runs === 90 && i.byes === 4, i);
+    ok('score line', /Australia 90\/1 after 24.3 overs/.test(await p.textContent('.state')), await p.textContent('.state'));
+    await p.click(K('bowling', 1, 1, 'name')); await p.fill(K('bowling', 1, 1, 'name'), 'O’Rourke'); await p.keyboard.press('Tab');
+    ok('renaming a bowler renames the wicket', await until(() => s.get('cricket_batting', { inn: 1, pos: 1 }).bowler === 'O’Rourke'));
+    await p.click('[data-act=addbat]'); ok('next batter opens ready to type', await p.evaluate(() => document.activeElement.dataset.col + document.activeElement.dataset.key.slice(-2)) === 'name|3');
+    await p.keyboard.type('Green'); await p.keyboard.press('Tab');
+    await p.fill(K('batting', 1, 3, 'balls'), '12x'); await p.waitForTimeout(1500);
+    ok('an unreadable box is kept, marked and not sent', await p.inputValue(K('batting', 1, 3, 'balls')) === '12x' && s.get('cricket_batting', { inn: 1, pos: 3 }).balls === null && /to fix/.test(await saveTxt(p)), await saveTxt(p));
+    await p.fill(K('batting', 1, 3, 'balls'), ''); ok('fixed', await saved(p));
+  }
+  { // typing while a slow save is on its way
+    s.delay = 500; await p.click(K('batting', 1, 2, 'runs')); await p.keyboard.press('Control+A');
+    for (const c of '123') { await p.keyboard.type(c); await p.waitForTimeout(1100); }
+    ok('typing through slow saves keeps every digit', await p.inputValue(K('batting', 1, 2, 'runs')) === '123'); s.delay = 0;
+    ok('and the last value is what is saved', await saved(p) && s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 123, s.get('cricket_batting', { inn: 1, pos: 2 }).runs);
+    await p.fill(K('batting', 1, 2, 'runs'), '20'); await saved(p);
+  }
+  { // no connection
+    s.mode = 'offline'; await p.fill(K('batting', 1, 2, 'runs'), '45'); await p.fill(K('batting', 1, 2, 'balls'), '70');
+    ok('offline: says so', await until(async () => /No connection\. 2 changes waiting, kept on this device/.test(await saveTxt(p))), await saveTxt(p));
+    await p.reload(); await p.waitForSelector('section.bat');
+    ok('offline: typing survives closing the page', await p.inputValue(K('batting', 1, 2, 'runs')) === '45' && await p.inputValue(K('batting', 1, 1, 'name')) === 'Head');
+    ok('offline: nothing reached the database', s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 20);
+    s.mode = 'ok'; await p.evaluate(() => window.dispatchEvent(new Event('online')));
+    ok('back online: it sends itself', await saved(p) && s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 45);
+    s.mode = 'lostreply'; await p.fill(K('batting', 1, 2, 'runs'), '46'); await until(() => s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 46); await p.fill(K('batting', 1, 2, 'runs'), '50'); await p.waitForTimeout(300);
+    s.mode = 'ok'; await p.evaluate(() => window.dispatchEvent(new Event('online')));
+    ok('a lost reply is not mistaken for another device', await saved(p) && s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 50 && !/other device/.test(await p.textContent('#view')), await saveTxt(p));
+  }
+  { // sign-in runs out during play
+    s.mode = 'expired'; await p.fill(K('batting', 1, 2, 'runs'), '51');
+    ok('expired sign-in: asks, keeps the page', await until(async () => /Signed out\. 1 change waiting/.test(await saveTxt(p))) && await p.isVisible('section.bat'), await saveTxt(p));
+    await p.fill(K('batting', 1, 2, 'runs'), '52'); await p.click('[data-act=signin]'); ok('sign-in offers the way back', await p.isVisible('#scLater'));
+    s.mode = 'ok'; await p.click('#scAlt'); await p.fill('#scPwEmail', 'u1@example.com'); await p.fill('#scPw', 'x'); await p.click('#scPwGo');
+    ok('after signing in, the typing is sent', await until(() => s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 52) && await saved(p));
+  }
+  { // two devices
+    const p2 = await device(browser, s, { width: 390, now: '2026-12-26T02:00:00Z' }); await openTests(p2); await saved(p2);
+    ok('second device shows the same card', await p2.inputValue(K('batting', 1, 2, 'runs')) === '52');
+    await p2.fill(K('batting', 1, 2, 'balls'), '99'); await saved(p2); await p.fill(K('batting', 1, 2, 'runs'), '55'); await saved(p);
+    const r = s.get('cricket_batting', { inn: 1, pos: 2 }); ok('different boxes on one line: both kept', r.balls === 99 && r.runs === 55, r);
+    await p2.fill(K('batting', 1, 2, 'runs'), '60');
+    ok('same box on both: asks instead of overwriting', await until(async () => /60 here, 55 on your other device/.test(await p2.textContent('#view'))) && s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 55);
+    await p2.click('[data-act=mine]'); ok('keep mine', await until(() => s.get('cricket_batting', { inn: 1, pos: 2 }).runs === 60));
+    await p.fill(K('batting', 1, 2, 'runs'), '61'); await until(async () => /other device/.test(await p.textContent('#view'))); await p.click('[data-act=theirs]');
+    ok('use theirs', await saved(p) && await p.inputValue(K('batting', 1, 2, 'runs')) === '60'); ok('phone: no page errors', !p2.errs.length, p2.errs); await p2.context().close();
+    const p3 = await device(browser, s, { uid: 'u2' }); await openTests(p3); ok('another account sees none of it', await p3.inputValue(K('batting', 1, 1, 'name')) === ''); await p3.context().close();
+  }
+  { // the rest of a match, worked out
+    const put = (t, inn, pos, o) => s.handle('POST', 'cricket_' + t, new URLSearchParams(), [{ match_id: 'test-1528713', inn, ...(pos ? { pos } : {}), ...o }], 'merge-duplicates', 'u1');
+    put('innings', 1, 0, { runs: 300, wickets: 10 }); put('innings', 2, 0, { runs: 200, wickets: 10 }); const st = async () => { await p.click('nav [data-act=refresh]'); await p.waitForTimeout(250); return p.textContent('.state'); };
+    ok('second innings: trail', /New Zealand trail by 100/.test(await st()), await st());
+    put('innings', 3, 0, { runs: 150, wickets: 4, declared: true }); ok('third innings: Australia lead', /Australia lead by 250/.test(await st()), await st());
+    put('innings', 3, 0, { team: 'NZ', runs: 90, wickets: 10, declared: false }); ok('followed on and lost by an innings', /Australia win by an innings and 10 runs/.test(await st()), await st());
+    put('innings', 3, 0, { team: null, runs: 150, wickets: 4, declared: true }); put('innings', 4, 0, { runs: 180, wickets: 6 }); ok('chase', /New Zealand need 71 more runs, 4 wickets left/.test(await st()), await st());
+    put('innings', 4, 0, { runs: 251, wickets: 6 }); ok('chased down', /New Zealand win by 4 wickets/.test(await st()), await st());
+    put('innings', 4, 0, { runs: 250, wickets: 10 }); ok('tie', /Scores level/.test(await st()), await st());
+    put('innings', 4, 0, { runs: 200, wickets: 10 }); ok('won by runs', /Australia win by 50 runs/.test(await st()), await st());
+    if (!(await p.isVisible('[data-col=winner]'))) await p.click('[data-act=fold]');
+    await p.selectOption('[data-col=winner]', 'AUS'); ok('result saved, margin worked out', await saved(p) && /Australia won by 50 runs/.test(await p.textContent('.state')));
+    await p.selectOption('[data-col=winner]', ''); for (const i of [2, 3, 4]) put('innings', i, 0, { runs: null, wickets: null, declared: false }); put('innings', 1, 0, { runs: 130, wickets: 1 }); await saved(p); await st();
+  }
+  { // Insights
+    await p.click('.tabs a[href="#insights"]'); ok('Insights opens on the history', await until(async () => /While you’re watching/.test(await p.textContent('#insights')), 30000), (await p.textContent('#view')).slice(0, 200));
+    ok('starts on a player', /Starc/.test(await p.textContent('#insights h2')));
+    const n = await p.locator('#insights section').count(); await p.click('#insights >> text=Teams'); ok('teams view', /Can they win from here/.test(await p.textContent('#insights')) && n > 8, n);
+    await p.locator('#insights select').first().selectOption({ label: 'New Zealand' }); ok('pick a team', /New Zealand/.test(await p.textContent('#insights h2')));
+    const tap = p.locator('#insights section[aria-label="Test by Test"] button[title]').first(); await tap.click(); await p.fill('#insights textarea', 'Couch, all five days'); await p.click('#insights >> text=Save'); await p.check('#insights input[type=checkbox]');
+    ok('a note and I was there are saved', await until(() => s.t.notes[0] && s.t.notes[0].body === 'Couch, all five days' && s.t.notes[0].was_there === true), s.t.notes);
+    await p.click('.tabs a[href="#tests"]'); await p.locator('[data-act=now]', { hasText: 'Smith' }).click();
+    ok('Right now jumps to the batter', await until(async () => /Smith/.test(await p.textContent('#insights h2'))), await p.textContent('#insights h2'));
+    ok('with the score from the scorebook', await p.inputValue('#insights input[inputmode=numeric]') === '60', await p.inputValue('#insights input[inputmode=numeric]'));
+    ok('no page errors', !p.errs.length, p.errs);
+  }
+}
+async function notReady(browser) {
+  { // database not ready
+    const s2 = new Store(); s2.mode = 'noschema'; const q = await device(browser, s2); await openTests(q);
+    ok('says which step is missing', await until(async () => /Exposed schemas/.test(await q.textContent('#view'))));
+    await q.fill(K('batting', 1, 1, 'name'), 'Head'); await q.waitForTimeout(1300); s2.mode = 'ok'; await q.click('.notice [data-act=refresh]');
+    ok('typing before then is kept and sent', await until(() => (s2.get('cricket_batting', { inn: 1, pos: 1 }) || {}).name === 'Head')); await q.context().close();
+  }
+}
+/* A real-looking first day, for the pictures and the layout checks. */
+function dayOne() {
+  const s = new Store(), put = (t, pos, o) => s.handle('POST', 'cricket_' + t, new URLSearchParams(), [{ match_id: 'test-1528713', inn: 1, ...(pos ? { pos } : {}), ...o }], 'merge-duplicates', 'u1');
+  [['Head', 'c', 'Henry', 'Latham', 64, 80, 7, 1], ['Renshaw', 'lbw', 'Henry', null, 12, 41, 1, 0], ['Clayton', 'cb', 'O’Rourke', null, 101, 188, 12, 0], ['Smith', 'ro', null, 'Phillips', 33, 70, 4, 0], ['Green', 'no', null, null, 45, 77, 5, 1], ['Rocchiccioli', 'no', null, null, 8, 20, 1, 0]]
+    .forEach(([name, how, bowler, fielder, runs, balls, fours, sixes], i) => put('batting', i + 1, { name, how, bowler, fielder, runs, balls, fours, sixes }));
+  [['Henry', 132, 5, 71, 2], ['O’Rourke', 126, 3, 80, 1], ['Jamieson', 120, 4, 62, 0], ['Phillips', 96, 1, 53, 0]].forEach(([name, balls, maidens, runs, wickets], i) => put('bowling', i + 1, { name, balls, maidens, runs, wickets }));
+  put('innings', 0, { team: 'AUS', byes: 4, leg_byes: 8, wides: 1, no_balls: 2, runs: 278, wickets: 4, balls: 474 }); return s;
+}
+async function layout(browser, width, theme) {
+  const s = dayOne();
+  {
+    const q = await device(browser, s, { width, theme, now: '2026-12-26T02:00:00Z' });
+    for (const pg of ['today', 'tests', 'insights']) {
+      await q.goto(BASE + '#' + pg); await q.waitForSelector('#view > *'); if (pg === 'insights') await until(async () => /While you’re watching/.test(await q.textContent('#insights')), 30000); await saved(q);
+      if (pg === 'tests') { await q.click('[data-act=fold]'); await q.locator('[data-act=how]').first().click(); }
+      const over = await wide(q); ok(`${width} ${theme} ${pg}: no sideways scrolling`, over <= 0, over);
+      await q.screenshot({ path: path.join(SHOTS, `${pg}-${width}-${theme}.png`), fullPage: pg !== 'insights' });
+      if (pg === 'insights') await q.screenshot({ path: path.join(SHOTS, `insights-full-${width}-${theme}.png`), fullPage: true });
+    }
+    ok(`${width} ${theme}: no page errors`, !q.errs.length, q.errs); await q.context().close();
+  }
+}
+(async () => {
+  const browser = await chromium.launch(), jobs = [play, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => b => layout(b, w, th)))];
+  const each = async () => { while (jobs.length) await jobs.shift()(browser); };   // a few at a time; no part depends on another
+  await Promise.all([1, 2, 3, 4].map(each));
+  await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
