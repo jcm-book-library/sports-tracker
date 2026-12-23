@@ -209,9 +209,11 @@ async function bigBash(browser) {
   // players
   const P = (side, n, col) => `[data-key="t20_players|BBL16-10|${side}|${n}"][data-col="${col}"]`;
   await p.fill(P('home', 1, 'name'), 'Carey'); await p.fill(P('home', 1, 'runs'), '70'); await p.fill(P('home', 1, 'fours'), '8'); await p.fill(P('home', 1, 'sixes'), '7'); ok('BBL: 4s and 6s checked', /make 74, more than 70/.test(await text('BBL16-10'))); await p.fill(P('home', 1, 'sixes'), '2');
+  const sr = () => p.locator('[data-game="BBL16-10"] .pl.on .pr:not(.ph) .sr1').first().textContent();
+  ok('BBL: strike rate blank without balls', await sr() === ''); await p.fill(P('home', 1, 'balls'), '0'); ok('BBL: and with 0 balls', await sr() === ''); await p.fill(P('home', 1, 'balls'), '49'); ok('BBL: strike rate as you type', await sr() === '142.9', await sr());
   await p.click('[data-game="BBL16-10"] .pl.on [data-act=addpl]'); await p.keyboard.type('Rauf'); await p.fill(P('home', 2, 'wickets'), '2'); await p.fill(P('home', 2, 'conceded'), '31');
   ok('BBL: one team at a time on a phone', !(await p.isVisible(P('away', 1, 'name')))); await p.click('[data-game="BBL16-10"] [data-act=plside][data-v=away]'); ok('BBL: other team', await p.isVisible(P('away', 1, 'name')) && !(await p.isVisible(P('home', 1, 'name'))));
-  ok('BBL: players saved', await saved(p) && s.t.t20_players.length === 2 && s.t.t20_players[1].wickets === 2, s.t.t20_players);
+  ok('BBL: players saved', await saved(p) && s.t.t20_players.length === 2 && s.t.t20_players[1].wickets === 2 && s.t.t20_players[0].balls === 49, s.t.t20_players);
   // offline, and changing a filled-in score
   s.mode = 'offline'; await p.fill(M('BBL16-09', 'home_runs'), '204'); await p.waitForTimeout(1100); await p.reload(); await p.waitForSelector('.bb'); ok('BBL: typing survives no signal and a closed page', await p.inputValue(M('BBL16-09', 'home_runs')) === '204');
   s.mode = 'ok'; await p.evaluate(() => window.dispatchEvent(new Event('online'))); ok('BBL: sent when back, no longer green', await saved(p) && row('BBL16-09').home_runs === 204 && row('BBL16-09').filled === false && await p.locator('[data-game="BBL16-09"] .f.fill').count() === 0, row('BBL16-09'));
@@ -240,6 +242,7 @@ function dayOne() {
 }
 async function layout(browser, width, theme) {
   const s = dayOne();
+  [['Smith', 61, 38, 6, 3, null, null], ['Philippe', 22, 15, 3, 0, null, null], ['Dwarshuis', null, null, null, null, 3, 28]].forEach(([name, runs, balls, fours, sixes, wickets, conceded], i) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: 'BBL16-12', side: 'home', pos: i + 1, name, runs, balls, fours, sixes, wickets, conceded }], 'merge-duplicates', 'u1'));
   {
     const q = await device(browser, s, { width, theme, now: '2026-12-26T02:00:00Z' });
     for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-ladder']) {

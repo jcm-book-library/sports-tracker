@@ -54,7 +54,7 @@ const GAMES = [
   {'id': 'BBL16-C', 'stage': 'Challenger', 'date': '2027-01-23', 'start_time': '19:30', 'espn_event': '1545540'},
   {'id': 'BBL16-F', 'stage': 'Final', 'date': '2027-01-26', 'start_time': '19:30', 'espn_event': '1545541'}
 ];
-const COLS = ['bat_first', 'home_runs', 'home_wkts', 'home_balls', 'away_runs', 'away_wkts', 'away_balls', 'max_balls', 'target', 'result', 'filled'], PCOLS = ['name', 'runs', 'fours', 'sixes', 'wickets', 'conceded'];
+const COLS = ['bat_first', 'home_runs', 'home_wkts', 'home_balls', 'away_runs', 'away_wkts', 'away_balls', 'max_balls', 'target', 'result', 'filled'], PCOLS = ['name', 'runs', 'balls', 'fours', 'sixes', 'wickets', 'conceded'];
 const opp = s => s === 'home' ? 'away' : 'home';
 const B = { ready: false, loading: false, problem: '', side: {}, all: false, sel: [], names: {} };
 
@@ -142,9 +142,9 @@ function players(g, s, q) {
   if (tot != null && sum > tot) t.push(`Batters make ${sum}, more than ${tot}`);
   if (ow != null && w > ow) t.push(`${plural(w, 'wicket')} here, only ${ow} fell`);
   const r5 = g.S[opp(s)].runs, con = add(l, p => p.conceded); if (r5 != null && con > r5) t.push(`Bowlers gave up ${con}, more than ${r5}`);
-  return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="pr ph"><span>${dot(g[s])} ${esc(nameOf(g, s))}</span><span>R</span><span>4s</span><span>6s</span><span>W</span><span>for</span></div>
+  return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="pr ph"><span>${dot(g[s])} ${esc(nameOf(g, s))}</span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span><span>W</span><span>for</span></div>
     ${l.map(p => { const who = p.name || 'Player ' + p.pos, bad = [], b = (p.fours || 0) * 4 + (p.sixes || 0) * 6; if (p.runs != null && b > p.runs) bad.push(`4s and 6s make ${b}, more than ${p.runs}`);
-      return `<div data-k="${esc(p.key)}"><div class="pr">${box(p, 'name', `${nameOf(g, s)} player ${p.pos}`, 'b', `placeholder="Player" list="bb-${esc(g[s])}" autocapitalize="words" spellcheck="false"`)}${['runs', 'fours', 'sixes', 'wickets', 'conceded'].map(c => box(p, c, `${who}, ${LABEL[c]}`, 'n', num)).join('')}</div>${notes(p, bad)}</div>`; }).join('')}
+      return `<div data-k="${esc(p.key)}"><div class="pr">${box(p, 'name', `${nameOf(g, s)} player ${p.pos}`, 'b', `placeholder="Player" list="bb-${esc(g[s])}" autocapitalize="words" spellcheck="false"`)}${['runs', 'balls', 'fours', 'sixes', 'sr', 'wickets', 'conceded'].map(c => c === 'sr' ? `<span class="sr1" title="Strike rate">${p.balls && p.runs != null ? (100 * p.runs / p.balls).toFixed(1) : ''}</span>` : box(p, c, `${who}, ${c === 'balls' ? 'balls faced' : LABEL[c]}`, 'n' + (c === 'runs' ? ' b' : ''), num)).join('')}</div>${notes(p, bad)}</div>`; }).join('')}
     <div class="addrow"><button class="btn dash" data-act="addpl" data-id="${esc(g.id)}" data-v="${s}" ${l.length >= 20 ? 'disabled' : ''}>+ Player</button>${t.map(x => `<span class="bad-t">✕ ${esc(x)}</span>`).join('')}</div></div>`;
 }
 function card(g, q) {

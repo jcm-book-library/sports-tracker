@@ -201,7 +201,8 @@ select.f{padding:6px 4px}
 .bb .more{padding-bottom:14px;display:flex;flex-direction:column;gap:12px}
 .chips.mid{justify-content:center;margin-top:6px}.pick{display:none}
 .pls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px 38px 38px 38px 46px;gap:5px;align-items:center;padding:4px 0}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 34px 34px 44px 34px 44px;gap:5px;align-items:center;padding:4px 0}
+.pr .sr1{font-size:13px;text-align:center;color:var(--quiet)}
 .ph{font-size:12px;font-weight:700;color:var(--quiet);text-align:center}.ph>:first-child{text-align:left;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:7px}
 .lad{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 28px 28px 34px 56px;gap:6px;align-items:center;min-height:46px;padding:0 8px;border-top:1px solid var(--line);text-align:center}
 .lad>:last-child{text-align:right}.lad .t{display:flex;align-items:center;gap:8px;text-align:left;font-weight:500}
@@ -260,6 +261,7 @@ select.f{padding:6px 4px}
 @media (max-width:640px){
   .bb .two{gap:10px}.bs,.bs.away{flex-direction:column;align-items:flex-start;gap:6px}.bs.home .t{flex-direction:row}.bs.away{align-items:flex-end}.bs.away .t{flex-direction:row-reverse}
   .bs .f.w{width:34px}.bs .f.r{width:46px}.bs .f.o{width:50px}.bs .sc{gap:3px}.bs label{gap:3px;margin-left:1px}
+  .pr{grid-template-columns:repeat(6,minmax(0,1fr))}.pr>:first-child{grid-area:1/1/2/6}.pr>:nth-child(6){grid-area:1/6}.pr>:nth-child(n+2):not(:nth-child(6)){grid-row:2}
   .pick{display:flex}.pls{display:block}.pl{display:none}.pl.on{display:block}
   .lad{grid-template-columns:16px minmax(0,1fr) 20px 20px 20px 22px 28px 50px;gap:4px;padding:0 4px;font-size:14px}
   .bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) 50px 50px 40px 40px;gap:6px}
@@ -446,7 +448,7 @@ const TABLES = {
   cricket_batting: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', how: 'h', bowler: 't', fielder: 't', runs: 'i', balls: 'i', fours: 'i', sixes: 'i' } },
   cricket_bowling: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', balls: 'o', maidens: 'i', runs: 'i', wickets: 'w' } },
   t20_matches:     { key: ['id'], cols: { bat_first: 't', home_runs: 'i', home_wkts: 'w', home_balls: 'o', away_runs: 'i', away_wkts: 'w', away_balls: 'o', max_balls: 'o', target: 'i', result: 't', filled: 'y' } },
-  t20_players:     { key: ['match_id', 'side', 'pos'], cols: { name: 't', runs: 'i', fours: 'i', sixes: 'i', wickets: 'w', conceded: 'i' } },
+  t20_players:     { key: ['match_id', 'side', 'pos'], cols: { name: 't', runs: 'i', balls: 'i', fours: 'i', sixes: 'i', wickets: 'w', conceded: 'i' } },
   notes:           { key: ['sport', 'kind', 'ref'], cols: { body: 't', was_there: 'y' } }
 };
 const NUMKEY = { inn: 1, pos: 1 };

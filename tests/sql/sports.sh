@@ -57,8 +57,9 @@ ok "family account can no longer add rows even of its own" "$(as $FAM "insert in
 ok "owner's data survived the re-run" "$(as $OWN "select runs from sports.cricket_batting")" "12"
 
 # 3. Script 02 (Big Bash) on top of 01 with data already in it.
-out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "script 02: 2 tables, 2 locked" "$out" "2|2"
-out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "script 02 is safe to run again" "$out" "2|2"
+out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "script 02: 2 tables, 2 locked" "$out" "2|2|1"
+out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "script 02 is safe to run again" "$out" "2|2|1"
+P -c "\"alter table sports.t20_players drop column balls\"" >/dev/null; out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "adds balls faced where the first copy had been run" "$out" "2|2|1"
 ok "scorebook rows untouched by 02" "$(as $OWN "select runs from sports.cricket_batting")" "12"
 ok "owner can add a game" "$(as $OWN "insert into sports.t20_matches (id, home, away, max_balls, target) values ('BBL16-06','THU','SIX',102,169) returning season")" "2026/27"
 ok "one box changes only that box" "$(as $OWN "insert into sports.t20_matches (id, home_runs) values ('BBL16-06',163) on conflict (user_id, id) do update set home_runs = excluded.home_runs returning home || home_runs || target")" "THU163169"

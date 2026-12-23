@@ -40,7 +40,7 @@ create table if not exists sports.t20_matches (
   unique (user_id, id)
 );
 
--- One row per player per game: batting (runs, fours, sixes) and bowling (wickets, conceded). side is their team.
+-- One row per player per game: batting (runs, balls faced, fours, sixes) and bowling (wickets, conceded). side is their team.
 create table if not exists sports.t20_players (
   row_id     bigint generated always as identity primary key,
   user_id    uuid not null default auth.uid() references auth.users on delete cascade,
@@ -49,6 +49,7 @@ create table if not exists sports.t20_players (
   pos        smallint not null check (pos between 1 and 20),
   name       text,
   runs       integer check (runs >= 0),
+  balls      integer check (balls >= 0),
   fours      integer check (fours >= 0),
   sixes      integer check (sixes >= 0),
   wickets    integer check (wickets between 0 and 10),
@@ -56,6 +57,8 @@ create table if not exists sports.t20_players (
   updated_at timestamptz not null default now(),
   unique (user_id, match_id, side, pos)
 );
+-- Adds balls faced if an earlier copy of this script was run without it.
+alter table sports.t20_players add column if not exists balls integer check (balls >= 0);
 
 do $$
 declare
@@ -90,8 +93,10 @@ grant usage, select on all sequences in schema sports to authenticated;
 -- Tell the Data API to pick up the new tables.
 notify pgrst, 'reload schema';
 
--- Check: expect one row, tables = 2 and owner_locked = 2 (0 if owner-only.sql was never run).
+-- Check: expect one row, tables = 2, owner_locked = 2 (0 if owner-only.sql was never run) and balls_faced = 1.
 select (select count(*) from pg_tables where schemaname = 'sports' and tablename like 't20%') as tables,
        (select count(*) from pg_policy p join pg_class c on c.oid = p.polrelid
           join pg_namespace n on n.oid = c.relnamespace
-        where n.nspname = 'sports' and c.relname like 't20%' and p.polname = 'owner only') as owner_locked;
+        where n.nspname = 'sports' and c.relname like 't20%' and p.polname = 'owner only') as owner_locked,
+       (select count(*) from information_schema.columns
+        where table_schema = 'sports' and table_name = 't20_players' and column_name = 'balls') as balls_faced;
