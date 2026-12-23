@@ -54,9 +54,9 @@ const GAMES = [
   {'id': 'BBL16-C', 'stage': 'Challenger', 'date': '2027-01-23', 'start_time': '19:30', 'espn_event': '1545540'},
   {'id': 'BBL16-F', 'stage': 'Final', 'date': '2027-01-26', 'start_time': '19:30', 'espn_event': '1545541'}
 ];
-const COLS = ['bat_first', 'home_runs', 'home_wkts', 'home_balls', 'away_runs', 'away_wkts', 'away_balls', 'max_balls', 'target', 'result', 'filled'], PCOLS = ['name', 'runs', 'balls', 'fours', 'sixes', 'wickets', 'conceded'];
+const COLS = ['bat_first', 'home_runs', 'home_wkts', 'home_balls', 'away_runs', 'away_wkts', 'away_balls', 'max_balls', 'target', 'result', 'filled'], PCOLS = ['name', 'runs', 'balls', 'fours', 'sixes', 'wickets', 'conceded', 'is_out', 'did_not_bat'];
 const opp = s => s === 'home' ? 'away' : 'home';
-const B = { ready: false, loading: false, problem: '', side: {}, all: false, sel: [], names: {} };
+const B = { ready: false, v3: false, loading: false, problem: '', side: {}, all: false, sel: [], names: {} };
 
 /* ---------- loading ---------- */
 async function load() {
@@ -70,9 +70,11 @@ async function load() {
       await sb.api('t20_matches?on_conflict=user_id,id', { method: 'POST', body: full, prefer: 'resolution=ignore-duplicates,return=minimal' }); ms = await pull('t20_matches');
     }
     const ps = await pull('t20_players');
+    // Has script 03 been run? Without it the new ticks and bowling lines stay locked, and everything else works.
+    let v3 = true; try { await sb.api('t20_players?select=is_out,did_not_bat&limit=1'); } catch (e) { if (e && e.status === 400) v3 = false; else throw e; }
     if (store.uid === uid) {
       for (const [t, l] of [['t20_matches', ms], ['t20_players', ps]]) for (const r of l) { const k = rowKey(t, r), had = store.rows[k]; if (!had || !(Date.parse(had.updated_at) > Date.parse(r.updated_at))) store.rows[k] = r; }
-      store.keepRows(); B.ready = true; B.problem = '';
+      store.keepRows(); B.ready = true; B.v3 = v3; LS.set('jcm-sports-bbl3', v3); B.problem = '';
     }
   } catch (e) { B.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
   B.loading = false; paint();
@@ -137,28 +139,78 @@ function sideHtml(g, s) {
   return `<div class="bs ${s}${g.out === s ? ' won' : ''}"><span class="t">${g[s] ? dot(g[s]) : ''}${esc(nm)}</span><span class="sc">${box(g, s + '_wkts', nm + ', wickets', 'n b w' + f, num)}<i>/</i>${box(g, s + '_runs', nm + ', runs', 'n b r' + f, num)}<label>ov${box(g, s + '_balls', nm + ', overs', 'n o' + f, 'inputmode="decimal" ' + off)}</label></span></div>`;
 }
 function bfHtml(g) { return `<div class="chips mid" role="group" aria-label="Batted first"><span class="q">Batted first</span>${['home', 'away'].map(s => `<button class="chip" data-act="bf" data-key="${esc(g.key)}" data-v="${s}" aria-pressed="${(g.bat_first || g.bf) === s}">${esc(nameOf(g, s))}</button>`).join('')}</div>`; }
-function players(g, s, q) {
-  const l = readLines('t20_players', g, s, PCOLS, q, 1, true), sum = add(l, p => p.runs), tot = g.S[s].runs, num = 'inputmode="numeric"', t = [], w = add(l, p => p.wickets), ow = g.S[opp(s)].wkts;
-  if (tot != null && sum > tot) t.push(`Batters make ${sum}, more than ${tot}`);
-  if (ow != null && w > ow) t.push(`${plural(w, 'wicket')} here, only ${ow} fell`);
-  const r5 = g.S[opp(s)].runs, con = add(l, p => p.conceded); if (r5 != null && con > r5) t.push(`Bowlers gave up ${con}, more than ${r5}`);
-  return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="pr ph"><span>${dot(g[s])} ${esc(nameOf(g, s))}</span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span><span>W</span><span>for</span></div>
-    ${l.map(p => { const who = p.name || 'Player ' + p.pos, bad = [], b = (p.fours || 0) * 4 + (p.sixes || 0) * 6; if (p.runs != null && b > p.runs) bad.push(`4s and 6s make ${b}, more than ${p.runs}`);
-      return `<div data-k="${esc(p.key)}"><div class="pr">${box(p, 'name', `${nameOf(g, s)} player ${p.pos}`, 'b', `placeholder="Player" list="bb-${esc(g[s])}" autocapitalize="words" spellcheck="false"`)}${['runs', 'balls', 'fours', 'sixes', 'sr', 'wickets', 'conceded'].map(c => c === 'sr' ? `<span class="sr1" title="Strike rate">${p.balls && p.runs != null ? (100 * p.runs / p.balls).toFixed(1) : ''}</span>` : box(p, c, `${who}, ${c === 'balls' ? 'balls faced' : LABEL[c]}`, 'n' + (c === 'runs' ? ' b' : ''), num)).join('')}</div>${notes(p, bad)}</div>`; }).join('')}
-    <div class="addrow"><button class="btn dash" data-act="addpl" data-id="${esc(g.id)}" data-v="${s}" ${l.length >= 20 ? 'disabled' : ''}>+ Player</button>${t.map(x => `<span class="bad-t">✕ ${esc(x)}</span>`).join('')}</div></div>`;
+/* Players. Lines 1 to 20 are batters in batting order, 21 to 40 bowlers (side = the player's own team).
+   The first version kept both on one line, so an old line with bowling figures shows its figures in the bowling list:
+   nothing had to be moved, and typing still waiting from that version lands in the right place. */
+const FIG = ['runs', 'balls', 'fours', 'sixes'], seen = { bat: new Set(), bowl: new Set() };
+function index(q) {   // which player lines exist, per game and side: one pass over everything stored
+  const ix = new Map();
+  for (const k of new Set([...Object.keys(store.rows), ...Object.keys(q)])) if (k.startsWith('t20_players|')) { const [, id, s, n] = k.split('|'), at = id + '|' + s; if (!ix.has(at)) ix.set(at, new Set()); ix.get(at).add(+n); }
+  return ix;
 }
-function card(g, q) {
+const line = (g, s, n, q) => ({ pos: n, ...readRow('t20_players', [g.id, s, n], PCOLS, q) });
+function batters(g, s, q, ix, all) {
+  const at = ix.get(g.id + '|' + s) || new Set(), want = Math.max(11, state.extra[keyOf('t20_players', g.id, s)] || 0), out = [];
+  for (let n = 1; n <= 20; n++) {
+    if (!at.has(n)) { if (all && out.length < want) out.push(line(g, s, n, q)); continue; }
+    const r = line(g, s, n, q); r.fig = FIG.some(c => r.raw[c] !== ''); const bat = r.fig || r.is_out || r.did_not_bat;
+    if (bat) seen.bat.add(r.key); else if ((r.raw.wickets !== '' || r.raw.conceded !== '') && !seen.bat.has(r.key)) continue;   // only bowled: belongs in the bowling list
+    if (all ? out.length < want || !r.blank : !r.blank) out.push(r);
+  }
+  return out;
+}
+function bowlers(g, s, q, ix, all) {
+  const at = [...(ix.get(g.id + '|' + s) || [])].sort((x, y) => x - y), out = []; let top = 20;
+  for (const n of at) { const r = line(g, s, n, q), has = r.raw.wickets !== '' || r.raw.conceded !== '';
+    if (n <= 20) { if (has) seen.bowl.add(r.key); if (has || seen.bowl.has(r.key)) out.push(r); } else if (!r.blank) { for (let i = top + 1; all && i < n; i++) out.push(line(g, s, i, q)); out.push(r); top = n; } }
+  if (all && top < 40 && B.v3) out.push(line(g, s, top + 1, q));   // always one empty line ready
+  return out;
+}
+const DUCKS = { diamond: ['Diamond duck', 'diamond'], golden: ['Golden duck', 'golden'], yellow: ['Duck', 'duck'] };
+const duckOf = p => p.is_out && p.runs === 0 && p.balls != null ? (p.balls === 0 ? 'diamond' : p.balls === 1 ? 'golden' : 'yellow') : '';
+/* The same duck three ways, told apart by shape as well as colour: on a gem, on a medal, on its own. */
+const BIRD = 'M4.5 13.2c2 .9 4.2.6 5.6-.7.9-.9.7-1.9.3-3A4 4 0 1 1 18 8.300l2.600 1-2.500 1.200c-.3 1-.9 1.500-.9 2.400 0 3.300-2.600 5.300-6.200 5.300-3.700 0-6.100-1.900-6.500-5z';
+const duckSvg = k => `<svg class="dk ${k}" viewBox="0 0 24 24" role="img" aria-label="${DUCKS[k][0]}"><title>${DUCKS[k][0]}</title>${k === 'diamond' ? '<path class="bk" d="M6 1.500h12l5 6.500-11 14.500L1 8z"/>' : k === 'golden' ? '<circle class="bk" cx="12" cy="12" r="10.700"/><circle class="rim" cx="12" cy="12" r="10.700"/>' : ''}<g transform="${k === 'yellow' ? 'translate(-1.500 -1) scale(1.120)' : k === 'golden' ? 'translate(3.200 2.900) scale(.720)' : 'translate(4 1.200) scale(.660)'}"><path class="bird" d="${BIRD}"/><circle class="eye" cx="14.600" cy="7.300" r="1"/></g></svg>`;
+function checks(g, s, bat, bowl) {   // soft: they never stop anything saving
+  const t = [], on = bat.filter(p => !p.did_not_bat), sum = add(on, p => p.runs), tot = g.S[s].runs, fell = g.S[s].wkts, out = on.filter(p => p.is_out).length, w = add(bowl, p => p.wickets), con = add(bowl, p => p.conceded), n = nameOf(g, s), o = nameOf(g, opp(s));
+  if (tot != null && sum > tot) t.push(`${n} batters make ${sum}, more than ${tot}`);
+  if (fell != null && out > fell) t.push(`${n}: ${out} ticked out, only ${plural(fell, 'wicket')} fell`);
+  if (fell != null && w > fell) t.push(`${o} bowlers have ${plural(w, 'wicket')}, only ${fell} fell`);
+  if (tot != null && con > tot) t.push(`${o} bowlers gave up ${con}, more than ${tot}`);
+  for (const p of on) { const b = (p.fours || 0) * 4 + (p.sixes || 0) * 6; if (p.runs != null && b > p.runs) t.push(`${p.name || 'Batter ' + p.pos}: 4s and 6s make ${b}, more than ${p.runs}`); }
+  return t;
+}
+const num = 'inputmode="numeric"', nameBox = (p, l, ph, c) => box(p, 'name', l, 'b', `placeholder="${ph}" list="bb-${esc(c)}" autocapitalize="words" spellcheck="false"`);
+function batRow(g, s, p, i) {
+  const who = p.name || 'Batter ' + (i + 1), off = B.v3 ? '' : 'disabled', k = esc(p.key), d = duckOf(p), nb = nameBox(p, `${nameOf(g, s)} batter ${i + 1}`, 'Batter ' + (i + 1), g[s]);
+  if (p.did_not_bat) return `<div class="dnb" data-k="${k}"><div class="pr">${nb}<button class="btn small on" data-act="pldnb" data-key="${k}" aria-pressed="true" aria-label="${esc(who)}: did not bat" ${off}>✓ Did not bat</button></div>${notes(p, [])}</div>`;
+  const cell = (c, l) => box(p, c, `${who}, ${l}`, 'n', num), idle = !FIG.some(c => p.raw[c] !== '') && !p.is_out;
+  return `<div data-k="${k}"><div class="pr">${nb}<button class="btn small out${p.is_out ? ' on' : ''}" data-act="plout" data-key="${k}" aria-pressed="${!!p.is_out}" aria-label="${esc(who)}: out" ${off}>${p.is_out ? '✓ ' : ''}Out</button>
+    <span class="rn">${box(p, 'runs', who + ', runs', 'n b', num)}<span class="mk">${d ? duckSvg(d) : B.v3 && !p.is_out && p.runs != null ? '<b title="Not out">*</b>' : ''}</span></span>${cell('balls', 'balls faced')}${cell('fours', 'fours')}${cell('sixes', 'sixes')}
+    ${idle ? `<button class="btn small" data-act="pldnb" data-key="${k}" aria-pressed="false" aria-label="${esc(who)}: did not bat" ${off}>DNB</button>` : `<span class="sr1">${d ? DUCKS[d][1] : p.balls && p.runs != null ? (100 * p.runs / p.balls).toFixed(1) : ''}</span>`}</div>${notes(p, [])}</div>`;
+}
+function players(g, s, q, ix) {
+  const bat = batters(g, s, q, ix, true), o = opp(s), bowl = bowlers(g, o, q, ix, true), idle = bat.filter(p => !p.did_not_bat && !p.is_out && !FIG.some(c => p.raw[c] !== '')), full = bat.length < 20 && bat.every(p => !p.blank);
+  return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="pr ph"><span>${dot(g[s])} ${esc(nameOf(g, s))} batting</span><span></span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>
+    ${bat.map((p, i) => batRow(g, s, p, i)).join('')}
+    <div class="addrow">${idle.length && idle.length < bat.length ? `<button class="btn small" data-act="plrest" data-id="${esc(g.id)}" data-v="${s}" ${B.v3 ? '' : 'disabled'}>Rest did not bat</button>` : ''}${full ? `<button class="btn dash" data-act="addpl" data-id="${esc(g.id)}" data-v="${s}">+ Batter</button>` : ''}</div>
+    <div class="bw ph"><span>${dot(g[o])} ${esc(nameOf(g, o))} bowling</span><span>W</span><span>Runs</span></div>
+    ${bowl.map((p, i) => `<div data-k="${esc(p.key)}"><div class="bw">${nameBox(p, `${nameOf(g, o)} bowler ${i + 1}`, 'Bowler', g[o])}${box(p, 'wickets', `${p.name || 'Bowler ' + (i + 1)}, wickets`, 'n b', num)}${box(p, 'conceded', `${p.name || 'Bowler ' + (i + 1)}, runs conceded`, 'n', num)}</div>${notes(p, [])}</div>`).join('')}</div>`;
+}
+function card(g, q, ix) {
+  const both = ['home', 'away'], any = both.some(s => ix.has(g.id + '|' + s)), warn = any ? both.flatMap(s => checks(g, s, batters(g, s, q, ix), bowlers(g, opp(s), q, ix))) : [];
+  const mineQ = any ? Object.keys(q).filter(k => k.startsWith(`t20_players|${g.id}|`)) : [], stuck = mineQ.some(k => q[k].err || Object.values(q[k].c).some(c => c.x || c.bad));
   const fk = 'bbl|' + g.id, open = state.open.has(fk), when = `${fmtDate(g.date)}, ${fmtTime(g.start_time)}${g.venue ? ' · ' + g.venue : ''}`, two = g[ 'home'] && g.away;
   return `<article class="bb" data-k="${esc(g.id)}" data-game="${esc(g.id)}"><div class="two">${sideHtml(g, 'home')}${sideHtml(g, 'away')}</div>
     <p class="line1">${g.stage === 'League' ? '' : `<b>${esc(g.stage)}</b> · `}${esc(when)}${g.text ? ` · <b>${esc(g.text)}</b>` : ''}${g.filled ? ' · <span class="good-t">filled in for you</span>' : ''}</p>
-    ${g.ask ? `<p class="line1 bad-t">${esc(g.ask)}</p>` : ''}${g.ask === 'Who batted first?' ? bfHtml(g) : ''}${notes(g, [])}
-    ${two ? `<button class="toggle" data-act="fold" data-key="${esc(fk)}" aria-expanded="${open}">Details ${open ? '▴' : '▾'}</button>` : ''}
+    ${g.ask ? `<p class="line1 bad-t">${esc(g.ask)}</p>` : ''}${g.ask === 'Who batted first?' ? bfHtml(g) : ''}${notes(g, [])}${warn.map(t => `<p class="line1 bad-t">✕ ${esc(t)}</p>`).join('')}
+    ${two ? `<button class="toggle" data-act="fold" data-key="${esc(fk)}" aria-expanded="${open}">Details ${open ? '▴' : '▾'}${stuck ? '<span class="bad-t">● to fix</span>' : mineQ.length ? '<span title="Not saved yet">●</span>' : ''}</button>` : ''}
     ${open && two ? `<div class="more">${bfHtml(g)}<div class="facts">
       <label>Overs a side, if cut${box(g, 'max_balls', 'Overs a side', '', 'inputmode="decimal" placeholder="20"')}</label>
       <label>DLS target${box(g, 'target', 'DLS target', '', 'inputmode="numeric" placeholder="None"')}</label>
       <label>Result${sel(g, 'result', 'Result', opt('', 'From the scores', g.result || '') + opt('nr', 'No result', g.result) + opt('abandoned', 'Abandoned', g.result) + opt('home', nameOf(g, 'home') + ' won Super Over', g.result) + opt('away', nameOf(g, 'away') + ' won Super Over', g.result))}</label></div>
-      <div class="chips mid pick" role="group" aria-label="Team">${['home', 'away'].map(s => `<button class="chip" data-act="plside" data-id="${esc(g.id)}" data-v="${s}" aria-pressed="${(B.side[g.id] || 'home') === s}">${esc(nameOf(g, s))}</button>`).join('')}</div>
-      <div class="pls">${players(g, 'home', q)}${players(g, 'away', q)}</div></div>` : ''}</article>`;
+      <div class="chips mid pick" role="group" aria-label="Innings">${['home', 'away'].map(s => `<button class="chip" data-act="plside" data-id="${esc(g.id)}" data-v="${s}" aria-pressed="${(B.side[g.id] || 'home') === s}">${esc(nameOf(g, s))}</button>`).join('')}</div>
+      <div class="pls">${players(g, 'home', q, ix)}${players(g, 'away', q, ix)}</div></div>` : ''}</article>`;
 }
 function ladderHtml(list) {
   const L = ladder(list), days = [...new Set(list.filter(g => g.stage === 'League' && g.out).map(g => g.date))].sort(), steps = days.map(d => ({ label: fmtDay(d), tip: 'After ' + fmtDay(d), order: ladder(list, d).map(t => t.c) }));
@@ -167,11 +219,11 @@ function ladderHtml(list) {
     <p class="q" style="font-size:12px;margin-top:8px">Top four make the finals.</p></section>
     <section><h2 class="sec">Position after each match day</h2>${posChart(steps, L.map(t => ({ code: t.c, short: t.c, name: sn(t.c), colour: T[t.c][2] })), B.sel)}</section>`;
 }
-const problem = () => B.problem === 'tables' || B.problem === 'schema' ? `<div class="notice"><span><b>Run the Big Bash script.</b> In Supabase: SQL Editor, New query, paste 02-big-bash.sql, Run.</span><button class="btn" data-act="bbload">Try again</button></div>` : '';
+const problem = () => B.ready && !B.v3 ? `<div class="notice"><span><b>Run the new Big Bash script.</b> In Supabase: SQL Editor, New query, paste 03-big-bash-players.sql, Run. Until then, the out ticks and new bowling lines are locked.</span><button class="btn" data-act="bbload">Try again</button></div>` : B.problem === 'tables' || B.problem === 'schema' ? `<div class="notice"><span><b>Run the Big Bash script.</b> In Supabase: SQL Editor, New query, paste 02-big-bash.sql, Run.</span><button class="btn" data-act="bbload">Try again</button></div>` : '';
 function page(tab) {
-  const list = season(), q = store.q(), d = today(), day = list.filter(g => g.date === d), past = list.filter(g => g.date < d).reverse(), next = list.filter(g => g.date > d), soon = B.all ? next : next.slice(0, 4);
+  const list = season(), q = store.q(), ix = index(q), d = today(), day = list.filter(g => g.date === d), past = list.filter(g => g.date < d).reverse(), next = list.filter(g => g.date > d), soon = B.all ? next : next.slice(0, 4);
   const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
-  const sec = (t, l) => l.length ? `<section data-k="${t}"><h2 class="sec">${t}</h2><div style="height:8px"></div>${l.map(g => card(g, q)).join('')}</section>` : '';
+  const sec = (t, l) => l.length ? `<section data-k="${t}"><h2 class="sec">${t}</h2><div style="height:8px"></div>${l.map(g => card(g, q, ix)).join('')}</section>` : '';
   if (tab === 'bigbash-ladder') return head + problem() + ladderHtml(list);
   return head + problem() + sec('Today', day) + sec('Results', past) + sec('Coming up', soon) + (next.length > 4 ? `<button class="btn" data-act="bball">${B.all ? 'Show fewer' : `Show all ${next.length} games`}</button>` : '')
     + Object.keys(T).map(c => `<datalist id="bb-${c}">${(B.names[c] || []).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`).join('');
@@ -206,12 +258,14 @@ view.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'bf') { store.edit(b.dataset.key, 'bat_first', b.dataset.v); paint(); }
   else if (a === 'plside') { B.side[b.dataset.id] = b.dataset.v; paint(); }
+  else if (a === 'plout' || a === 'pldnb') { const c = a === 'plout' ? 'is_out' : 'did_not_bat', k = b.dataset.key; store.edit(k, c, store.raw(k, c) === 'true' ? '' : 'true'); paint(); }
+  else if (a === 'plrest') { const { id, v } = b.dataset, q = store.q(); batters({ id }, v, q, index(q), true).filter(p => !p.did_not_bat && !p.is_out && !FIG.some(c => p.raw[c] !== '')).forEach(p => store.edit(p.key, 'did_not_bat', 'true')); paint(); }
   else if (a === 'bball') { B.all = !B.all; paint(); }
   else if (a === 'bbload') load();
   else if (a === 'fold' && b.dataset.key.startsWith('bbl|')) squad(b.dataset.key.split('|')[1]);
   else if (a === 'addpl') {
-    const { id, v } = b.dataset, n = readLines('t20_players', { id }, v, PCOLS, store.q(), 1, true).length + 1; state.extra[keyOf('t20_players', id, v)] = n; paint();
-    const el = view.querySelector(`[data-key="${keyOf('t20_players', id, v, n)}"][data-col="name"]`); if (el) el.focus();
+    const { id, v } = b.dataset, q = store.q(), l = batters({ id }, v, q, index(q), true); state.extra[keyOf('t20_players', id, v)] = l.length + 1; paint();
+    const now = batters({ id }, v, q, index(q), true).pop(), el = view.querySelector(`[data-key="${now.key}"][data-col="name"]`); if (el) el.focus();
   }
 });
 /* ---------- Ladder position through the season (shared pattern: same code in every app with a ladder) ----------
@@ -251,5 +305,6 @@ function posChart(steps, teams, sel) {
 /* Tap handler: a team chip or line adds or removes that team; "Show all" clears the picks. */
 const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
 const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
+B.v3 = LS.get('jcm-sports-bbl3', false);
 window.HubBBL = { load, page, todayHtml };
 })();

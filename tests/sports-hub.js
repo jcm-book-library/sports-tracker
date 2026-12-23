@@ -13,14 +13,16 @@ for (const m of SCHEMA.matchAll(/create table if not exists sports\.(\w+) \(([\s
 }
 const jwt = (sub, n = 0) => 'x.' + Buffer.from(JSON.stringify({ sub, email: sub + '@example.com', n })).toString('base64') + '.y';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+for (const c of ['is_out', 'did_not_bat']) DB.t20_players.cols[c] = { type: 'boolean', nn: true, def: false };   // script 03
 class Store {
   constructor() { this.t = Object.fromEntries(Object.keys(DB).map(k => [k, []])); this.n = 0; this.clock = Date.parse('2026-12-20T00:00:00Z'); this.mode = 'ok'; this.writes = []; this.calls = []; this.delay = 0; }
   bad(code, message, status = 400) { return { status, body: { code, message } }; }
-  check(t, r) { for (const [k, v] of Object.entries(r)) { const c = DB[t].cols[k]; if (!c) return `Could not find the '${k}' column`; if (v != null && /int/.test(c.type) && !Number.isInteger(v)) return `invalid integer ${k}`; if (c.enum && v != null && !/^\d/.test(c.enum) && !c.enum.includes(`'${v}'`)) return `check ${k}`; } return ''; }
+  check(t, r) { if (t === 't20_players' && (r.pos > (this.no03 ? 20 : 40))) return 'check pos'; for (const [k, v] of Object.entries(r)) { if (this.no03 && /^(is_out|did_not_bat)$/.test(k)) return 'no column ' + k; const c = DB[t].cols[k]; if (!c) return `Could not find the '${k}' column`; if (v != null && /int/.test(c.type) && !Number.isInteger(v)) return `invalid integer ${k}`; if (c.enum && v != null && !/^\d/.test(c.enum) && !c.enum.includes(`'${v}'`)) return `check ${k}`; } return ''; }
   get(t, match) { return this.t[t].find(r => Object.entries(match).every(([k, v]) => String(r[k]) === String(v))); }
   handle(method, t, sp, body, prefer, uid) {
     const flt = r => r.user_id === uid && [...sp].every(([k, v]) => ['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k) || String(r[k]) === v.replace(/^eq\./, ''));
     if (!DB[t] || (this.no02 && t.startsWith('t20'))) return this.bad('PGRST205', 'no table', 404);
+    if (method === 'GET' && this.no03 && /is_out/.test(sp.get('select') || '')) return this.bad('42703', 'column t20_players.is_out does not exist');
     if (method === 'GET') { const o = +(sp.get('offset') || 0); return { status: 200, body: this.t[t].filter(flt).slice(o, o + 1000) }; }
     this.writes.push({ method, t, body });
     const stamp = () => new Date(this.clock += 1000).toISOString();
@@ -211,9 +213,22 @@ async function bigBash(browser) {
   await p.fill(P('home', 1, 'name'), 'Carey'); await p.fill(P('home', 1, 'runs'), '70'); await p.fill(P('home', 1, 'fours'), '8'); await p.fill(P('home', 1, 'sixes'), '7'); ok('BBL: 4s and 6s checked', /make 74, more than 70/.test(await text('BBL16-10'))); await p.fill(P('home', 1, 'sixes'), '2');
   const sr = () => p.locator('[data-game="BBL16-10"] .pl.on .pr:not(.ph) .sr1').first().textContent();
   ok('BBL: strike rate blank without balls', await sr() === ''); await p.fill(P('home', 1, 'balls'), '0'); ok('BBL: and with 0 balls', await sr() === ''); await p.fill(P('home', 1, 'balls'), '49'); ok('BBL: strike rate as you type', await sr() === '142.9', await sr());
-  await p.click('[data-game="BBL16-10"] .pl.on [data-act=addpl]'); await p.keyboard.type('Rauf'); await p.fill(P('home', 2, 'wickets'), '2'); await p.fill(P('home', 2, 'conceded'), '31');
-  ok('BBL: one team at a time on a phone', !(await p.isVisible(P('away', 1, 'name')))); await p.click('[data-game="BBL16-10"] [data-act=plside][data-v=away]'); ok('BBL: other team', await p.isVisible(P('away', 1, 'name')) && !(await p.isVisible(P('home', 1, 'name'))));
-  ok('BBL: players saved', await saved(p) && s.t.t20_players.length === 2 && s.t.t20_players[1].wickets === 2 && s.t.t20_players[0].balls === 49, s.t.t20_players);
+  const G = '[data-game="BBL16-10"]', on = G + ' .pl.on ', act = (a, side, n) => `${G} [data-act=${a}][data-key="t20_players|BBL16-10|${side}|${n}"]`, prow = (side, n) => s.get('t20_players', { match_id: 'BBL16-10', side, pos: n }) || {};
+  ok('BBL: 11 batters each side', await p.locator(G + ' .pl.on [data-act=plout]').count() === 11);
+  ok('BBL: not out has an asterisk', await p.locator(on + '.mk b').count() === 1); await p.click(act('plout', 'home', 1)); ok('BBL: ticking out removes it', await p.locator(on + '.mk b').count() === 0 && await until(() => prow('home', 1).is_out === true));
+  const duck = async (r, bl) => { await p.fill(P('home', 2, 'runs'), r); await p.fill(P('home', 2, 'balls'), bl); return (await p.locator(on + '.dk').count()) ? p.locator(on + '.dk').getAttribute('aria-label') : ''; };
+  await p.fill(P('home', 2, 'name'), 'Short'); ok('BBL: 0 not out is no duck', await duck('0', '3') === ''); await p.click(act('plout', 'home', 2));
+  ok('BBL: duck', await duck('0', '3') === 'Duck'); ok('BBL: golden duck', await duck('0', '1') === 'Golden duck'); ok('BBL: diamond duck', await duck('0', '0') === 'Diamond duck'); ok('BBL: no balls yet, no duck', await duck('0', '') === ''); ok('BBL: runs, no duck', await duck('4', '1') === '');
+  await duck('0', '2'); ok('BBL: a duck is stored as 0', await until(() => prow('home', 2).runs === 0 && prow('home', 2).balls === 2) && await p.inputValue(P('home', 2, 'runs')) === '0');
+  await p.fill(P('home', 3, 'name'), 'Green'); await p.click(act('pldnb', 'home', 3)); ok('BBL: did not bat hides the numbers', await p.locator(P('home', 3, 'runs')).count() === 0 && await p.inputValue(P('home', 3, 'name')) === 'Green');
+  await p.click(act('pldnb', 'home', 3)); await p.fill(P('home', 3, 'runs'), '12'); await until(() => prow('home', 3).runs === 12); await p.click(on + '[data-act=plrest]'); ok('BBL: rest did not bat', await p.locator(on + '.dnb').count() === 8 && await saved(p) && prow('home', 11).did_not_bat === true && !prow('home', 3).did_not_bat, await p.locator(on + '.dnb').count());
+  s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: 'BBL16-10', side: 'home', pos: 3, did_not_bat: true }], 'merge-duplicates', 'u1'); await p.reload(); await p.waitForSelector('.bb'); await saved(p); await p.click(G + ' [data-act=fold]'); await until(() => p.locator(on + '.dnb').count().then(n => n === 9)); await p.click(act('pldnb', 'home', 3)); ok('BBL: turning it off brings the numbers back', await p.inputValue(P('home', 3, 'runs')) === '12');
+  // bowling: the other team's bowlers, under this innings
+  ok('BBL: one empty bowling line to start', await p.locator(on + '[aria-label^="Thunder bowler"]').count() === 1); await p.click(P('away', 21, 'name')); await p.keyboard.type('Sams');
+  ok('BBL: the next line appears, typing carries on', await p.locator(on + '[aria-label^="Thunder bowler"]').count() === 2 && await p.inputValue(P('away', 21, 'name')) === 'Sams'); await p.fill(P('away', 21, 'wickets'), '2'); await p.fill(P('away', 21, 'conceded'), '31');
+  ok('BBL: bowling saved on its own line', await saved(p) && prow('away', 21).wickets === 2 && prow('away', 21).conceded === 31, prow('away', 21));
+  await p.fill(P('away', 21, 'wickets'), '7'); await p.click(G + ' [data-act=fold]'); ok('BBL: warnings show with Details shut', /Thunder bowlers have 7 wickets, only 5 fell/.test(await text('BBL16-10')), await text('BBL16-10')); await p.click(G + ' [data-act=fold]'); await p.fill(P('away', 21, 'wickets'), '2');
+  ok('BBL: one team at a time on a phone', !(await p.isVisible(P('away', 1, 'name')))); await p.click(G + ' [data-act=plside][data-v=away]'); ok('BBL: other innings', await p.isVisible(P('away', 1, 'name')) && !(await p.isVisible(P('home', 1, 'name')))); await saved(p);
   // offline, and changing a filled-in score
   s.mode = 'offline'; await p.fill(M('BBL16-09', 'home_runs'), '204'); await p.waitForTimeout(1100); await p.reload(); await p.waitForSelector('.bb'); ok('BBL: typing survives no signal and a closed page', await p.inputValue(M('BBL16-09', 'home_runs')) === '204');
   s.mode = 'ok'; await p.evaluate(() => window.dispatchEvent(new Event('online'))); ok('BBL: sent when back, no longer green', await saved(p) && row('BBL16-09').home_runs === 204 && row('BBL16-09').filled === false && await p.locator('[data-game="BBL16-09"] .f.fill').count() === 0, row('BBL16-09'));
@@ -223,6 +238,26 @@ async function bigBash(browser) {
   // script 02 not run yet: the Test scorebook carries on
   const s3 = new Store(); s3.no02 = true; const q = await device(browser, s3); await q.goto(BASE + '#bigbash'); ok('BBL: says to run script 02', await until(async () => /02-big-bash\.sql/.test(await q.textContent('#view')))); ok('BBL: boxes locked until then', await q.locator('.bb .f').first().isDisabled());
   await openTests(q); await q.fill(K('batting', 1, 1, 'name'), 'Head'); ok('and the Test scorebook still saves', await until(() => (s3.get('cricket_batting', { pos: 1 }) || {}).name === 'Head') && await saved(q)); await q.context().close();
+}
+/* Last night's typing, in the first layout: batting and bowling on one line. */
+async function oldPlayers(browser) {
+  const s = new Store(), id = 'BBL16-10', put = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: id, side, pos, ...o }], 'merge-duplicates', 'u1');
+  put('home', 1, { name: 'Short', runs: 40, balls: 22, fours: 5, sixes: 2 }); put('home', 2, { name: 'Overton', runs: 9, balls: 7, wickets: 2, conceded: 27 }); put('home', 3, { name: 'Rauf', wickets: 1, conceded: 33 }); put('home', 4, { name: 'Boyce' }); put('away', 1, { name: 'Sams', runs: 0, balls: 1, wickets: 0, conceded: 41 });
+  const before = JSON.stringify(s.t.t20_players), p = await device(browser, s, { width: 1280, now: '2026-12-24T00:00:00Z' });
+  // typing from the old page still waiting on this device
+  await p.addInitScript(() => { if (!localStorage.q1) { localStorage.q1 = 1; localStorage.setItem('jcm-sports-queue:u1', JSON.stringify({ 't20_players|BBL16-10|home|5': { c: { name: { v: 'Pope', b: null }, wickets: { v: '3', b: null }, conceded: { v: '19', b: null } } }, 't20_players|BBL16-10|home|2': { c: { conceded: { v: '28', b: 27 } } } })); } });
+  const P = (side, n, col) => `[data-key="t20_players|${id}|${side}|${n}"][data-col="${col}"]`, G = `[data-game="${id}"]`, inn = k => p.locator(G + ' .pl').nth(k);
+  s.no03 = true; await p.goto(BASE + '#bigbash'); await until(async () => /03-big-bash-players\.sql/.test(await p.textContent('#view'))); await p.click(G + ' [data-act=fold]');
+  const names = async (k, l) => (await inn(k).locator(`input[aria-label*="${l}"][data-col=name]`).evaluateAll(x => x.map(i => i.value))).filter(Boolean).join();
+  const check = async w => { ok(`old rows ${w}: batters`, await names(0, 'batter') === 'Short,Overton,Boyce' && await names(1, 'batter') === 'Sams', [await names(0, 'batter'), await names(1, 'batter')]);
+    ok(`old rows ${w}: bowlers, under the innings they bowled in`, await names(1, 'bowler') === 'Overton,Rauf,Pope' && await names(0, 'bowler') === 'Sams', await names(1, 'bowler'));
+    ok(`old rows ${w}: every figure`, await p.inputValue(`${G} .pl:nth-child(2) ${P('home', 2, 'conceded')}`) === '28' && await p.inputValue(`${G} .pl:nth-child(1) ${P('home', 2, 'runs')}`) === '9' && await p.inputValue(P('home', 5, 'wickets')) === '3' && await p.inputValue(P('away', 1, 'conceded')) === '41'); };
+  await check('before script 03'); ok('before script 03: ticks locked', await p.locator(G + ' [data-act=plout]').first().isDisabled());
+  await p.fill(P('home', 1, 'runs'), '41'); ok('before script 03: runs still save, old queue sent', await saved(p) && s.get('t20_players', { side: 'home', pos: 1 }).runs === 41 && s.get('t20_players', { side: 'home', pos: 5 }).wickets === 3 && s.get('t20_players', { side: 'home', pos: 2 }).conceded === 28); await p.fill(P('home', 1, 'runs'), '40'); await saved(p);
+  s.no03 = false; await p.click('.notice [data-act=bbload]'); await until(async () => !(await p.locator(G + ' [data-act=plout]').first().isDisabled())); await check('after script 03');
+  ok('old rows: only what was typed changed', JSON.stringify(s.t.t20_players.slice(0, 5).map(({ updated_at, ...r }) => r)) === JSON.stringify(JSON.parse(before).map(({ updated_at, ...r }) => r.name === 'Overton' ? { ...r, conceded: 28 } : r)));
+  await p.fill(`${G} .pl:nth-child(1) ${P('home', 2, 'runs')}`, ''); await p.fill(`${G} .pl:nth-child(1) ${P('home', 2, 'balls')}`, ''); ok('old rows: clearing a score to retype keeps the line', await names(0, 'batter') === 'Short,Overton,Boyce'); await p.fill(`${G} .pl:nth-child(1) ${P('home', 2, 'runs')}`, '9'); await saved(p);
+  await p.click(`${G} [data-act=plout][data-key="t20_players|${id}|away|1"]`); ok('old rows: golden duck once ticked', await p.locator(G + ' .dk.golden').count() === 1); ok('old rows: no page errors', !p.errs.length, p.errs); await p.context().close();
 }
 async function notReady(browser) {
   { // database not ready
@@ -242,7 +277,10 @@ function dayOne() {
 }
 async function layout(browser, width, theme) {
   const s = dayOne();
-  [['Smith', 61, 38, 6, 3, null, null], ['Philippe', 22, 15, 3, 0, null, null], ['Dwarshuis', null, null, null, null, 3, 28]].forEach(([name, runs, balls, fours, sixes, wickets, conceded], i) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: 'BBL16-12', side: 'home', pos: i + 1, name, runs, balls, fours, sixes, wickets, conceded }], 'merge-duplicates', 'u1'));
+const pl = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: 'BBL16-12', side, pos, ...o }], 'merge-duplicates', 'u1');
+  s.handle('POST', 't20_matches', new URLSearchParams(), [{ id: 'BBL16-12', match_no: 12, date: '2026-12-26', start_time: '18:05', home: 'SIX', away: 'HEA', venue: 'SCG', bat_first: 'home', home_runs: 171, home_wkts: 6, home_balls: 120 }], 'merge-duplicates', 'u1');
+  [['Smith', 61, 38, 6, 3, 1], ['Philippe', 0, 1, 0, 0, 1], ['Henriques', 0, 0, 0, 0, 1], ['Silk', 0, 4, 0, 0, 1], ['Rocchiccioli', 104, 55, 9, 4, 0], ['Abbott', 3, 5, 0, 0, 0]].forEach(([name, runs, balls, fours, sixes, o], i) => pl('home', i + 1, { name, runs, balls, fours, sixes, is_out: !!o }));
+  pl('home', 7, { name: 'Dwarshuis', did_not_bat: true }); pl('home', 8, { name: 'Murphy', did_not_bat: true }); pl('away', 21, { name: 'Bartlett', wickets: 3, conceded: 28 }); pl('away', 22, { name: 'Kuhnemann', wickets: 1, conceded: 35 });
   {
     const q = await device(browser, s, { width, theme, now: '2026-12-26T02:00:00Z' });
     for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-ladder']) {
@@ -257,7 +295,7 @@ async function layout(browser, width, theme) {
   }
 }
 (async () => {
-  const browser = await chromium.launch(), jobs = [play, bigBash, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => b => layout(b, w, th)))];
+  const browser = await chromium.launch(), jobs = [play, bigBash, oldPlayers, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => b => layout(b, w, th)))];
   const each = async () => { while (jobs.length) await jobs.shift()(browser); };   // a few at a time; no part depends on another
   await Promise.all([1, 2, 3, 4].map(each));
   await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
