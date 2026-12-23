@@ -23,6 +23,8 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 - Cricket pages follow cricket.com.au's match centre (owner's screenshot, 23 Dec), dark by default: deep teal header, lime and yellow marks, slanted capitals, cut corners. The page is a dark teal instead of the shared charcoal. No official artwork: the team tiles are plain colours.
 - The menu lists only sports that have something to open. "Find a team or player" isn't built.
 
+- Scores are wickets first (4/278), the owner's choice, everywhere in the hub.
+
 ## Not built yet
 
 - Filling gaps and checking against the match data after play (red mismatch, green filled in), fall of wickets from data, "as it stood after" slider.

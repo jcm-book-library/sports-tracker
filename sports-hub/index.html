@@ -625,7 +625,7 @@ function innings(m, inn, q, on) {
   x.sundries = add([I], i => i.byes) + add([I], i => i.leg_byes) + add([I], i => i.wides) + add([I], i => i.no_balls) + add([I], i => i.penalties);
   x.batRuns = add(bat, b => b.runs); x.sum = x.batRuns + x.sundries; x.out = bat.filter(isOut).length;
   x.runs = I.runs != null ? I.runs : x.sum; x.wkts = I.wickets != null ? I.wickets : x.out; x.over = x.wkts >= 10 || !!I.declared;
-  x.text = x.wkts >= 10 ? String(x.runs) : `${x.runs}/${x.wkts}${I.declared ? 'd' : ''}`;
+  x.text = x.wkts >= 10 ? String(x.runs) : `${x.wkts}/${x.runs}${I.declared ? 'd' : ''}`;
   // does it add up?
   x.tot = I.runs == null ? { ok: null, t: x.sum ? `Batters and sundries make ${x.sum}` : '' }
     : I.runs !== x.sum ? { ok: false, t: `Batters and sundries make ${x.sum}` }
@@ -750,7 +750,7 @@ function testsPage() {
     ${x.bat.map(b => batRow(x, b, field)).join('')}
     <div class="addrow"><button class="btn dash" data-act="addbat" ${x.bat.length >= 15 ? 'disabled' : ''}>+ Next batter</button></div>
     <div class="sum"><span class="name">Sundries</span><div class="minis">${[['byes', 'b'], ['leg_byes', 'lb'], ['wides', 'w'], ['no_balls', 'nb'], ['penalties', 'pen']].map(([c, l]) => `<label>${l}${box(x.I, c, LABEL[c], 'n', num)}</label>`).join('')}</div><b>${x.sundries}</b></div>
-    <div class="sum total${x.tot.ok === false ? ' wrong' : ''}"><span class="name">Total</span><div class="minis"><label class="w">runs${box(x.I, 'runs', 'Total runs', 'n b', num)}</label><label>wkts${box(x.I, 'wickets', 'Wickets', 'n b', num)}</label><label class="w">overs${box(x.I, 'balls', 'Overs', 'n', dec)}</label><label class="tick"><input type="checkbox" data-key="${esc(x.I.key)}" data-col="declared" ${x.I.declared ? 'checked' : ''}>declared</label></div><div class="msgs">${msgHtml(x.tot)}</div></div>
+    <div class="sum total${x.tot.ok === false ? ' wrong' : ''}"><span class="name">Total</span><div class="minis"><label>wkts${box(x.I, 'wickets', 'Wickets', 'n b', num)}</label><label class="w">runs${box(x.I, 'runs', 'Total runs', 'n b', num)}</label><label class="w">overs${box(x.I, 'balls', 'Overs', 'n', dec)}</label><label class="tick"><input type="checkbox" data-key="${esc(x.I.key)}" data-col="declared" ${x.I.declared ? 'checked' : ''}>declared</label></div><div class="msgs">${msgHtml(x.tot)}</div></div>
     <div class="sum"><span class="name">Fall</span>${box(x.I, 'fow', 'Fall of wickets', '', 'placeholder="1-12 Head, 2-55 Smith" spellcheck="false"')}<span></span></div>${notes(x.I, [])}
   </section>
   <section class="bowl" aria-label="Bowling" data-k="bowl${n}"><div class="gh"><span>${esc(x.opp || '')} BOWLING</span><span>O</span><span>M</span><span>R</span><span>W</span><span>ECON</span></div>

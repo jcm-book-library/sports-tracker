@@ -109,7 +109,7 @@ async function play(browser) {
     const b = s.get('cricket_batting', { inn: 1, pos: 1 }), w = s.get('cricket_bowling', { inn: 1, pos: 1 }), i = s.get('cricket_innings', { inn: 1 });
     ok('batter row is right', b.name === 'Head' && b.runs === 64 && b.how === 'c' && b.bowler === 'Henry' && b.fielder === 'Latham' && b.fours === 7, b);
     ok('overs stored as balls', w.balls === 147 && i.balls === 147 && i.runs === 90 && i.byes === 4, i);
-    ok('score line', /Australia 90\/1 after 24.3 overs/.test(await p.textContent('.state')), await p.textContent('.state'));
+    ok('score line', /Australia 1\/90 after 24.3 overs/.test(await p.textContent('.state')), await p.textContent('.state'));
     await p.click(K('bowling', 1, 1, 'name')); await p.fill(K('bowling', 1, 1, 'name'), 'O’Rourke'); await p.keyboard.press('Tab');
     ok('renaming a bowler renames the wicket', await until(() => s.get('cricket_batting', { inn: 1, pos: 1 }).bowler === 'O’Rourke'));
     await p.click('[data-act=addbat]'); ok('next batter opens ready to type', await p.evaluate(() => document.activeElement.dataset.col + document.activeElement.dataset.key.slice(-2)) === 'name|3');
@@ -173,7 +173,8 @@ async function play(browser) {
   { // Insights
     await p.click('.tabs a[href="#insights"]'); ok('Insights opens on the history', await until(async () => /While you’re watching/.test(await p.textContent('#insights')), 30000), (await p.textContent('#view')).slice(0, 200));
     ok('starts on a player', /Starc/.test(await p.textContent('#insights h2')));
-    const n = await p.locator('#insights section').count(); await p.click('#insights >> text=Teams'); ok('teams view', /Can they win from here/.test(await p.textContent('#insights')) && n > 8, n);
+    const n = await p.locator('#insights section').count(); await p.click('#insights >> text=Teams'); ok('scores are wickets first', await p.locator('#insights button[title] b').evaluateAll(l => { const t = l.map(b => b.textContent).join(' '), s = t.match(/\d+\/\d+/g) || []; return s.length > 0 && s.every(x => +x.split('/')[0] < 10); }));
+    ok('teams view', /Can they win from here/.test(await p.textContent('#insights')) && n > 8, n);
     await p.locator('#insights select').first().selectOption({ label: 'New Zealand' }); ok('pick a team', /New Zealand/.test(await p.textContent('#insights h2')));
     const tap = p.locator('#insights section[aria-label="Test by Test"] button[title]').first(); await tap.click(); await p.fill('#insights textarea', 'Couch, all five days'); await p.click('#insights >> text=Save'); await p.check('#insights input[type=checkbox]');
     ok('a note and I was there are saved', await until(() => s.t.notes[0] && s.t.notes[0].body === 'Couch, all five days' && s.t.notes[0].was_there === true), s.t.notes);
