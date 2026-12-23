@@ -25,6 +25,14 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 
 - Scores are wickets first (4/278), the owner's choice, everywhere in the hub.
 
+## Big Bash (brought forward from Drop 2, 23 Dec)
+
+- `apps/sports-hub/bbl.js`: matches, ladder, position chart, player details. Script `supabase/sports/02-big-bash.sql` adds `t20_matches` and `t20_players`. The old app (`apps/cricket`, schema `cricket`) is untouched and not kept in step.
+- `GAMES` holds the fixtures and the nine results to 22 Dec (ESPN, checked against Cricsheet, last one against cricket.com.au). The hub adds missing games and never writes over one. `filled` marks scores the hub put in (green outline); typing in one clears it.
+- Results are worked out from the scores. A chase counts once the target is reached, all ten are out, or the overs are in. After DLS, the side batting first is credited with target minus one over the revised overs. The ladder on 22 Dec matched the sketch for every team.
+- Big Bash tables load on their own, so if script 02 isn't there the Test scorebook carries on. Saving uses the same queue, unchanged.
+- Not yet: Insights, earlier seasons, filling results in from match data.
+
 ## Not built yet
 
 - Filling gaps and checking against the match data after play (red mismatch, green filled in), fall of wickets from data, "as it stood after" slider.

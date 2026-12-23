@@ -1,7 +1,7 @@
 /* Sports Hub: keeps the last copy of the hub's own page and files so it opens with no signal.
    Always tries the network first, so a new version is used as soon as it is live. Never touches the database calls. */
 const NAME = 'sports-hub-1';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(['./', 'insights.js'])).catch(() => {})); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(['./', 'bbl.js', 'insights.js'])).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), scope = new URL(self.registration.scope);

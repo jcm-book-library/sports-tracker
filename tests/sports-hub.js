@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const DIR = path.resolve(__dirname, '..', 'sports-hub'), SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
 const BASE = 'https://jcm-book-library.github.io/sports-tracker/sports-hub/', SUPA = 'https://apeflgdzclpxiktaxyfk.supabase.co';
-const SCHEMA = fs.readFileSync(path.join(__dirname, '../supabase/sports/01-schema.sql'), 'utf8');
+const SCHEMA = fs.readFileSync(path.join(__dirname, '../supabase/sports/01-schema.sql'), 'utf8') + fs.readFileSync(path.join(__dirname, '../supabase/sports/02-big-bash.sql'), 'utf8');
 // Columns, defaults and keys come from the SQL file itself, so the fake can't drift from the real tables.
 const DB = {};
 for (const m of SCHEMA.matchAll(/create table if not exists sports\.(\w+) \(([\s\S]*?)\n\);/g)) {
@@ -20,7 +20,7 @@ class Store {
   get(t, match) { return this.t[t].find(r => Object.entries(match).every(([k, v]) => String(r[k]) === String(v))); }
   handle(method, t, sp, body, prefer, uid) {
     const flt = r => r.user_id === uid && [...sp].every(([k, v]) => ['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k) || String(r[k]) === v.replace(/^eq\./, ''));
-    if (!DB[t]) return this.bad('PGRST205', 'no table', 404);
+    if (!DB[t] || (this.no02 && t.startsWith('t20'))) return this.bad('PGRST205', 'no table', 404);
     if (method === 'GET') { const o = +(sp.get('offset') || 0); return { status: 200, body: this.t[t].filter(flt).slice(o, o + 1000) }; }
     this.writes.push({ method, t, body });
     const stamp = () => new Date(this.clock += 1000).toISOString();
@@ -184,6 +184,44 @@ async function play(browser) {
     ok('no page errors', !p.errs.length, p.errs);
   }
 }
+async function bigBash(browser) {
+  const s = new Store(), p = await device(browser, s, { now: '2026-12-23T09:00:00Z', width: 390 }); await p.goto(BASE + '#bigbash'); await until(() => s.t.t20_matches.length === 44);
+  ok('BBL: 44 games added once', s.t.t20_matches.length === 44, s.t.t20_matches.length); await until(() => p.locator('[data-game="BBL16-10"]').count());
+  const M = (id, col) => `[data-key="t20_matches|${id}"][data-col="${col}"]`, row = id => s.t.t20_matches.find(m => m.id === id), text = id => p.textContent(`[data-game="${id}"]`);
+  ok('BBL: tonight is first', await p.locator('.bb').first().getAttribute('data-game') === 'BBL16-10'); ok('BBL: tonight at 7:15pm', /Wed 23 Dec 26, 7:15pm/.test(await text('BBL16-10')), await text('BBL16-10'));
+  const want = { '01': 'Scorchers won by 4 wickets', '02': 'Sixers won by 56 runs', '03': 'Strikers won by 18 runs', '04': 'Heat won by 5 wickets', '05': 'Stars won by 5 wickets', '06': 'Thunder won by 5 runs (DLS)', '07': 'Scorchers won by 6 wickets', '08': 'Heat won by 5 wickets', '09': 'Renegades won by 25 runs' };
+  for (const [n, w] of Object.entries(want)) ok(`BBL: game ${n}: ${w}`, (await text('BBL16-' + n)).includes(w), await text('BBL16-' + n));
+  ok('BBL: filled-in scores have the green outline', await p.locator('[data-game="BBL16-09"] .f.fill').count() === 6 && await p.locator('[data-game="BBL16-10"] .f.fill').count() === 0);
+  const lad = async () => { await p.goto(BASE + '#bigbash-ladder'); await p.waitForSelector('.lad'); const r = await p.locator('.lad:not(.lh)').evaluateAll(l => l.map(x => [...x.children].map(c => c.textContent).slice(1).join(' '))); await p.goto(BASE + '#bigbash'); await p.waitForSelector('.bb'); return r; };
+  const L = await lad(); ok('BBL: ladder with run rate', JSON.stringify(L) === JSON.stringify(['Scorchers 2 2 0 0 4 +2.04', 'Heat 3 2 1 0 4 −0.52', 'Sixers 3 1 2 0 2 +0.46', 'Strikers 2 1 1 0 2 +0.25', 'Renegades 2 1 1 0 2 −0.01', 'Stars 2 1 1 0 2 −0.26', 'Thunder 2 1 1 0 2 −0.35', 'Hurricanes 2 0 2 0 0 −1.50']), L);
+  // tonight, typed as it happens
+  await p.fill(M('BBL16-10', 'home_wkts'), '5'); await p.fill(M('BBL16-10', 'home_runs'), '180'); await p.fill(M('BBL16-10', 'away_wkts'), '8'); await p.fill(M('BBL16-10', 'away_runs'), '171');
+  ok('BBL: asks who batted first', /Who batted first/.test(await text('BBL16-10'))); await p.click('[data-game="BBL16-10"] [data-act=bf][data-v=home]');
+  ok('BBL: not finished until the overs are in', /Thunder need 10/.test(await text('BBL16-10')) && !/won/.test(await text('BBL16-10')), await text('BBL16-10'));
+  await p.fill(M('BBL16-10', 'home_balls'), '20'); await p.fill(M('BBL16-10', 'away_balls'), '20'); ok('BBL: result', /Strikers won by 9 runs/.test(await text('BBL16-10')));
+  ok('BBL: saved', await saved(p) && row('BBL16-10').home_runs === 180 && row('BBL16-10').away_balls === 120 && row('BBL16-10').bat_first === 'home', row('BBL16-10')); ok('BBL: ladder moves', /Strikers 3 2 1 0 4/.test((await lad()).join('|')));
+  // rain
+  await p.click('[data-game="BBL16-10"] [data-act=fold]'); await p.fill(M('BBL16-10', 'max_balls'), '15'); await p.fill(M('BBL16-10', 'target'), '160'); await p.fill(M('BBL16-10', 'away_balls'), '14'); ok('BBL: DLS chase', /Thunder won by 2 wickets \(DLS\)/.test(await text('BBL16-10')), await text('BBL16-10'));
+  await p.selectOption(M('BBL16-10', 'result'), 'nr'); ok('BBL: no result', /No result/.test(await text('BBL16-10')) && await saved(p) && row('BBL16-10').result === 'nr'); ok('BBL: no result gives a point each', /Strikers 3 1 1 1 3/.test((await lad()).join('|')));
+  if (!(await p.locator(M('BBL16-10', 'target')).count())) await p.click('[data-game="BBL16-10"] [data-act=fold]');
+  await p.selectOption(M('BBL16-10', 'result'), ''); await p.fill(M('BBL16-10', 'target'), ''); await p.fill(M('BBL16-10', 'max_balls'), ''); await p.fill(M('BBL16-10', 'away_runs'), '180'); await p.fill(M('BBL16-10', 'away_balls'), '20'); ok('BBL: tie asks for the Super Over', /Super Over/.test(await text('BBL16-10')));
+  await p.selectOption(M('BBL16-10', 'result'), 'away'); ok('BBL: Super Over winner', /Thunder won the Super Over/.test(await text('BBL16-10')));
+  // players
+  const P = (side, n, col) => `[data-key="t20_players|BBL16-10|${side}|${n}"][data-col="${col}"]`;
+  await p.fill(P('home', 1, 'name'), 'Carey'); await p.fill(P('home', 1, 'runs'), '70'); await p.fill(P('home', 1, 'fours'), '8'); await p.fill(P('home', 1, 'sixes'), '7'); ok('BBL: 4s and 6s checked', /make 74, more than 70/.test(await text('BBL16-10'))); await p.fill(P('home', 1, 'sixes'), '2');
+  await p.click('[data-game="BBL16-10"] .pl.on [data-act=addpl]'); await p.keyboard.type('Rauf'); await p.fill(P('home', 2, 'wickets'), '2'); await p.fill(P('home', 2, 'conceded'), '31');
+  ok('BBL: one team at a time on a phone', !(await p.isVisible(P('away', 1, 'name')))); await p.click('[data-game="BBL16-10"] [data-act=plside][data-v=away]'); ok('BBL: other team', await p.isVisible(P('away', 1, 'name')) && !(await p.isVisible(P('home', 1, 'name'))));
+  ok('BBL: players saved', await saved(p) && s.t.t20_players.length === 2 && s.t.t20_players[1].wickets === 2, s.t.t20_players);
+  // offline, and changing a filled-in score
+  s.mode = 'offline'; await p.fill(M('BBL16-09', 'home_runs'), '204'); await p.waitForTimeout(1100); await p.reload(); await p.waitForSelector('.bb'); ok('BBL: typing survives no signal and a closed page', await p.inputValue(M('BBL16-09', 'home_runs')) === '204');
+  s.mode = 'ok'; await p.evaluate(() => window.dispatchEvent(new Event('online'))); ok('BBL: sent when back, no longer green', await saved(p) && row('BBL16-09').home_runs === 204 && row('BBL16-09').filled === false && await p.locator('[data-game="BBL16-09"] .f.fill').count() === 0, row('BBL16-09'));
+  await p.reload(); await p.waitForSelector('.bb'); await saved(p); ok('BBL: reopening never overwrites a typed score', row('BBL16-09').home_runs === 204 && s.t.t20_matches.length === 44);
+  await p.goto(BASE + '#tests'); await p.waitForSelector('section.bat'); ok('BBL games stay out of the Test scorebook', await p.locator('#matchSel option').count() === 2 && !s.t.cricket_batting.length);
+  await p.click('#menuBtn'); await p.click('nav [data-act=refresh]'); await p.waitForTimeout(400); await p.goto(BASE + '#bigbash'); ok('BBL: still there after a refresh from the Tests page', await p.inputValue(M('BBL16-10', 'home_runs')) === '180'); ok('BBL: no page errors', !p.errs.length, p.errs); await p.context().close();
+  // script 02 not run yet: the Test scorebook carries on
+  const s3 = new Store(); s3.no02 = true; const q = await device(browser, s3); await q.goto(BASE + '#bigbash'); ok('BBL: says to run script 02', await until(async () => /02-big-bash\.sql/.test(await q.textContent('#view')))); ok('BBL: boxes locked until then', await q.locator('.bb .f').first().isDisabled());
+  await openTests(q); await q.fill(K('batting', 1, 1, 'name'), 'Head'); ok('and the Test scorebook still saves', await until(() => (s3.get('cricket_batting', { pos: 1 }) || {}).name === 'Head') && await saved(q)); await q.context().close();
+}
 async function notReady(browser) {
   { // database not ready
     const s2 = new Store(); s2.mode = 'noschema'; const q = await device(browser, s2); await openTests(q);
@@ -204,9 +242,10 @@ async function layout(browser, width, theme) {
   const s = dayOne();
   {
     const q = await device(browser, s, { width, theme, now: '2026-12-26T02:00:00Z' });
-    for (const pg of ['today', 'tests', 'insights']) {
+    for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-ladder']) {
       await q.goto(BASE + '#' + pg); await q.waitForSelector('#view > *'); if (pg === 'insights') await until(async () => /While you’re watching/.test(await q.textContent('#insights')), 30000); await saved(q);
       if (pg === 'tests') { await q.click('[data-act=fold]'); await q.locator('[data-act=how]').first().click(); }
+      if (pg === 'bigbash') { await until(() => q.locator('.bb').count()); await q.locator('[data-act=fold]').first().click(); }
       const over = await wide(q); ok(`${width} ${theme} ${pg}: no sideways scrolling`, over <= 0, over);
       await q.screenshot({ path: path.join(SHOTS, `${pg}-${width}-${theme}.png`), fullPage: pg !== 'insights' });
       if (pg === 'insights') await q.screenshot({ path: path.join(SHOTS, `insights-full-${width}-${theme}.png`), fullPage: true });
@@ -215,7 +254,7 @@ async function layout(browser, width, theme) {
   }
 }
 (async () => {
-  const browser = await chromium.launch(), jobs = [play, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => b => layout(b, w, th)))];
+  const browser = await chromium.launch(), jobs = [play, bigBash, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => b => layout(b, w, th)))];
   const each = async () => { while (jobs.length) await jobs.shift()(browser); };   // a few at a time; no part depends on another
   await Promise.all([1, 2, 3, 4].map(each));
   await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

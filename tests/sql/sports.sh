@@ -10,6 +10,7 @@ trap 'su postgres -c "$BIN/pg_ctl -D $TMP/db stop -m immediate" >/dev/null 2>&1 
 su postgres -c "$BIN/initdb -D $TMP/db -A trust" >/dev/null
 su postgres -c "$BIN/pg_ctl -D $TMP/db -o '-k $TMP -c listen_addresses=' -l $TMP/log start -w" >/dev/null
 cp "$HERE/supabase/sports/01-schema.sql" "$TMP/schema.sql"; chown postgres "$TMP/schema.sql"
+cp "$HERE/supabase/sports/02-big-bash.sql" "$TMP/two.sql"; chown postgres "$TMP/two.sql"
 P() { su postgres -c "psql -h $TMP -X -q -v ON_ERROR_STOP=1 -At $*"; }
 pass=0; fail=0
 ok() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: got [$2] want [$3]"; fi; }
@@ -54,5 +55,19 @@ out=$(P -f "$TMP/schema.sql" 2>&1 | tail -1); ok "with owner-only: 6 tables, 6 l
 ok "owner still reads and writes" "$(as $OWN "insert into sports.notes (sport, kind, ref, was_there) values ('cricket','match','2653',true) returning ref")" "2653"
 ok "family account can no longer add rows even of its own" "$(as $FAM "insert into sports.settings (key) values ('x')" | grep -c 'row-level security')" "1"
 ok "owner's data survived the re-run" "$(as $OWN "select runs from sports.cricket_batting")" "12"
+
+# 3. Script 02 (Big Bash) on top of 01 with data already in it.
+out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "script 02: 2 tables, 2 locked" "$out" "2|2"
+out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "script 02 is safe to run again" "$out" "2|2"
+ok "scorebook rows untouched by 02" "$(as $OWN "select runs from sports.cricket_batting")" "12"
+ok "owner can add a game" "$(as $OWN "insert into sports.t20_matches (id, home, away, max_balls, target) values ('BBL16-06','THU','SIX',102,169) returning season")" "2026/27"
+ok "one box changes only that box" "$(as $OWN "insert into sports.t20_matches (id, home_runs) values ('BBL16-06',163) on conflict (user_id, id) do update set home_runs = excluded.home_runs returning home || home_runs || target")" "THU163169"
+ok "owner can add a player" "$(as $OWN "insert into sports.t20_players (match_id, side, pos, name, wickets) values ('BBL16-06','home',1,'Sams',2) returning wickets")" "2"
+ok "bad result refused" "$(as $OWN "update sports.t20_matches set result = 'zz'" | grep -c 'violates check')" "1"
+ok "no delete grant on games" "$(as $OWN "delete from sports.t20_matches" | grep -c 'permission denied')" "1"
+ok "another account sees no games" "$(as $FAM "select count(*) from sports.t20_matches")" "0"
+ok "another account can't add games" "$(as $FAM "insert into sports.t20_matches (id) values ('x')" | grep -c 'row-level security')" "1"
+ok "signed-out visitor gets no games" "$(P -c "\"begin; set local role anon; select count(*) from sports.t20_matches; commit;\"" 2>&1 | grep -c 'permission denied for schema sports')" "1"
+ok "RLS on all 8 tables" "$(P -c "\"select count(*) from pg_tables where schemaname='sports' and rowsecurity\"")" "8"
 
 echo; echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

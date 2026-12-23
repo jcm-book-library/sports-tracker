@@ -55,6 +55,10 @@
   --page:#f5f5f5; --box:#ffffff; --box-edge:#bfcaca; --line:#dbe1e1; --axis:#8fa0a0; --ink:#14201f; --quiet:#4c5c5c; --tabs:#ffffff; --tabs-ink:#14201f;
   --mark:#085251; --tint:#e3efee; --accent:#085251; --accent-soft:#a9cfcd; --accent-ink:#085251; --shade:rgba(8,82,81,.12); --tip:#003335;
 }
+/* Big Bash pages: black, bright yellow, the blue-pink-red stripe. The dark page is the shared charcoal. */
+:root{--bb-head:#000000; --bb-ink:#ffffff; --bb-comp:#e5ff00; --bb-comp-ink:#000000; --bb-stripe:linear-gradient(90deg,#3d35ff,#a91bb0 55%,#ff3a2a); --bb-red:rgba(255,58,42,.95); --bb-blue:rgba(61,53,255,.9)}
+:root[data-comp="bigbash"][data-theme="dark"]{--mark:#e5ff00}
+:root[data-comp="bigbash"][data-theme="light"]{--mark:#3d35ff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
@@ -172,6 +176,48 @@ select.f{padding:6px 4px}
 
 #insights{display:flex;flex-direction:column;gap:26px}
 
+/* big bash */
+.bbhead{position:relative;overflow:hidden;margin:0 -32px;background:var(--bb-head);color:var(--bb-ink)}
+.bbhead .art{position:absolute;inset:0}
+.bbhead .art::before,.bbhead .art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 34px,var(--bb-red) 34px 52px,transparent 52px 78px);clip-path:polygon(82% 0,100% 0,100% 100%,70% 100%)}
+.bbhead .art::after{background:repeating-linear-gradient(135deg,transparent 0 34px,var(--bb-blue) 34px 52px,transparent 52px 78px);clip-path:polygon(66% 0,76% 0,64% 100%,54% 100%)}
+.bbhead .in{position:relative;padding:26px 32px 18px}
+.bbhead .kick{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--bb-comp)}
+.bbhead h1{margin:4px 0 16px;font-size:40px;line-height:1.1;font-weight:900;font-style:italic;text-transform:uppercase}
+.bbhead .stripe{position:relative;height:5px;background:var(--bb-stripe)}
+.bbhead .save{position:absolute;right:32px;top:26px;color:var(--bb-ink);background:var(--bb-head);padding:4px 8px;border-radius:6px}
+.bbhead .save[data-s="wait"],.bbhead .save[data-s="bad"]{position:fixed;top:auto;right:auto;padding:9px 14px;background:var(--tip)}
+.btabs{display:flex}.btabs a{padding:12px 22px;font-size:14px;font-weight:700;text-decoration:none;color:var(--bb-ink)}
+.btabs a[aria-current]{background:var(--bb-comp);color:var(--bb-comp-ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+.bb{border-top:1px solid var(--line);padding:12px 0 2px}
+.bb .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.bs{display:flex;align-items:center;gap:14px;min-width:0}.bs.home{justify-content:flex-end}.bs.away{flex-direction:row-reverse;justify-content:flex-end}
+.bs .t{display:flex;align-items:center;gap:8px;font-size:16px}.bs.home .t{flex-direction:row-reverse}.bs.won .t{font-weight:700}
+.bs .sc{display:flex;align-items:center;gap:4px;font-size:18px}.bs .sc i{font-style:normal;color:var(--quiet)}
+.bs .f.w{width:44px}.bs .f.r{width:58px;font-size:16px}.bs .f.o{width:58px}.bs label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--quiet);margin-left:4px}.bs label .f{color:var(--ink)}
+.f.fill{border:2px solid var(--good)}.good-t{color:var(--good-ink)}
+.line1{text-align:center;font-size:13px;color:var(--quiet);margin-top:9px}.line1 b{color:var(--ink)}
+.bb .toggle{border-top:0;min-height:40px}
+.bb .more{padding-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.chips.mid{justify-content:center;margin-top:6px}.pick{display:none}
+.pls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px 38px 38px 38px 46px;gap:5px;align-items:center;padding:4px 0}
+.ph{font-size:12px;font-weight:700;color:var(--quiet);text-align:center}.ph>:first-child{text-align:left;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:7px}
+.lad{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 28px 28px 34px 56px;gap:6px;align-items:center;min-height:46px;padding:0 8px;border-top:1px solid var(--line);text-align:center}
+.lad>:last-child{text-align:right}.lad .t{display:flex;align-items:center;gap:8px;text-align:left;font-weight:500}
+.lad.lh{min-height:36px;margin-top:10px;border:0;background:var(--bb-head);color:var(--bb-ink);font-size:12px;font-weight:700}.lad.lh>:nth-child(2){text-align:left}
+.lad.cut{border-top:3px solid var(--mark)}
+/* ladder position chart */
+.pc-svg{width:100%;max-width:620px;display:block;margin:10px auto 0;color:var(--quiet);overflow:visible}
+.pc-grid{stroke:var(--line);stroke-width:1}.pc-ax{fill:var(--quiet);font-size:9px}.pc-lab{font-size:9px;font-weight:700}
+.pc-team{cursor:pointer}.pc-off{opacity:.18}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.pc-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 11px;border-radius:999px;border:1px solid var(--box-edge);background:var(--box);font-size:13px}
+.pc-chip span,.pc-dot{display:inline-block;width:9px;height:9px;border-radius:50%}.pc-dot{margin-right:6px}
+.pc-chip.on{background:var(--mark);border-color:var(--mark);color:var(--page);font-weight:700}
+.pc-hint,.pc-empty{color:var(--quiet);font-size:13px;text-align:center;padding:8px 0}
+.pc-cmp{width:100%;max-width:620px;margin:10px auto 0;border-collapse:collapse;font-size:13px}.pc-cmp th,.pc-cmp td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}.pc-cmp .l{text-align:left}
+
 /* today */
 .game{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding:12px 0;text-decoration:none;color:var(--ink)}
 .game .t{display:flex;align-items:center;gap:8px;font-weight:700}
@@ -205,12 +251,17 @@ select.f{padding:6px 4px}
   .menulist{display:none;padding-top:8px}
   nav.menu.open .menulist{display:flex}
   main{padding:0 12px 48px}
+  .bbhead{margin:0 -12px}.bbhead .in{padding:16px 12px 0}.bbhead .art{display:none}.bbhead h1{font-size:28px;margin-bottom:10px}.bbhead .save{right:12px;top:14px}
   .comphead{margin:0 -12px 28px}.comphead .in{padding:16px 12px 0;gap:10px}.comphead h1{font-size:24px;align-self:flex-start}.comphead .save{right:12px;top:20px}
   .centre{gap:8px 8px}.side{flex-direction:column;align-items:flex-start;gap:6px}.side.a{flex-direction:column;align-items:flex-end}.flag{width:58px;height:36px;font-size:16px}
   .big{font-size:23px;text-align:left}.side.a .big{text-align:right}.tn{font-size:16px}.tabs a{padding:11px 26px 10px;font-size:15px}
   .f{font-size:16px}.how .f{font-size:16px}
 }
 @media (max-width:640px){
+  .bb .two{gap:10px}.bs,.bs.away{flex-direction:column;align-items:flex-start;gap:6px}.bs.home .t{flex-direction:row}.bs.away{align-items:flex-end}.bs.away .t{flex-direction:row-reverse}
+  .bs .f.w{width:34px}.bs .f.r{width:46px}.bs .f.o{width:50px}.bs .sc{gap:3px}.bs label{gap:3px;margin-left:1px}
+  .pick{display:flex}.pls{display:block}.pl{display:none}.pl.on{display:block}
+  .lad{grid-template-columns:16px minmax(0,1fr) 20px 20px 20px 22px 28px 50px;gap:4px;padding:0 4px;font-size:14px}
   .bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) 50px 50px 40px 40px;gap:6px}
   .bat .gh>:nth-child(2),.bat .gh>:last-child{display:none}
   .bat .gr>:nth-child(1){grid-area:1/1}.bat .gr>:nth-child(2){grid-area:2/1/3/5}
@@ -394,6 +445,8 @@ const TABLES = {
   cricket_innings: { key: ['match_id', 'inn'], cols: { team: 't', byes: 'i', leg_byes: 'i', wides: 'i', no_balls: 'i', penalties: 'i', runs: 'i', wickets: 'w', declared: 'y', balls: 'o', fow: 't' } },
   cricket_batting: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', how: 'h', bowler: 't', fielder: 't', runs: 'i', balls: 'i', fours: 'i', sixes: 'i' } },
   cricket_bowling: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', balls: 'o', maidens: 'i', runs: 'i', wickets: 'w' } },
+  t20_matches:     { key: ['id'], cols: { bat_first: 't', home_runs: 'i', home_wkts: 'w', home_balls: 'o', away_runs: 'i', away_wkts: 'w', away_balls: 'o', max_balls: 'o', target: 'i', result: 't', filled: 'y' } },
+  t20_players:     { key: ['match_id', 'side', 'pos'], cols: { name: 't', runs: 'i', fours: 'i', sixes: 'i', wickets: 'w', conceded: 'i' } },
   notes:           { key: ['sport', 'kind', 'ref'], cols: { body: 't', was_there: 'y' } }
 };
 const NUMKEY = { inn: 1, pos: 1 };
@@ -564,11 +617,13 @@ async function refresh() {
     if (store.uid === uid) {
       const rows = {}; for (const [t, l] of [['cricket_matches', ms], ...rest]) for (const r of l) rows[rowKey(t, r)] = r;
       for (const k of store.fresh) if (store.rows[k]) rows[k] = store.rows[k];   // saved while this was loading: newer than what was read
+      for (const k of Object.keys(store.rows)) if (k.startsWith('t20_')) rows[k] = store.rows[k];   // Big Bash loads on its own (bbl.js)
       store.rows = rows; store.keepRows(); state.loadedAt = Date.now(); net.problem = '';
     }
   } catch (e) { net.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
   state.loading = false; paint();
   if (store.waiting()) flush();
+  if (window.HubBBL) window.HubBBL.load();
 }
 /* Player names to pick from, from ESPN's public squad list. Optional: every name can be typed. */
 async function loadSquads(m) {
@@ -776,18 +831,18 @@ function problemHtml() {
   if (p === 'tables') return `<div class="notice"><span><b>Run the Sports Hub script.</b> In Supabase: SQL Editor, New query, paste 01-schema.sql, Run.</span><button class="btn" data-act="refresh">Try again</button></div>`;
   return '';
 }
-const APPS = [['Big Bash', '../cricket/', 'BBL|16'], ['A-League Men', '../a-league/', '2026/27'], ['Formula E', '../formula-e/', '2026/27'], ['Rugby League World Cup', '../world-cup/', '2026']];
+const APPS = [['A-League Men', '../a-league/', '2026/27'], ['Formula E', '../formula-e/', '2026/27'], ['Rugby League World Cup', '../world-cup/', '2026']];
 function todayPage() {
   const d = new Date(), tz = { timeZone: 'Australia/Melbourne' }, day = d.toLocaleDateString('en-AU', { ...tz, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
   return `<header class="pagehead"><h1>${esc(day)}</h1>${saveHtml()}</header>${problemHtml()}
   <section><h2 class="sec">Test cricket</h2><div style="height:10px"></div>${matches().map(m => { const B = book(m), t = c => `<i class="dot" style="background:${TEAMS[c] ? TEAMS[c].dot : 'var(--axis)'}"></i>`;
-    return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>
+    return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>${window.HubBBL ? window.HubBBL.todayHtml() : ''}
   <section><h2 class="sec">Your other apps</h2><div style="height:10px"></div><div class="links">${APPS.map(([n, h, s]) => `<a href="${h}">${esc(n)}<span>${esc(s)}</span></a>`).join('')}</div></section>`;
 }
 function menuHtml() {
-  const p = state.page, cr = p !== 'today', dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
+  const p = state.page, cr = p !== 'today', bb = p.startsWith('bigbash'), dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
   return `<div class="brandrow"><div class="brand"><b>Sports Hub</b><span>RESULTS AND STATS</span></div><button id="menuBtn" data-act="menu" aria-expanded="${state.menu}">Menu</button></div>
-  <div class="menulist">${item('#today', 'Today', !cr)}${item('#tests', 'Cricket', cr)}<div class="sub"><a href="#tests"${cr ? ' aria-current="page"' : ''}>Tests</a><a href="../cricket/">Big Bash</a></div>
+  <div class="menulist">${item('#today', 'Today', !cr)}${item('#tests', 'Cricket', cr)}<div class="sub"><a href="#tests"${cr && !bb ? ' aria-current="page"' : ''}>Tests</a><a href="#bigbash"${bb ? ' aria-current="page"' : ''}>Big Bash</a></div>
   ${item('../a-league/', 'Football')}${item('../formula-e/', 'Motorsport')}${item('../world-cup/', 'Rugby league')}
   <div class="menufoot"><div class="two"><button data-act="theme">${dark ? 'Light look' : 'Dark look'}</button><button data-act="refresh">${state.loading ? 'Loading…' : 'Refresh'}</button></div><button data-act="signout">Sign out</button><span>${esc(sb.email())}</span><span>Powered by Cricsheet and ESPN</span></div></div>`;
 }
@@ -801,9 +856,11 @@ function paint() {
   if (paintAgain) { paintAgain = false; setTimeout(paint, 0); }
 }
 function paintNow() {
-  document.documentElement.dataset.comp = state.page === 'today' ? '' : 'cricket';
+  document.documentElement.dataset.comp = state.page === 'today' ? '' : state.page.startsWith('bigbash') ? 'bigbash' : 'cricket';
   const v = $('view'); $('menu').classList.toggle('open', state.menu); draw($('menu'), menuHtml());
-  if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
+  const bb = state.page.startsWith('bigbash');
+  if (bb) draw(v, window.HubBBL ? problemHtml() + window.HubBBL.page(state.page) : '<p class="q" style="padding-top:28px">Loading Big Bash…</p>');
+  else if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
   else draw(v, state.page === 'tests' ? testsPage() : todayPage());
   setSave();
   if (state.page === 'insights') openInsights();
@@ -817,7 +874,7 @@ function openInsights() {
     () => { insightsJs = null; const el = $('insights'); if (el) draw(el, '<div class="notice"><span>Insights couldn’t load. Check your connection.</span><button class="btn" data-act="again">Try again</button></div>'); });
 }
 function route() {
-  const p = location.hash.slice(1); state.page = ['tests', 'insights'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
+  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'bigbash', 'bigbash-ladder'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
   paint(); window.scrollTo(0, 0);
 }
 
@@ -978,6 +1035,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   start();
 })();
 </script>
+<script src="bbl.js" onload="HubBBL.load(); paint()"></script>
 
 </body>
 </html>
