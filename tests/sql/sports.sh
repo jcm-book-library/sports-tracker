@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Tests supabase/sports/01-schema.sql on a throwaway local Postgres with a small stand-in for Supabase
+# (auth.users, auth.uid(), the anon/authenticated roles and control-room's shared.is_owner()).
+# Run: bash tests/sql/sports.sh   (needs the postgresql 16 server binaries; runs as the postgres user)
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")/../.." && pwd)"
+BIN=/usr/lib/postgresql/16/bin
+TMP="$(mktemp -d)"; chown postgres "$TMP"
+trap 'su postgres -c "$BIN/pg_ctl -D $TMP/db stop -m immediate" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
+su postgres -c "$BIN/initdb -D $TMP/db -A trust" >/dev/null
+su postgres -c "$BIN/pg_ctl -D $TMP/db -o '-k $TMP -c listen_addresses=' -l $TMP/log start -w" >/dev/null
+cp "$HERE/supabase/sports/01-schema.sql" "$TMP/schema.sql"; chown postgres "$TMP/schema.sql"
+P() { su postgres -c "psql -h $TMP -X -q -v ON_ERROR_STOP=1 -At $*"; }
+pass=0; fail=0
+ok() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: got [$2] want [$3]"; fi; }
+
+P -c "\"
+create role anon nologin; create role authenticated nologin;
+create schema auth; create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as \\\$\\\$ select nullif(nullif(current_setting('request.jwt.claim.sub', true), ''), 'none')::uuid \\\$\\\$;
+grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+insert into auth.users values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002');
+\"" >/dev/null
+
+# 1. Before owner-only.sql: runs, 6 tables, not locked. Run twice (safe to re-run).
+out=$(P -f "$TMP/schema.sql" 2>&1 | tail -1); ok "first run: 6 tables, 0 locked" "$out" "6|0"
+out=$(P -f "$TMP/schema.sql" 2>&1 | tail -1); ok "second run is safe" "$out" "6|0"
+
+as() { # as <uid or empty> <sql>
+  P -c "\"begin; set local role $( [ -n "$1" ] && echo authenticated || echo anon ); select set_config('request.jwt.claim.sub', '${1:-none}', true); $2; commit;\"" 2>&1 | grep -v '^$' | tail -1; }
+OWN=00000000-0000-0000-0000-000000000001; FAM=00000000-0000-0000-0000-000000000002
+BAT="insert into sports.cricket_batting (match_id, inn, pos"
+
+ok "owner can add a match (user_id filled in)" "$(as $OWN "insert into sports.cricket_matches (id, season, home, away) values ('test-1','2026/27','AUS','NZ') returning (user_id = '$OWN')")" "t"
+ok "owner can add a batter" "$(as $OWN "$BAT, name, runs) values ('test-1',1,1,'Head',12) returning how")" "no"
+ok "sending one box changes only that box" "$(as $OWN "$BAT, balls) values ('test-1',1,1,30) on conflict (user_id, match_id, inn, pos) do update set balls = excluded.balls returning name || runs || '/' || balls")" "Head12/30"
+ok "duplicate line refused without upsert" "$(as $OWN "$BAT) values ('test-1',1,1)" | grep -c 'duplicate key')" "1"
+ok "unknown way of getting out refused" "$(as $OWN "$BAT, how) values ('test-1',1,2,'zz')" | grep -c 'violates check')" "1"
+ok "eleven wickets refused" "$(as $OWN "insert into sports.cricket_innings (match_id, inn, wickets) values ('test-1',1,11)" | grep -c 'violates check')" "1"
+ok "no delete grant" "$(as $OWN "delete from sports.cricket_batting" | grep -c 'permission denied')" "1"
+ok "another account sees none of the owner's rows" "$(as $FAM "select count(*) from sports.cricket_batting")" "0"
+ok "another account cannot change the owner's rows" "$(as $FAM "update sports.cricket_batting set runs = 9 returning 1" | grep -c '^1$')" "0"
+ok "another account cannot write rows as the owner" "$(as $FAM "$BAT, user_id) values ('test-1',1,3,'$OWN')" | grep -c 'row-level security')" "1"
+for t in settings notes cricket_matches cricket_innings cricket_batting cricket_bowling; do
+  ok "signed-out visitor gets nothing from $t" "$(P -c "\"begin; set local role anon; select count(*) from sports.$t; commit;\"" 2>&1 | grep -c 'permission denied for schema sports')" "1"
+done
+ok "RLS on every table" "$(P -c "\"select count(*) from pg_tables where schemaname='sports' and rowsecurity\"")" "6"
+
+# 2. After control-room owner-only.sql (stand-in: shared.owners + shared.is_owner()), re-running locks every table.
+P -c "\"create schema shared; create table shared.owners (user_id uuid primary key); insert into shared.owners values ('$OWN');
+create function shared.is_owner() returns boolean language sql stable security definer as \\\$\\\$ select exists (select 1 from shared.owners where user_id = auth.uid()) \\\$\\\$;
+grant usage on schema shared to authenticated; grant execute on function shared.is_owner() to authenticated;\"" >/dev/null
+out=$(P -f "$TMP/schema.sql" 2>&1 | tail -1); ok "with owner-only: 6 tables, 6 locked" "$out" "6|6"
+ok "owner still reads and writes" "$(as $OWN "insert into sports.notes (sport, kind, ref, was_there) values ('cricket','match','2653',true) returning ref")" "2653"
+ok "family account can no longer add rows even of its own" "$(as $FAM "insert into sports.settings (key) values ('x')" | grep -c 'row-level security')" "1"
+ok "owner's data survived the re-run" "$(as $OWN "select runs from sports.cricket_batting")" "12"
+
+echo; echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

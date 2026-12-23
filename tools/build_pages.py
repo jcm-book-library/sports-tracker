@@ -38,10 +38,16 @@ for src, out, title, up, theme in [("apps/hub/index.html", "index.html", "Sports
                                    ("apps/team-match/index.html", "a-league/index.html", "A-League", "../", "#2121b8"),
                                    ("apps/tournament/index.html", "world-cup/index.html", "World Cup", "../", "#061633"),
                                    ("apps/race/index.html", "formula-e/index.html", "Formula E", "../", "#13171e"),
-                                   ("apps/cricket/index.html", "cricket/index.html", "Big Bash", "../", "#000000")]:
+                                   ("apps/cricket/index.html", "cricket/index.html", "Big Bash", "../", "#000000"),
+                                   ("apps/sports-hub/index.html", "sports-hub/index.html", "Sports Hub", "../", "#c9cdd3")]:
     app = (root / src).read_text(encoding="utf-8")
     fav = '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">\n' if (root / out).parent.joinpath("icons", "favicon-32.png").exists() else ""
     head = HEAD.replace("@FAVICON@", fav).replace("@TITLE@", title).replace("@UP@", up).replace("@SRC@", src).replace("@THEME@", theme)
     (root / out).parent.mkdir(parents=True, exist_ok=True)
     (root / out).write_text(head + app + "\n</body>\n</html>\n", encoding="utf-8")
     print("wrote", out)
+
+# The Sports Hub's extra files, copied as they are.
+for f in ("insights.js", "sw.js"):
+    (root / "sports-hub" / f).write_bytes((root / "apps/sports-hub" / f).read_bytes())
+    print("copied sports-hub/" + f)

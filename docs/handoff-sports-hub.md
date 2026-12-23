@@ -1,0 +1,32 @@
+# Sports Hub: handoff
+
+Design doc and sketches are in Claude Docs and on the canvas (links are in the owner's chats, not here). Drops: 1 foundations and Test cricket (25 Dec 2026), 2 cricket fixes and Big Bash (3 Jan), 3 Formula E and the refresh (13 Jan), 4 football and Australia's women (29 Jan).
+
+## Drop 1: what is built
+
+- Address: `sports-hub/`. It replaces the front page only after the owner approves it.
+- `apps/sports-hub/index.html`: colours (one block at the top: dark is look D, light is look B), menu, Today, scorebook, saving. `insights.js`: Test Insights, loaded only when opened. `sw.js`: keeps a copy of the page for no signal. `tools/build_pages.py` builds and copies all three.
+- `sports-hub/tests-history.json`: packed history of the 2,652 men's Tests up to 17 Dec 2026 (from the Insights sketch). Nothing refreshes it yet, so Insights doesn't count the MCG Test.
+- Database: `supabase/sports/01-schema.sql`, schema `sports`, 6 tables, own rows only, no delete. The next script is `02-...`.
+
+## How saving works (don't loosen this)
+
+- Each keystroke goes into a queue in localStorage (`jcm-sports-queue:<user id>`) and leaves it only when the database confirms. Offline, an expired sign-in, a closed tab and a missing schema all keep the queue.
+- Only the boxes typed in are sent, so a phone and laptop can fill different boxes on one line.
+- Before sending, the row is read again. If the same box changed on another device, the page asks which to keep.
+- A box that can't be read (`12x`) stays, marked red, and isn't sent.
+
+## Differences from the sketch, and why
+
+- Sundries and the total are separate boxes, because a phone's number pad has no space or slash.
+- A finished "how out" folds into its scorebook line; tap it to change it.
+- Cricket pages follow cricket.com.au's match centre (owner's screenshot, 23 Dec), dark by default: deep teal header, lime and yellow marks, slanted capitals, cut corners. The page is a dark teal instead of the shared charcoal. No official artwork: the team tiles are plain colours.
+- The menu lists only sports that have something to open. "Find a team or player" isn't built.
+
+- Scores are wickets first (4/278), the owner's choice, everywhere in the hub.
+
+## Not built yet
+
+- Filling gaps and checking against the match data after play (red mismatch, green filled in), fall of wickets from data, "as it stood after" slider.
+- Matches are the two in `FIRST` (`index.html`); there is no "add a match" yet.
+- Player names come live from ESPN's public squad list; every name can also be typed.

@@ -17,6 +17,7 @@ Live site (GitHub Pages, from `main`): https://jcm-book-library.github.io/sports
 | `apps/tournament/index.html` | Pool-and-knockout tournaments. Live: Rugby League World Cup (men and women). |
 | `apps/race/index.html` | Motorsport. Live: Formula E (on Supabase since Dec 2026). Next: F1 (same app, on Supabase). See `docs/handoff-formula-e.md`. |
 | `apps/cricket/index.html` | Cricket. Live: Big Bash League (first app on Supabase, schema `cricket`; see `docs/handoff-cricket.md`). Tests could join later. |
+| `apps/sports-hub/` | The Sports Hub (schema `sports`): one app that takes over from the rest. See `docs/handoff-sports-hub.md`. |
 | `tools/build_pages.py` | Builds the GitHub Pages copy of every app. Run it after any app change. |
 | `index.html`, `a-league/`, `world-cup/`, `formula-e/` | Built output. Never edit by hand. Each folder has its own `manifest.webmanifest` so it can be saved to a phone home screen. |
 | `tests/run.js`, `tests/tournament.js`, `tests/race.js` | Headless Playwright tests with a stubbed `window.claude` and an in-memory sheet. |

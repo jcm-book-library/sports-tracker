@@ -24,6 +24,7 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 | Rugby League World Cup 2026 (men's and women's) | `world-cup` | Not yet (flags already built in; logos optional) |
 | Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | Done for 10 teams (uploaded 30 Nov), wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Not yet. Wired up: upload `STR.png`, `HEA.png` … (team codes) in the Supabase dashboard and they appear after sign-in |
+| Sports Hub: Test cricket | Supabase bucket `logos`, folder `cricket` | Not wired yet: colour dots for now. Team badges can go in as `AUS.png`, `NZ.png` |
 | English football (Premier League down to League Two, cups) | `england-football` (shared pool) | Not yet (planned for August 2027) |
 
 Add a row for each new competition and update it when the user says a folder is done.
@@ -35,6 +36,10 @@ Google accounts: the logo folders and sports sheets belong to the owner's main G
 ## Every app gets its own icon
 
 So the owner can tell 20-30 trackers apart in tabs, the browser sidebar and on the phone, each app has its own icon: two or three letters (FE, NRL, AFL) in a ring, on the competition's colours. Add a line to `APPS` in `tools/make_icons.py` for each new competition, run it, check `tools/icon-preview.png`, then run `tools/build_pages.py`. Pick a background and ring colour that differ from the existing apps. No official logos in icons (the site is public). After a new icon goes live, the owner re-adds that app to their browser sidebar or home screen, since those keep the icon they first saw.
+
+## Sports Hub (one app for every sport, from Dec 2026)
+
+`apps/sports-hub` is replacing the separate apps drop by drop: read `docs/handoff-sports-hub.md`. Existing apps and sheets stay untouched until the hub has replaced each one and the numbers match.
 
 ## Matchday card convention (all competitions)
 
