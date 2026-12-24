@@ -11,6 +11,7 @@ su postgres -c "$BIN/initdb -D $TMP/db -A trust" >/dev/null
 su postgres -c "$BIN/pg_ctl -D $TMP/db -o '-k $TMP -c listen_addresses=' -l $TMP/log start -w" >/dev/null
 cp "$HERE/supabase/sports/01-schema.sql" "$TMP/schema.sql"; chown postgres "$TMP/schema.sql"
 cp "$HERE/supabase/sports/02-big-bash.sql" "$TMP/two.sql"; chown postgres "$TMP/two.sql"
+cp "$HERE/supabase/sports/03-big-bash-players.sql" "$TMP/three.sql"; chown postgres "$TMP/three.sql"
 P() { su postgres -c "psql -h $TMP -X -q -v ON_ERROR_STOP=1 -At $*"; }
 pass=0; fail=0
 ok() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: got [$2] want [$3]"; fi; }
@@ -70,5 +71,17 @@ ok "another account sees no games" "$(as $FAM "select count(*) from sports.t20_m
 ok "another account can't add games" "$(as $FAM "insert into sports.t20_matches (id) values ('x')" | grep -c 'row-level security')" "1"
 ok "signed-out visitor gets no games" "$(P -c "\"begin; set local role anon; select count(*) from sports.t20_matches; commit;\"" 2>&1 | grep -c 'permission denied for schema sports')" "1"
 ok "RLS on all 8 tables" "$(P -c "\"select count(*) from pg_tables where schemaname='sports' and rowsecurity\"")" "8"
+
+# 4. Script 03 on top of players already typed in the first layout.
+B4="$(P -c "\"select md5(string_agg(row(row_id,match_id,side,pos,name,runs,balls,fours,sixes,wickets,conceded,updated_at)::text, '|' order by row_id)) from sports.t20_players\"")"
+ok "line 21 refused before script 03" "$(as $OWN "insert into sports.t20_players (match_id, side, pos) values ('BBL16-06','home',21)" | grep -c 'violates check')" "1"
+out=$(P -f "$TMP/three.sql" 2>&1 | tail -1); ok "script 03: 2 columns" "$out" "2|1"
+out=$(P -f "$TMP/three.sql" 2>&1 | tail -1); ok "script 03 is safe to run again" "$out" "2|1"
+ok "everything typed before is exactly as it was" "$(P -c "\"select md5(string_agg(row(row_id,match_id,side,pos,name,runs,balls,fours,sixes,wickets,conceded,updated_at)::text, '|' order by row_id)) from sports.t20_players\"")" "$B4"
+ok "old rows are not out, not DNB" "$(as $OWN "select count(*) from sports.t20_players where not is_out and not did_not_bat")" "1"
+ok "a bowler on line 21" "$(as $OWN "insert into sports.t20_players (match_id, side, pos, name, wickets) values ('BBL16-06','home',21,'Sams',1) returning pos")" "21"
+ok "line 41 refused" "$(as $OWN "insert into sports.t20_players (match_id, side, pos) values ('BBL16-06','home',41)" | grep -c 'violates check')" "1"
+out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "running 02 again after 03 does no harm" "$out" "2|2|1"
+ok "another account still sees no players" "$(as $FAM "select count(*) from sports.t20_players")" "0"
 
 echo; echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]
