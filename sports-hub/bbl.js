@@ -181,21 +181,23 @@ function checks(g, s, bat, bowl) {   // soft: they never stop anything saving
   return t;
 }
 const num = 'inputmode="numeric"', nameBox = (p, l, ph, c) => box(p, 'name', l, 'b', `placeholder="${ph}" list="bb-${esc(c)}" autocapitalize="words" spellcheck="false"`);
+/* One button, three taps: not out, out, did not bat, and round again. The typed numbers are never touched. */
+const STATE = { idle: 'not out', in: 'not out', out: 'Out', dnb: 'DNB' };
 function batRow(g, s, p, i) {
   const who = p.name || 'Batter ' + (i + 1), off = B.v3 ? '' : 'disabled', k = esc(p.key), d = duckOf(p), nb = nameBox(p, `${nameOf(g, s)} batter ${i + 1}`, 'Batter ' + (i + 1), g[s]);
-  if (p.did_not_bat) return `<div class="dnb" data-k="${k}"><div class="pr">${nb}<button class="btn small on" data-act="pldnb" data-key="${k}" aria-pressed="true" aria-label="${esc(who)}: did not bat" ${off}>✓ Did not bat</button></div>${notes(p, [])}</div>`;
-  const cell = (c, l) => box(p, c, `${who}, ${l}`, 'n', num), idle = !FIG.some(c => p.raw[c] !== '') && !p.is_out;
-  return `<div data-k="${k}"><div class="pr">${nb}<button class="btn small out${p.is_out ? ' on' : ''}" data-act="plout" data-key="${k}" aria-pressed="${!!p.is_out}" aria-label="${esc(who)}: out" ${off}>${p.is_out ? '✓ ' : ''}Out</button>
-    <span class="rn">${box(p, 'runs', who + ', runs', 'n b', num)}<span class="mk">${d ? duckSvg(d) : B.v3 && !p.is_out && p.runs != null ? '<b title="Not out">*</b>' : ''}</span></span>${cell('balls', 'balls faced')}${cell('fours', 'fours')}${cell('sixes', 'sixes')}
-    ${idle ? `<button class="btn small" data-act="pldnb" data-key="${k}" aria-pressed="false" aria-label="${esc(who)}: did not bat" ${off}>DNB</button>` : `<span class="sr1">${d ? DUCKS[d][1] : p.balls && p.runs != null ? (100 * p.runs / p.balls).toFixed(1) : ''}</span>`}</div>${notes(p, [])}</div>`;
+  const cell = (c, l) => box(p, c, `${who}, ${l}`, 'n', num), fig = FIG.some(c => p.raw[c] !== ''), st = p.did_not_bat ? 'dnb' : p.is_out ? 'out' : fig ? 'in' : 'idle';
+  const sr = p.did_not_bat ? (fig ? 'kept' : '') : d ? DUCKS[d][1] : p.balls && p.runs != null ? (100 * p.runs / p.balls).toFixed(1) : '', under = p.did_not_bat ? (fig ? 'Numbers kept' : '') : d ? DUCKS[d][0] : sr && 'SR ' + sr;
+  return `<div class="${st}" data-k="${k}"><div class="pr"><div class="nm">${nb}<span class="un" aria-hidden="true">${under}</span></div><button class="st" data-act="plstate" data-key="${k}" aria-label="${esc(who)}: ${STATE[st]}. Tap to change" ${off}><i>${STATE[st]}</i></button>
+    <span class="rn${d ? ' ducked' : ''}">${box(p, 'runs', who + ', runs', 'n b', num)}<span class="mk">${d ? duckSvg(d) : B.v3 && !p.is_out && !p.did_not_bat && p.runs != null ? '<b title="Not out">*</b>' : ''}</span></span>${cell('balls', 'balls faced')}${cell('fours', 'fours')}${cell('sixes', 'sixes')}<span class="sr1">${sr}</span></div>${notes(p, [])}</div>`;
 }
 function players(g, s, q, ix) {
-  const bat = batters(g, s, q, ix, true), o = opp(s), bowl = bowlers(g, o, q, ix, true), idle = bat.filter(p => !p.did_not_bat && !p.is_out && !FIG.some(c => p.raw[c] !== '')), full = bat.length < 20 && bat.every(p => !p.blank);
-  return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="pr ph"><span>${dot(g[s])} ${esc(nameOf(g, s))} batting</span><span></span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>
+  const bat = batters(g, s, q, ix, true), o = opp(s), bowl = bowlers(g, o, q, ix, true), idle = bat.filter(p => !p.did_not_bat && !p.is_out && !FIG.some(c => p.raw[c] !== '')), rest = idle.length && idle.length < bat.length, full = bat.length < 20 && bat.every(p => !p.blank);
+  return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="tm"><div class="thd">${dot(g[s])}<span>${esc(nameOf(g, s))}</span>${g.S[s].runs == null ? '' : `<b>${g.S[s].wkts ?? '?'}/${g.S[s].runs}${g.raw[s + '_balls'] ? ` <small>${esc(g.raw[s + '_balls'])} ov</small>` : ''}</b>`}</div>
+    <div class="pr ph"><span>Batting</span><span></span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>
     ${bat.map((p, i) => batRow(g, s, p, i)).join('')}
-    <div class="addrow">${idle.length && idle.length < bat.length ? `<button class="btn small" data-act="plrest" data-id="${esc(g.id)}" data-v="${s}" ${B.v3 ? '' : 'disabled'}>Rest did not bat</button>` : ''}${full ? `<button class="btn dash" data-act="addpl" data-id="${esc(g.id)}" data-v="${s}">+ Batter</button>` : ''}</div>
+    ${rest || full ? `<div class="tft">${rest ? `<button class="btn small" data-act="plrest" data-id="${esc(g.id)}" data-v="${s}" ${B.v3 ? '' : 'disabled'}>Rest did not bat</button>` : ''}${full ? `<button class="btn small" data-act="addpl" data-id="${esc(g.id)}" data-v="${s}">+ Batter</button>` : ''}</div>` : ''}
     <div class="bw ph"><span>${dot(g[o])} ${esc(nameOf(g, o))} bowling</span><span>W</span><span>Runs</span></div>
-    ${bowl.map((p, i) => `<div data-k="${esc(p.key)}"><div class="bw">${nameBox(p, `${nameOf(g, o)} bowler ${i + 1}`, 'Bowler', g[o])}${box(p, 'wickets', `${p.name || 'Bowler ' + (i + 1)}, wickets`, 'n b', num)}${box(p, 'conceded', `${p.name || 'Bowler ' + (i + 1)}, runs conceded`, 'n', num)}</div>${notes(p, [])}</div>`).join('')}</div>`;
+    ${bowl.map((p, i) => `<div data-k="${esc(p.key)}"><div class="bw">${nameBox(p, `${nameOf(g, o)} bowler ${i + 1}`, 'Bowler', g[o])}${box(p, 'wickets', `${p.name || 'Bowler ' + (i + 1)}, wickets`, 'n b', num)}${box(p, 'conceded', `${p.name || 'Bowler ' + (i + 1)}, runs conceded`, 'n', num)}</div>${notes(p, [])}</div>`).join('')}</div></div>`;
 }
 function card(g, q, ix) {
   const both = ['home', 'away'], any = both.some(s => ix.has(g.id + '|' + s)), warn = any ? both.flatMap(s => checks(g, s, batters(g, s, q, ix), bowlers(g, opp(s), q, ix))) : [];
@@ -258,7 +260,10 @@ view.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'bf') { store.edit(b.dataset.key, 'bat_first', b.dataset.v); paint(); }
   else if (a === 'plside') { B.side[b.dataset.id] = b.dataset.v; paint(); }
-  else if (a === 'plout' || a === 'pldnb') { const c = a === 'plout' ? 'is_out' : 'did_not_bat', k = b.dataset.key; store.edit(k, c, store.raw(k, c) === 'true' ? '' : 'true'); paint(); }
+  else if (a === 'plstate') {
+    const k = b.dataset.key, on = c => store.raw(k, c) === 'true', out = on('is_out'), dnb = on('did_not_bat'), set = (c, v) => { if (on(c) !== v) store.edit(k, c, v ? 'true' : ''); };
+    set('is_out', !out && !dnb); set('did_not_bat', out && !dnb); paint();
+  }
   else if (a === 'plrest') { const { id, v } = b.dataset, q = store.q(); batters({ id }, v, q, index(q), true).filter(p => !p.did_not_bat && !p.is_out && !FIG.some(c => p.raw[c] !== '')).forEach(p => store.edit(p.key, 'did_not_bat', 'true')); paint(); }
   else if (a === 'bball') { B.all = !B.all; paint(); }
   else if (a === 'bbload') load();

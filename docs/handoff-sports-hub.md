@@ -1,13 +1,13 @@
 # Sports Hub: handoff
 
-Design doc and sketches are in Claude Docs and on the canvas (links are in the owner's chats, not here). Drops: 1 foundations and Test cricket (25 Dec 2026), 2 cricket fixes and Big Bash (3 Jan), 3 Formula E and the refresh (13 Jan), 4 football and Australia's women (29 Jan).
+Design doc and sketches are in Claude Docs and on the canvas (links are in the owner's chats, not here). Drops: 1 foundations and Test cricket (25 Dec 2026), 2 cricket fixes, Big Bash Insights and earlier seasons (3 Jan; Big Bash scores went live early, 23 Dec), 3 Formula E and the refresh (13 Jan), 4 football and Australia's women (29 Jan).
 
 ## Drop 1: what is built
 
 - Address: `sports-hub/`. It replaces the front page only after the owner approves it.
 - `apps/sports-hub/index.html`: colours (one block at the top: dark is look D, light is look B), menu, Today, scorebook, saving. `insights.js`: Test Insights, loaded only when opened. `sw.js`: keeps a copy of the page for no signal. `tools/build_pages.py` builds and copies all three.
 - `sports-hub/tests-history.json`: packed history of the 2,652 men's Tests up to 17 Dec 2026 (from the Insights sketch). Nothing refreshes it yet, so Insights doesn't count the MCG Test.
-- Database: `supabase/sports/01-schema.sql`, schema `sports`, 6 tables, own rows only, no delete. The next script is `02-...`.
+- Database: `supabase/sports/01-schema.sql`, schema `sports`, 6 tables, own rows only, no delete. Scripts 01, 02 and 03 have all been run; the next one is `04-...`.
 
 ## How saving works (don't loosen this)
 
@@ -34,6 +34,7 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 - **Player details, second layout (24 Dec, owner's notes after the first night):** script `03-big-bash-players.sql` adds `is_out` and `did_not_bat` and allows lines 21 to 40. 11 batters a side; an Out tick (not ticked = not out, `30*`); "Did not bat" per line and for the rest; ducks when out for 0 (0 balls diamond, 1 golden, 2+ plain). Bowlers have their own list under the innings they bowled in (`side` is still the bowler's own team).
 - Lines 1 to 20 are batters, 21 to 40 bowlers. The first night's layout kept both on one line: those lines are read as they are, their bowling figures shown in the bowling list, so nothing was migrated. Don't "tidy" them without a backup.
 - If script 03 isn't there, the ticks and new bowling lines are locked and the rest works. Warnings about player figures show outside Details.
+- **Scorecard, third layout (built 24 Dec from a mockup the owner approved):** one box per innings (`.tm`), ruled like a scorebook, with the bowlers underneath. One button per batter goes not out, Out, DNB, not out (`plstate`); it only changes `is_out` and `did_not_bat`, so typed numbers always stay (faded while DNB, and not counted). A duck covers the 0 (still stored as 0), which shows again while the box is being edited. "Rest did not bat" stays. The match score boxes are unchanged. No database change.
 - Not yet: Insights, earlier seasons, filling results in from match data.
 
 ## Not built yet
