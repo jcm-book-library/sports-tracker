@@ -201,16 +201,31 @@ select.f{padding:6px 4px}
 .bb .more{padding-bottom:14px;display:flex;flex-direction:column;gap:12px}
 .chips.mid{justify-content:center;margin-top:6px}.pick{display:none}
 .pls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-.pr{display:grid;grid-template-columns:minmax(0,1fr) 56px 62px 44px 34px 34px 50px;gap:5px;align-items:center;padding:4px 0}
-.pr .sr1{font-size:12px;text-align:center;color:var(--quiet)}
-.pr .btn.small{min-height:40px;padding:4px 2px;font-size:13px}.btn.small.on{background:var(--mark);border-color:var(--mark);color:var(--page);font-weight:700}
-.dnb .pr{grid-template-columns:minmax(0,1fr) 130px}.dnb .f{color:var(--quiet);background:transparent}.dnb .btn.small.on{font-size:12px;white-space:nowrap;background:transparent;color:var(--quiet);border-color:var(--box-edge)}
-.rn{position:relative;display:block}.mk{position:absolute;right:5px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--quiet);font-size:18px}
-.dk{width:22px;height:22px;margin-right:-3px}.dk .bird{fill:var(--duck)}.dk .eye{fill:var(--duck-ink)}
+/* one box per innings, ruled like a scorebook; the typing boxes have no edges of their own */
+.tm{container-type:inline-size;border:1px solid var(--box-edge);border-radius:8px;overflow:hidden;background:var(--box)}
+.thd{min-height:48px;display:flex;align-items:center;gap:8px;padding:11px 12px;font-weight:700}.thd b{margin-left:auto;font-size:18px}.thd small{font-weight:400;font-size:13px;color:var(--quiet)}
+.pr,.bw{display:grid;border-top:1px solid var(--line);min-height:46px}
+.pr{grid-template-columns:minmax(0,1fr) 66px 56px 44px 36px 36px 58px}.bw{grid-template-columns:minmax(0,1fr) 66px 66px}
+.pr>*,.bw>*{min-width:0}.pr>*+*,.bw>*+*{border-left:1px solid var(--line)}
+.tm .f{height:100%;min-height:44px;border:0;border-radius:0;background:transparent;padding:0}
+.tm .f[data-col="name"]{padding:0 12px}.tm .f.n+.f.n,.tm .rn+.f.n,.bw .f.n{border-left:1px solid var(--line)}
+.tm .f:hover{background:var(--shade)}.tm .f:focus{outline:2px solid var(--mark);outline-offset:-2px;background:var(--page)}.tm .f.bad{border:2px solid var(--bad)}
+.ph{min-height:30px;align-items:center;background:var(--page);font-size:12px;font-weight:700;color:var(--quiet);text-align:center}.ph>*+*{border-left-color:transparent}
+.ph>:first-child{text-align:left;color:var(--ink);font-size:13px;display:flex;align-items:center;gap:7px;padding-left:12px}.bw.ph{border-top:2px solid var(--box-edge)}
+.nm{display:flex;flex-direction:column}.un{display:none;font-size:12px;color:var(--quiet);padding:0 10px 6px;margin-top:-9px;pointer-events:none}
+.tm .msg{padding:0 12px 10px}
+.sr1{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--quiet)}
+.st{border:0;background:transparent;padding:0;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--quiet);white-space:nowrap}.pr>.st{border-left:1px solid var(--line)}.st:focus-visible{outline-offset:-3px}
+.st i{font-style:normal;width:52px;padding:5px 0;border-radius:5px;text-align:center}.idle .st{opacity:.7}
+.out .st i{background:var(--mark);color:var(--page);font-weight:700}.dnb .st i{border:1px dashed var(--box-edge);padding:4px 0}.dnb .f{color:var(--quiet)}.dnb .f.n{opacity:.6}
+/* a duck stands in for the 0; the 0 shows again while you're in the box */
+.rn{position:relative;display:block}.mk{position:absolute;right:2px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--quiet);font-size:17px}
+.ducked .mk{left:0;right:0;justify-content:center}.ducked .f:not(:focus){color:transparent}.ducked .f:focus~.mk{display:none}
+.dk{width:30px;height:30px}.dk .bird{fill:var(--duck)}.dk .eye{fill:var(--duck-ink)}
 .dk.golden .bk{fill:var(--gold)}.dk.golden .rim{fill:none;stroke:var(--duck-ink);stroke-width:1.500;stroke-dasharray:1.500 2.200}.dk.golden .bird{fill:var(--duck-ink)}.dk.golden .eye{fill:var(--gold)}
 .dk.diamond .bk{fill:var(--gem)}.dk.diamond .bird{fill:var(--duck-ink)}.dk.diamond .eye{fill:var(--gem)}
-.bw{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;gap:5px;align-items:center;padding:4px 0}.bw.ph{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.ph{font-size:12px;font-weight:700;color:var(--quiet);text-align:center}.ph>:first-child{text-align:left;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:7px}
+.tft{display:flex;border-top:1px solid var(--line)}.tft .btn{flex:1;border:0;border-radius:0;background:transparent;color:var(--accent-ink);min-height:46px}
+@container (max-width:430px){.pr{grid-template-columns:minmax(0,1fr) 56px 58px 36px 29px 29px}.bw{grid-template-columns:minmax(0,1fr) 58px 68px}.pr>:last-child{display:none}.un:not(:empty){display:block}.tm .f[data-col="name"]{padding:0 4px 0 10px}.ph>:first-child{padding-left:10px}}
 .lad{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 28px 28px 34px 56px;gap:6px;align-items:center;min-height:46px;padding:0 8px;border-top:1px solid var(--line);text-align:center}
 .lad>:last-child{text-align:right}.lad .t{display:flex;align-items:center;gap:8px;text-align:left;font-weight:500}
 .lad.lh{min-height:36px;margin-top:10px;border:0;background:var(--bb-head);color:var(--bb-ink);font-size:12px;font-weight:700}.lad.lh>:nth-child(2){text-align:left}
@@ -268,7 +283,6 @@ select.f{padding:6px 4px}
 @media (max-width:640px){
   .bb .two{gap:10px}.bs,.bs.away{flex-direction:column;align-items:flex-start;gap:6px}.bs.home .t{flex-direction:row}.bs.away{align-items:flex-end}.bs.away .t{flex-direction:row-reverse}
   .bs .f.w{width:34px}.bs .f.r{width:46px}.bs .f.o{width:50px}.bs .sc{gap:3px}.bs label{gap:3px;margin-left:1px}
-  .pr{grid-template-columns:1.250fr 1fr .8fr .8fr 1fr}.pr>:first-child{grid-column:1/5}.dnb .pr>:first-child{grid-column:1/4}.dnb .pr>:last-child{grid-column:4/6}
   .pick{display:flex}.pls{display:block}.pl{display:none}.pl.on{display:block}
   .lad{grid-template-columns:16px minmax(0,1fr) 20px 20px 20px 22px 28px 50px;gap:4px;padding:0 4px;font-size:14px}
   .bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) 50px 50px 40px 40px;gap:6px}
