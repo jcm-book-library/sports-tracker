@@ -21,12 +21,12 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 | Competition | Drive subfolder | Logos |
 |---|---|---|
 | A-League Men | `a-league` (folder id `1XQnuJ0VcjqrCoDRR3_lkkQtDQ7uA5BMB`) | Done, wired up. Files are named by club (`Melbourne City.png`); the Teams tab's `logo` column holds each file name and App Settings `logoFolder` holds the folder id |
-| Sports Hub: A-League Men | Supabase bucket `logos`, folder `a-league` | Not yet copied across. Wired up: upload the same files as the Drive folder (`Melbourne City.png`, or codes like `MCY.png`) in the Supabase dashboard and they replace the dots after sign-in |
+| Sports Hub: A-League Men | Supabase bucket `logos`, folder `a-league` | Done (uploaded 28 Dec 2026, PNG), wired up: named by club (`Melbourne City.png`) or code (`MCY.png`) |
 | Rugby League World Cup 2026 (men's and women's) | `world-cup` | Not yet (flags already built in; logos optional) |
 | Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | Done for 10 teams (uploaded 30 Nov), wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Not yet. Wired up: upload `STR.png`, `HEA.png` … (team codes) in the Supabase dashboard and they appear after sign-in |
 | Sports Hub: Test cricket | Supabase bucket `logos`, folder `cricket` | Not wired yet: colour dots for now. Team badges can go in as `AUS.png`, `NZ.png` |
-| Sports Hub: Premier League | Supabase bucket `logos`, folder `england-football` (shared pool for every English league and cup) | Not yet. Wired up: upload files named by club slug (`man-utd.png`, `arsenal.png`; the full list is in `LEAGUES` in `apps/sports-hub/football.js`) and they replace the dots after sign-in |
+| Sports Hub: Premier League | Supabase bucket `logos`, folder `england-football` (shared pool for every English league and cup) | Done (uploaded 28 Dec 2026, SVG), wired up: named by club slug (`man-utd.svg`; the full list is in `LEAGUES` in `apps/sports-hub/football.js`) or code |
 
 Add a row for each new competition and update it when the user says a folder is done.
 

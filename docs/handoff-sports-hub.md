@@ -51,7 +51,7 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 - **Fixtures** came from the A-League sheet (156 games; matchdays are the owner's), with times from ESPN where the two differed (M0018, M0040, M0051, M0114). The sheet's 44 scores and all its crowds matched ESPN. ESPN gives no matchday.
 - **Postponed games** stay in their own matchday, marked with `*`, and count on the ladder chart from the matchday they were really played in. A game whose date moves by more than 4 days is marked on its own.
 - **Team names** are the owner's list (Western Sydney Wanderers, Auckland FC...); three-letter codes only on All scores and the chart.
-- **Not done:** finals (fixtures, extra time, penalties), earlier seasons, logos (upload to Supabase bucket `logos`, folder `a-league`). The old app and its sheet are untouched.
+- **Not done:** finals (fixtures, extra time, penalties), earlier seasons. The old app and its sheet are untouched.
 - Run one part of the page tests with `node tests/sports-hub.js aLeague`; the results feed copy is `tests/fixtures-aleague.json`.
 
 ## Premier League (built 28 Dec 2026)
@@ -64,5 +64,6 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 - **Fixtures:** 380, from ESPN `eng.1`, in Melbourne time. ESPN gives no matchday; each club's nth game is matchday n, which fits all 380. Dates from about matchday 28 are provisional. A move of more than 10 days counts as postponed (4 in the A-League), because television moves games.
 - **Table:** points, goal difference, goals for. Places marked: 1-4 Champions League, 5 Europa League, 18-20 relegation (`zones`).
 - **Checked:** the table worked out from the 170 results to 27 Dec matches the official one; all 475 listed goals read back the same.
-- **Not done:** assists, yellow cards, line-ups, team of the season, Insights, cups, earlier seasons, logos (Supabase bucket `logos`, folder `england-football`, file names are the third item in each club's entry, such as `man-utd.png`).
+- **Not done:** assists, yellow cards, line-ups, team of the season, Insights, cups, earlier seasons.
+- **Logos:** uploaded 28 Dec for both leagues (Supabase bucket `logos`, folders `england-football` and `a-league`). File names are the third item in each club's entry.
 - Adding another league: one entry in `LEAGUES`, one in `football-games.js`, its colours and `data-comp` in `index.html`, its pages in `route()`, a menu line, tests.
