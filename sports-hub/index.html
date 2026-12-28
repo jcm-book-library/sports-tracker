@@ -59,6 +59,10 @@
 :root{--bb-head:#000000; --bb-ink:#ffffff; --bb-comp:#e5ff00; --bb-comp-ink:#000000; --bb-stripe:linear-gradient(90deg,#3d35ff,#a91bb0 55%,#ff3a2a); --bb-red:rgba(255,58,42,.95); --bb-blue:rgba(61,53,255,.9); --duck:#ffd23f; --duck-ink:#14181b; --gold:#e0a526; --gem:#7fe3f5}
 :root[data-comp="bigbash"][data-theme="dark"]{--mark:#e5ff00}
 :root[data-comp="bigbash"][data-theme="light"]{--mark:#3d35ff}
+/* A-League pages: royal blue with slanted bands, lime for the men's league, coral for the chosen tab. */
+:root{--al-head:#151a96; --al-band:#3640dc; --al-ink:#ffffff; --al-comp:#d3f92b; --al-cut:#111111; --al-tab:#ff4552; --al-tab-ink:#16060a; --redc:#e02b2b}
+:root[data-comp="aleague"][data-theme="dark"]{--mark:#d3f92b}
+:root[data-comp="aleague"][data-theme="light"]{--mark:#2a33c4}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
@@ -265,6 +269,34 @@ select.f{padding:6px 4px}
 .linkish:disabled{color:var(--quiet);text-decoration:none}
 .sc-msg{min-height:20px;font-size:14px;color:var(--quiet)}.sc-msg[data-kind="err"]{color:var(--bad-ink)}
 
+/* A-League */
+.alhead{position:relative;overflow:hidden;margin:0 -32px;background:var(--al-head);color:var(--al-ink)}
+.alhead::before,.alhead::after{content:"";position:absolute;inset:0;background:var(--al-band)}
+.alhead::before{clip-path:polygon(44% 0,56% 0,64% 100%,52% 100%,47% 40%,41% 40%)}.alhead::after{clip-path:polygon(74% 0,84% 0,94% 100%,82% 100%,78% 50%,72% 50%)}
+.alhead .in{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;padding:16px 32px 12px}
+.alhead .kick{font-size:12px;font-weight:700;color:var(--al-comp)}.alhead h1{font-size:30px;line-height:1.05;font-weight:900;text-transform:uppercase}
+.alhead .save{position:absolute;right:32px;top:12px;color:var(--al-ink);background:var(--al-head);padding:3px 8px;border-radius:6px}
+.alhead .save[data-s="wait"],.alhead .save[data-s="bad"]{position:fixed;top:auto;right:auto;padding:9px 14px;background:var(--tip)}
+.altabs{display:flex;gap:4px;padding-top:26px}.altabs a{border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;text-align:center;text-decoration:none;color:var(--al-ink)}.altabs a[aria-current]{background:var(--al-tab);color:var(--al-tab-ink)}
+.alhead .slant{position:relative;z-index:1;height:8px;background:linear-gradient(115deg,var(--al-comp) 0 12%,var(--al-cut) 12% 15%,var(--al-comp) 15% 34%,var(--al-cut) 34% 41%,var(--al-comp) 41% 58%,var(--al-cut) 58% 60%,var(--al-comp) 60% 80%,var(--al-cut) 80% 88%,var(--al-comp) 88%)}
+.alcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.alcols.md{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:-8px}
+.albar{display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:8px}.albar .btn{min-width:44px}.albar .btn:disabled{opacity:.35}.albar select{width:auto;font-weight:700;padding:6px 8px}
+.ag{border-top:1px solid var(--line);padding:6px 0 4px}
+.agl{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px minmax(0,1fr);gap:5px;align-items:center}
+.agl .t{display:flex;align-items:center;gap:8px;line-height:1.15}.agl .t.h{justify-content:flex-end;text-align:right}.agl .t.won{font-weight:700}
+.agl .f{min-height:36px;height:36px;font-size:17px;padding:0}
+.agi{display:block;width:100%;border:0;background:transparent;padding:4px 0 2px;min-height:26px;font-size:12px;line-height:1.3;color:var(--quiet);text-align:center}.agi b{color:var(--ink);font-weight:500}
+.agd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 24px;font-size:13px;padding:4px 0 8px}.agd>div:first-child:not(.wide){text-align:right}.agd .wide{grid-column:1/-1;text-align:center;color:var(--quiet);display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.agd .wide b,.agd .wide .f{color:var(--ink)}.agd .f{width:124px;min-height:34px;margin-left:6px}
+.redc{display:inline-block;width:8px;height:11px;border-radius:1px;background:var(--redc);margin-right:6px;vertical-align:-1px}
+.lg{width:20px;height:20px;object-fit:contain;flex:none}
+.alt{width:100%;border-collapse:collapse;font-size:14px}.alt th{font-size:12px;color:var(--quiet);padding:5px 3px}.alt td{padding:2px 3px;height:32px;border-top:1px solid var(--line)}.alt th,.alt td{text-align:center}.alt .l{text-align:left}.alt td.l span{display:flex;align-items:center;gap:8px;line-height:1.15}.alt .cut td{border-top:2px solid var(--mark)}
+.alh2{font-size:16px;text-align:center}
+.alall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 18px}
+.alall h2{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:3px}.alall h2 span{font-weight:400;font-size:12px;color:var(--quiet)}.alall h2 .lnk{font-weight:700;color:var(--ink);text-decoration:none}
+.aa{display:grid;grid-template-columns:minmax(0,1fr) 30px 30px minmax(0,1fr);gap:3px;align-items:center;padding:1px 0;font-size:13px;font-weight:700}.aa .t{display:flex;align-items:center;gap:6px}.aa .t.h{justify-content:flex-end}.aa .dot{width:8px;height:8px}.aa .lg{width:16px;height:16px}.aa .f{min-height:27px;height:27px;padding:0;border-radius:4px}.aa.fut{opacity:.55}
+.game.al .s{min-width:42px}
+.agl .f:focus,.aa .f:focus{outline:2px solid var(--mark);outline-offset:0}
+.lnk{border:0;background:transparent;padding:2px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}.als{text-align:center;font-size:13px;color:var(--quiet);padding-top:8px;min-height:30px}.alall+.line1{margin:0}.btn.mid{align-self:center}
 @media (max-width:860px){
   .shell{display:block}
   nav.menu{padding:10px 14px}
@@ -275,6 +307,8 @@ select.f{padding:6px 4px}
   nav.menu.open .menulist{display:flex}
   main{padding:0 12px 48px}
   .bbhead{margin:0 -12px}.bbhead .in{padding:16px 12px 0}.bbhead .art{display:none}.bbhead h1{font-size:28px;margin-bottom:10px}.bbhead .save{right:12px;top:14px}
+  .alhead{margin:0 -12px}.alhead .in{padding:10px 12px}.alhead h1{font-size:23px}.alhead .save{right:12px;top:10px}.altabs{width:100%;padding:0}.altabs a{flex:1;padding:10px 4px}.alhead::after{display:none}
+  .alcols,.alcols.md{display:flex;flex-direction:column;gap:24px;align-items:stretch}.alside{display:none}.alall{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.aa .f{min-height:30px;height:30px;font-size:16px}
   .comphead{margin:0 -12px 28px}.comphead .in{padding:16px 12px 0;gap:10px}.comphead h1{font-size:24px;align-self:flex-start}.comphead .save{right:12px;top:20px}
   .centre{gap:8px 8px}.side{flex-direction:column;align-items:flex-start;gap:6px}.side.a{flex-direction:column;align-items:flex-end}.flag{width:58px;height:36px;font-size:16px}
   .big{font-size:23px;text-align:left}.side.a .big{text-align:right}.tn{font-size:16px}.tabs a{padding:11px 26px 10px;font-size:15px}
@@ -282,7 +316,7 @@ select.f{padding:6px 4px}
 }
 @media (max-width:640px){
   .bb .two{gap:10px}.bs,.bs.away{flex-direction:column;align-items:flex-start;gap:6px}.bs.home .t{flex-direction:row}.bs.away{align-items:flex-end}.bs.away .t{flex-direction:row-reverse}
-  .bs .f.w{width:34px}.bs .f.r{width:46px}.bs .f.o{width:50px}.bs .sc{gap:3px}.bs label{gap:3px;margin-left:1px}
+  .agl{grid-template-columns:minmax(0,1fr) 38px 38px minmax(0,1fr)}.agl .t{font-size:14px;gap:6px}.aa .t{gap:4px;font-size:12.5px}.aa .dot{width:7px;height:7px}.alt .g{display:none}.bs .f.w{width:34px}.bs .f.r{width:46px}.bs .f.o{width:50px}.bs .sc{gap:3px}.bs label{gap:3px;margin-left:1px}
   .pick{display:flex}.pls{display:block}.pl{display:none}.pl.on{display:block}
   .lad{grid-template-columns:16px minmax(0,1fr) 20px 20px 20px 22px 28px 50px;gap:4px;padding:0 4px;font-size:14px}
   .bat .gh,.bat .gr{grid-template-columns:minmax(0,1fr) 50px 50px 40px 40px;gap:6px}
@@ -297,6 +331,7 @@ select.f{padding:6px 4px}
   .sum{grid-template-columns:auto minmax(0,1fr);padding:10px 4px}.sum>:nth-child(2){grid-row:2;grid-column:1/-1}.sum>:nth-child(3){text-align:right;max-width:none}
   .minis{gap:6px}
 }
+@media (max-width:400px){.agl .t{font-size:13px;gap:5px}}
 </style>
 
 <div id="signCard" hidden>
@@ -470,6 +505,7 @@ const TABLES = {
   cricket_bowling: { key: ['match_id', 'inn', 'pos'], cols: { name: 't', balls: 'o', maidens: 'i', runs: 'i', wickets: 'w' } },
   t20_matches:     { key: ['id'], cols: { bat_first: 't', home_runs: 'i', home_wkts: 'w', home_balls: 'o', away_runs: 'i', away_wkts: 'w', away_balls: 'o', max_balls: 'o', target: 'i', result: 't', filled: 'y' } },
   t20_players:     { key: ['match_id', 'side', 'pos'], cols: { name: 't', runs: 'i', balls: 'i', fours: 'i', sixes: 'i', wickets: 'w', conceded: 'i', is_out: 'y', did_not_bat: 'y' } },
+  football_matches:{ key: ['id'], cols: { home_goals: 'i', away_goals: 'i', crowd: 'n' } },
   notes:           { key: ['sport', 'kind', 'ref'], cols: { body: 't', was_there: 'y' } }
 };
 const NUMKEY = { inn: 1, pos: 1 };
@@ -482,6 +518,7 @@ function parseCell(type, raw) {   // undefined = can't be read, so it stays in t
   if (type === 'h') return s || 'no';
   if (s === '') return null;
   if (type === 'i') return /^\d{1,4}$/.test(s) ? +s : undefined;
+  if (type === 'n') return /^\d{1,3}(,?\d{3})?$/.test(s) ? +s.replace(',', '') : undefined;   // a crowd: 8,165 or 8165
   if (type === 'w') return /^\d{1,2}$/.test(s) && +s <= 10 ? +s : undefined;
   if (type === 'o') return pOvers(s);
   return s;
@@ -640,13 +677,14 @@ async function refresh() {
     if (store.uid === uid) {
       const rows = {}; for (const [t, l] of [['cricket_matches', ms], ...rest]) for (const r of l) rows[rowKey(t, r)] = r;
       for (const k of store.fresh) if (store.rows[k]) rows[k] = store.rows[k];   // saved while this was loading: newer than what was read
-      for (const k of Object.keys(store.rows)) if (k.startsWith('t20_')) rows[k] = store.rows[k];   // Big Bash loads on its own (bbl.js)
+      for (const k of Object.keys(store.rows)) if (/^(t20|football)_/.test(k)) rows[k] = store.rows[k];   // Big Bash and football load on their own (bbl.js, aleague.js)
       store.rows = rows; store.keepRows(); state.loadedAt = Date.now(); net.problem = '';
     }
   } catch (e) { net.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
   state.loading = false; paint();
   if (store.waiting()) flush();
   if (window.HubBBL) window.HubBBL.load();
+  if (window.HubAL) window.HubAL.load();
 }
 /* Player names to pick from, from ESPN's public squad list. Optional: every name can be typed. */
 async function loadSquads(m) {
@@ -854,19 +892,20 @@ function problemHtml() {
   if (p === 'tables') return `<div class="notice"><span><b>Run the Sports Hub script.</b> In Supabase: SQL Editor, New query, paste 01-schema.sql, Run.</span><button class="btn" data-act="refresh">Try again</button></div>`;
   return '';
 }
-const APPS = [['A-League Men', '../a-league/', '2026/27'], ['Formula E', '../formula-e/', '2026/27'], ['Rugby League World Cup', '../world-cup/', '2026']];
+const APPS = [['A-League Men (old app)', '../a-league/', '2026/27'], ['Formula E', '../formula-e/', '2026/27'], ['Rugby League World Cup', '../world-cup/', '2026']];
 function todayPage() {
   const d = new Date(), tz = { timeZone: 'Australia/Melbourne' }, day = d.toLocaleDateString('en-AU', { ...tz, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
   return `<header class="pagehead"><h1>${esc(day)}</h1>${saveHtml()}</header>${problemHtml()}
   <section><h2 class="sec">Test cricket</h2><div style="height:10px"></div>${matches().map(m => { const B = book(m), t = c => `<i class="dot" style="background:${TEAMS[c] ? TEAMS[c].dot : 'var(--axis)'}"></i>`;
-    return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>${window.HubBBL ? window.HubBBL.todayHtml() : ''}
+    return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>${window.HubBBL ? window.HubBBL.todayHtml() : ''}${window.HubAL ? window.HubAL.todayHtml() : ''}
   <section><h2 class="sec">Your other apps</h2><div style="height:10px"></div><div class="links">${APPS.map(([n, h, s]) => `<a href="${h}">${esc(n)}<span>${esc(s)}</span></a>`).join('')}</div></section>`;
 }
 function menuHtml() {
-  const p = state.page, cr = p !== 'today', bb = p.startsWith('bigbash'), dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
+  const p = state.page, al = p.startsWith('aleague'), cr = p !== 'today' && !al, bb = p.startsWith('bigbash'), dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
   return `<div class="brandrow"><div class="brand"><b>Sports Hub</b><span>RESULTS AND STATS</span></div><button id="menuBtn" data-act="menu" aria-expanded="${state.menu}">Menu</button></div>
-  <div class="menulist">${item('#today', 'Today', !cr)}${item('#tests', 'Cricket', cr)}<div class="sub"><a href="#tests"${cr && !bb ? ' aria-current="page"' : ''}>Tests</a><a href="#bigbash"${bb ? ' aria-current="page"' : ''}>Big Bash</a></div>
-  ${item('../a-league/', 'Football')}${item('../formula-e/', 'Motorsport')}${item('../world-cup/', 'Rugby league')}
+  <div class="menulist">${item('#today', 'Today', p === 'today')}${item('#tests', 'Cricket', cr)}<div class="sub"><a href="#tests"${cr && !bb ? ' aria-current="page"' : ''}>Tests</a><a href="#bigbash"${bb ? ' aria-current="page"' : ''}>Big Bash</a></div>
+  ${item('#aleague', 'Football', al)}<div class="sub"><a href="#aleague"${al ? ' aria-current="page"' : ''}>A-League Men</a></div>
+  ${item('../formula-e/', 'Motorsport')}${item('../world-cup/', 'Rugby league')}
   <div class="menufoot"><div class="two"><button data-act="theme">${dark ? 'Light look' : 'Dark look'}</button><button data-act="refresh">${state.loading ? 'Loading…' : 'Refresh'}</button></div><button data-act="signout">Sign out</button><span>${esc(sb.email())}</span><span>Powered by Cricsheet and ESPN</span></div></div>`;
 }
 /* Taking a box off the page can fire its own events, which ask for another paint: finish this one first. */
@@ -879,10 +918,11 @@ function paint() {
   if (paintAgain) { paintAgain = false; setTimeout(paint, 0); }
 }
 function paintNow() {
-  document.documentElement.dataset.comp = state.page === 'today' ? '' : state.page.startsWith('bigbash') ? 'bigbash' : 'cricket';
+  document.documentElement.dataset.comp = state.page === 'today' ? '' : state.page.startsWith('bigbash') ? 'bigbash' : state.page.startsWith('aleague') ? 'aleague' : 'cricket';
   const v = $('view'); $('menu').classList.toggle('open', state.menu); draw($('menu'), menuHtml());
   const bb = state.page.startsWith('bigbash');
   if (bb) draw(v, window.HubBBL ? problemHtml() + window.HubBBL.page(state.page) : '<p class="q" style="padding-top:28px">Loading Big Bash…</p>');
+  else if (state.page.startsWith('aleague')) draw(v, window.HubAL ? problemHtml() + window.HubAL.page(state.page) : '<p class="q" style="padding-top:28px">Loading A-League…</p>');
   else if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
   else draw(v, state.page === 'tests' ? testsPage() : todayPage());
   setSave();
@@ -897,7 +937,7 @@ function openInsights() {
     () => { insightsJs = null; const el = $('insights'); if (el) draw(el, '<div class="notice"><span>Insights couldn’t load. Check your connection.</span><button class="btn" data-act="again">Try again</button></div>'); });
 }
 function route() {
-  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'bigbash', 'bigbash-ladder'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
+  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'bigbash', 'bigbash-ladder', 'aleague', 'aleague-scores', 'aleague-ladder'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
   paint(); window.scrollTo(0, 0);
 }
 
@@ -923,7 +963,7 @@ view.addEventListener('focusout', e => {   // leaving a finished "how out" folds
 });
 view.addEventListener('keydown', e => {   // Enter goes to the next box
   if (e.key !== 'Enter' || e.target.nodeName !== 'INPUT' || !e.target.dataset.col) return; e.preventDefault();
-  const l = [...view.querySelectorAll('input.f,select.f')].filter(x => x.dataset.col), n = l[l.indexOf(e.target) + 1]; if (n) { n.focus(); if (n.select) n.select(); }
+  const l = [...view.querySelectorAll('input.f,select.f')].filter(x => x.dataset.col && x.tabIndex >= 0), n = l[l.indexOf(e.target) + 1]; if (n) { n.focus(); if (n.select) n.select(); }
 });
 function lineKey(key) { const [, m, inn] = key.split('|'); return { m, inn: +inn }; }
 /* A wicket for someone not on the bowling list yet: give them a line. */
@@ -1059,6 +1099,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 })();
 </script>
 <script src="bbl.js" onload="HubBBL.load(); paint()"></script>
+<script src="aleague.js" onload="HubAL.load(); paint()"></script>
 
 </body>
 </html>

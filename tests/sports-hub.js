@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const DIR = path.resolve(__dirname, '..', 'sports-hub'), SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
 const BASE = 'https://jcm-book-library.github.io/sports-tracker/sports-hub/', SUPA = 'https://apeflgdzclpxiktaxyfk.supabase.co';
-const SCHEMA = fs.readFileSync(path.join(__dirname, '../supabase/sports/01-schema.sql'), 'utf8') + fs.readFileSync(path.join(__dirname, '../supabase/sports/02-big-bash.sql'), 'utf8');
+const SCHEMA = fs.readFileSync(path.join(__dirname, '../supabase/sports/01-schema.sql'), 'utf8') + fs.readFileSync(path.join(__dirname, '../supabase/sports/02-big-bash.sql'), 'utf8') + fs.readFileSync(path.join(__dirname, '../supabase/sports/04-football.sql'), 'utf8');
 // Columns, defaults and keys come from the SQL file itself, so the fake can't drift from the real tables.
 const DB = {};
 for (const m of SCHEMA.matchAll(/create table if not exists sports\.(\w+) \(([\s\S]*?)\n\);/g)) {
@@ -21,7 +21,7 @@ class Store {
   get(t, match) { return this.t[t].find(r => Object.entries(match).every(([k, v]) => String(r[k]) === String(v))); }
   handle(method, t, sp, body, prefer, uid) {
     const flt = r => r.user_id === uid && [...sp].every(([k, v]) => ['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k) || String(r[k]) === v.replace(/^eq\./, ''));
-    if (!DB[t] || (this.no02 && t.startsWith('t20'))) return this.bad('PGRST205', 'no table', 404);
+    if (!DB[t] || (this.no02 && t.startsWith('t20')) || (this.no04 && t.startsWith('football'))) return this.bad('PGRST205', 'no table', 404);
     if (method === 'GET' && this.no03 && /is_out/.test(sp.get('select') || '')) return this.bad('42703', 'column t20_players.is_out does not exist');
     if (method === 'GET') { const o = +(sp.get('offset') || 0); return { status: 200, body: this.t[t].filter(flt).slice(o, o + 1000) }; }
     this.writes.push({ method, t, body });
@@ -44,11 +44,12 @@ async function device(browser, store, { uid = 'u1', width = 1280, signedIn = tru
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await ctx.route('https://jcm-book-library.github.io/**', r => { const f = path.join(DIR, new URL(r.request().url()).pathname.split('/sports-hub/')[1] || 'index.html'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
-  await ctx.route('https://site.api.espn.com/**', r => { store.calls.push('espn'); return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(SQUADS) }); });
+  await ctx.route('https://site.api.espn.com/**', r => { const mo = /aus\.1\/scoreboard\?dates=(\d+)/.exec(r.request().url()); if (mo) { store.calls.push('al' + mo[1]); return store.noFeed ? r.abort() : r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ events: (store.feed || []).filter(e => e.date.slice(0, 7).replace('-', '') === mo[1]) }) }); } store.calls.push('espn'); return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(SQUADS) }); });
   await ctx.route(SUPA + '/**', async r => {
     const q = r.request(), u = new URL(q.url()); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (store.mode === 'offline') return r.abort('internetdisconnected');
     if (u.pathname.startsWith('/auth/')) { if (store.mode === 'expired') return r.fulfill({ status: 400, headers: CORS, body: '{"error_code":"refresh_token_not_found"}' }); return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ access_token: jwt(uid, 1), refresh_token: 'rt2', expires_in: 3600 }) }); }
+    if (u.pathname.startsWith('/storage/')) return r.fulfill({ status: 200, headers: CORS, contentType: /list/.test(u.pathname) ? 'application/json' : 'image/svg+xml', body: /list/.test(u.pathname) ? JSON.stringify(store.logos || []) : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M0 0h9v9z"/></svg>' });
     const h = q.headers(), who = JSON.parse(Buffer.from((h.authorization || '').split('.')[1] || 'e30=', 'base64')).sub;
     if (store.mode === 'expired') return r.fulfill({ status: 401, headers: CORS, body: '{}' });
     if (store.mode === 'noschema') return r.fulfill({ status: 406, headers: CORS, body: '{"code":"PGRST106","message":"Invalid schema: sports"}' });
@@ -266,6 +267,44 @@ async function oldPlayers(browser) {
   await p.fill(`${G} .pl:nth-child(1) ${P('home', 2, 'runs')}`, ''); await p.fill(`${G} .pl:nth-child(1) ${P('home', 2, 'balls')}`, ''); ok('old rows: clearing a score to retype keeps the line', await names(0, 'batter') === 'Short,Overton,Boyce'); await p.fill(`${G} .pl:nth-child(1) ${P('home', 2, 'runs')}`, '9'); await saved(p);
   await p.click(`${G} [data-act=plstate][data-key="t20_players|${id}|away|1"]`); ok('old rows: golden duck once ticked', await p.locator(G + ' .dk.golden').count() === 1); ok('old rows: no page errors', !p.errs.length, p.errs); await p.context().close();
 }
+/* A-League Men. The results feed is a trimmed copy of the real one: the 49 games finished by 27 Dec 2026. */
+const FEED = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures-aleague.json'), 'utf8'));
+const typeSeason = s => { for (const e of FEED) { const r = s.t.football_matches.find(m => m.espn_event === e.id), sc = h => +e.competitions[0].competitors.find(c => c.homeAway === h).score; if (r) Object.assign(r, { home_goals: sc('home'), away_goals: sc('away'), updated_at: new Date(s.clock += 1000).toISOString() }); } };
+async function aLeague(browser) {
+  const s = new Store(); s.feed = FEED; const p = await device(browser, s, { now: '2026-12-28T06:00:00Z' }); p.setDefaultTimeout(8000); await p.goto(BASE + '#aleague');
+  ok('AL: 156 games added once', await until(() => s.t.football_matches.length === 156), s.t.football_matches.length); const row = n => s.t.football_matches.find(m => m.id === 'ALM27-' + String(n).padStart(3, '0')), M = (n, col) => `[data-key="football_matches|ALM27-${String(n).padStart(3, '0')}"][data-col="${col}"]`, G = n => `[data-game="ALM27-${String(n).padStart(3, '0')}"]`, view = () => p.textContent('#view');
+  ok('AL: real results fetched into their own columns', await until(() => s.t.football_matches.filter(m => m.real_home != null).length === 49) && s.t.football_matches.every(m => m.home_goals == null && m.away_goals == null && m.crowd == null), s.t.football_matches.filter(m => m.real_home != null).length);
+  await until(async () => /49 games to catch up on/.test(await view())); ok('AL: counts what is left to type', /49 games to catch up on/.test(await view())); ok('AL: opens on this matchday', await p.inputValue('#alSel') === '10');
+  ok('AL: a result never shows before you type yours', !/HT|Borrello|match/.test(await p.textContent(G(47))) && await p.inputValue(M(47, 'home_goals')) === '', await p.textContent(G(47)));
+  const names = await p.locator('.alside td.l').evaluateAll(l => l.map(x => x.textContent).sort().join()); ok('AL: full team names', names === 'Adelaide United,Auckland FC,Brisbane Roar,Central Coast Mariners,Macarthur FC,Melbourne City,Melbourne Victory,Newcastle Jets,Perth Glory,Sydney FC,Wellington Phoenix,Western Sydney Wanderers', names);
+  // typing: Tab moves on, nothing jumps
+  await p.click(M(47, 'home_goals')); await p.keyboard.type('4'); const at = () => p.evaluate(() => document.activeElement.dataset.key + ' ' + document.activeElement.dataset.col); ok('AL: typing stays in the box', /047 home_goals/.test(await at()), await at());
+  await p.keyboard.press('Tab'); ok('AL: Tab to the away score', /047 away_goals/.test(await at()), await at()); await p.keyboard.type('2'); ok('AL: still there', /047 away_goals/.test(await at()));
+  ok('AL: scorers, half-time and crowd open once the score is in', /B\. Borrello 4'/.test(await p.textContent(G(47))) && /HT 2–1/.test(await p.textContent(G(47))) && /Ferreyra 12' \(OG\)/.test(await p.textContent(G(47))) && await p.isVisible(M(47, 'crowd')), await p.textContent(G(47)));
+  await p.keyboard.press('Tab'); ok('AL: Tab to the next game', /048 home_goals/.test(await at()), await at()); await p.keyboard.type('3'); await p.keyboard.press('Enter'); ok('AL: Enter works too', /048 away_goals/.test(await at()), await at()); await p.keyboard.type('1');
+  ok('AL: one game open at a time', !/Borrello/.test(await p.textContent(G(47))) && await p.locator('.agd').count() === 1); ok('AL: wrong score has a red outline', await p.locator(G(48) + ' .f.bad').count() === 1 && /Doesn’t match: listed as 3–0/.test(await p.textContent(G(48))), await p.textContent(G(48))); ok('AL: and is counted', /1 doesn’t match/.test(await view()));
+  ok('AL: saved, wrong or not', await saved(p) && row(47).home_goals === 4 && row(47).away_goals === 2 && row(48).away_goals === 1 && row(48).real_away === 0, row(48)); await p.fill(M(48, 'away_goals'), '0'); ok('AL: fixed, no outline', await p.locator(G(48) + ' .f.bad').count() === 0 && !/match/.test(await p.textContent(G(48))));
+  await p.click(G(47) + ' .agi'); await p.fill(M(47, 'crowd'), '8,165'); ok('AL: a missing crowd can be typed', await saved(p) && row(47).crowd === 8165, row(47).crowd); ok('AL: ladder moves as you type', /Western Sydney Wanderers11003/.test((await p.textContent('.alside')).replace(/[^\w ]|(?<=\d)\s/g, '')) || /Wanderers1100\+23/.test(await p.textContent('.alside')), await p.textContent('.alside'));
+  await p.fill(M(51, 'home_goals'), 'x'); ok('AL: a letter is not saved, and says so', /can’t be saved/.test(await p.textContent(G(51))) && row(51).home_goals === null); await p.fill(M(51, 'home_goals'), ''); await saved(p);
+  // postponed
+  await p.selectOption('#alSel', 'p'); ok('AL: postponed list', /Adelaide United/.test(await p.textContent(G(6))) && /Postponed/.test(await p.textContent(G(6))) && await p.locator('.ag').count() === 1); await p.selectOption('#alSel', '1'); ok('AL: postponed game stays in matchday 1', await p.locator('.ag').count() === 6 && /Tue 15 Dec/.test(await p.textContent(G(6))) && /Matchday 1 \*/.test(await p.textContent('#alSel')));
+  // all scores, then the whole season against the official ladder
+  await p.click('.altabs a[href="#aleague-scores"]'); await p.waitForSelector('.alall'); ok('AL: all scores has every matchday so far', await p.locator('.alall section').count() === 10 && await p.locator('.aa').count() === 52, [await p.locator('.alall section').count(), await p.locator('.aa').count()]); await p.click(M(1, 'home_goals')); await p.keyboard.type('0'); await p.keyboard.press('Tab'); await p.keyboard.type('0'); await p.keyboard.press('Tab'); ok('AL: Tab runs down the scores', /002 home_goals/.test(await at()), await at()); ok('AL: saved from here too', await saved(p) && row(1).home_goals === 0 && row(1).away_goals === 0);
+  await p.click('[data-act=alall]'); ok('AL: coming up shows the rest', await p.locator('.aa').count() === 156); typeSeason(s); await p.click('nav [data-act=refresh]'); await p.goto(BASE + '#aleague-ladder'); const want = 'Western Sydney Wanderers 9 5 2 2 19 14 +5 17|Wellington Phoenix 8 5 1 2 17 8 +9 16|Sydney FC 8 4 3 1 12 7 +5 15|Macarthur FC 8 4 2 2 11 8 +3 14|Melbourne City 8 4 2 2 10 8 +2 14|Brisbane Roar 7 4 2 1 7 6 +1 14|Auckland FC 9 3 3 3 13 15 −2 12|Melbourne Victory 8 1 6 1 10 10 0 9|Perth Glory 8 2 1 5 9 9 0 7|Central Coast Mariners 9 1 3 5 9 18 −9 6|Adelaide United 9 1 2 6 10 17 −7 5|Newcastle Jets 7 0 3 4 8 15 −7 3';
+  const lad = () => p.locator('.alt tbody tr').evaluateAll(l => l.map(r => [...r.children].slice(1).map(c => c.textContent).join(' ')).join('|')); await until(async () => await lad() === want); ok('AL: ladder matches the official one', await lad() === want, await lad());
+  ok('AL: position chart', await p.locator('.pc-team').count() === 12); await p.click('.pc-chip >> nth=0'); await p.click('.pc-chip >> nth=1'); ok('AL: compare teams', await p.locator('.pc-cmp tbody tr').count() === 2 && /Western Sydney Wanderers\s*1st/.test(await p.textContent('.pc-cmp')), await p.textContent('.pc-cmp'));
+  await p.goto(BASE + '#aleague'); await p.waitForSelector('.ag'); await p.selectOption('#alSel', '10'); ok('AL: all caught up', /All caught up/.test(await view()) && !/match<|don’t match/.test(await view())); 
+  // no signal; and what you typed is never overwritten by the check
+  s.mode = 'offline'; await p.fill(M(47, 'home_goals'), '5'); await p.waitForTimeout(1100); await p.reload(); await p.waitForSelector('.ag'); ok('AL: typing survives no signal and a closed page', await p.inputValue(M(47, 'home_goals')) === '5'); s.mode = 'ok'; await p.evaluate(() => { localStorage.removeItem('jcm-sports-al-asked'); window.dispatchEvent(new Event('online')); }); ok('AL: sent when back', await saved(p) && row(47).home_goals === 5); await p.reload(); await p.waitForSelector('.ag'); await p.waitForTimeout(400); ok('AL: the check never changes your score', row(47).home_goals === 5 && row(47).real_home === 4 && row(47).crowd === 8165 && s.t.football_matches.length === 156);
+  await p.goto(BASE + '#today'); await until(async () => /A-League Men/.test(await view())); ok('AL: on the Today page', /Sydney FC/.test(await view()) && /Macarthur FC/.test(await view())); await p.click('a.game[href="#aleague"]'); ok('AL: opens its matchday', await until(() => p.locator('.ag').count().then(n => n === 6)));
+  await p.goto(BASE + '#tests'); await p.waitForSelector('section.bat'); ok('AL: stays out of the scorebook', !s.t.cricket_batting.length && s.t.t20_matches.length === 44); ok('AL: no page errors', !p.errs.length, p.errs); await p.context().close();
+  // a game moved by weeks is marked postponed, and logos replace the dots
+  const s2 = new Store(); s2.feed = [{ ...FEED[0], id: '401892113', date: '2027-02-10T08:00Z', competitions: [{ ...FEED[0].competitions[0], status: { type: { name: 'STATUS_SCHEDULED', completed: false } }, details: [] }] }]; s2.logos = [{ id: 1, name: 'Melbourne City.png' }, { id: 2, name: 'SYD.svg' }]; const q = await device(browser, s2, { now: '2027-02-08T06:00:00Z' }); await q.goto(BASE + '#aleague'); const mv = () => s2.t.football_matches.find(m => m.id === 'ALM27-050');
+  ok('AL: a moved game is marked postponed on its new date', await until(() => mv() && mv().postponed && mv().date === '2027-02-10') && mv().matchday === 10, mv()); await q.selectOption('#alSel', '10'); ok('AL: logos show when uploaded, dots until then', await until(() => q.locator('.ag img.lg').count().then(n => n === 2)) && await q.locator('.ag .dot').count() === 10, [await q.locator('.ag img.lg').count(), await q.locator('.ag .dot').count()]); await q.context().close();
+  // script 04 not run, and no results feed: the cricket carries on, and scores still save
+  const s3 = new Store(); s3.no04 = true; s3.noFeed = true; const r = await device(browser, s3, { now: '2026-12-28T06:00:00Z' }); await r.goto(BASE + '#aleague'); ok('AL: says to run script 04', await until(async () => /04-football\.sql/.test(await r.textContent('#view')))); ok('AL: boxes locked until then', await r.locator('.ag .f').first().isDisabled()); await openTests(r); await r.fill(K('batting', 1, 1, 'name'), 'Head'); ok('AL: scorebook still saves without script 04', await until(() => (s3.get('cricket_batting', { pos: 1 }) || {}).name === 'Head') && await saved(r));
+  s3.no04 = false; await r.goto(BASE + '#aleague'); await r.click('[data-act=alload]'); await until(async () => !(await r.locator('.ag .f').first().isDisabled())); await r.fill(M(47, 'home_goals'), '1'); await r.fill(M(47, 'away_goals'), '0'); ok('AL: scores save with no results feed', await saved(r) && s3.t.football_matches.find(m => m.id === 'ALM27-047').home_goals === 1 && /Scorers appear after full time/.test(await r.textContent(G(47)))); ok('AL: no page errors without the feed', !r.errs.length, r.errs); await r.context().close();
+}
 async function notReady(browser) {
   { // database not ready
     const s2 = new Store(); s2.mode = 'noschema'; const q = await device(browser, s2); await openTests(q);
@@ -283,15 +322,16 @@ function dayOne() {
   put('innings', 0, { team: 'AUS', byes: 4, leg_byes: 8, wides: 1, no_balls: 2, runs: 278, wickets: 4, balls: 474 }); return s;
 }
 async function layout(browser, width, theme) {
-  const s = dayOne();
+  const s = dayOne(); s.feed = FEED;
 const pl = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: 'BBL16-12', side, pos, ...o }], 'merge-duplicates', 'u1');
   s.handle('POST', 't20_matches', new URLSearchParams(), [{ id: 'BBL16-12', match_no: 12, date: '2026-12-26', start_time: '18:05', home: 'SIX', away: 'HEA', venue: 'SCG', bat_first: 'home', home_runs: 171, home_wkts: 6, home_balls: 120 }], 'merge-duplicates', 'u1');
   [['Smith', 61, 38, 6, 3, 1], ['Philippe', 0, 1, 0, 0, 1], ['Henriques', 0, 0, 0, 0, 1], ['Silk', 0, 4, 0, 0, 1], ['Rocchiccioli', 104, 55, 9, 4, 0], ['Abbott', 3, 5, 0, 0, 0]].forEach(([name, runs, balls, fours, sixes, o], i) => pl('home', i + 1, { name, runs, balls, fours, sixes, is_out: !!o }));
   pl('home', 7, { name: 'Dwarshuis', did_not_bat: true }); pl('home', 8, { name: 'Murphy', did_not_bat: true }); pl('away', 21, { name: 'Bartlett', wickets: 3, conceded: 28 }); pl('away', 22, { name: 'Kuhnemann', wickets: 1, conceded: 35 });
   {
     const q = await device(browser, s, { width, theme, now: '2026-12-26T02:00:00Z' });
-    for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-ladder']) {
+    for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-ladder', 'aleague', 'aleague-scores', 'aleague-ladder']) {
       await q.goto(BASE + '#' + pg); await q.waitForSelector('#view > *'); if (pg === 'insights') await until(async () => /While you’re watching/.test(await q.textContent('#insights')), 30000); await saved(q);
+      if (pg === 'aleague') { await until(() => s.t.football_matches.length === 156); typeSeason(s); if (width < 861) await q.click('#menuBtn'); await q.click('nav [data-act=refresh]'); if (width < 861) await q.click('#menuBtn'); await until(async () => /All caught up/.test(await q.textContent('#view'))); await q.click('.agi >> nth=0'); }
       if (pg === 'tests') { await q.click('[data-act=fold]'); await q.locator('[data-act=how]').first().click(); }
       if (pg === 'bigbash') { await until(() => q.locator('.bb').count()); await q.locator('[data-act=fold]').first().click(); }
       const over = await wide(q); ok(`${width} ${theme} ${pg}: no sideways scrolling`, over <= 0, over);
@@ -302,7 +342,7 @@ const pl = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams
   }
 }
 (async () => {
-  const browser = await chromium.launch(), jobs = [play, bigBash, oldPlayers, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => b => layout(b, w, th)))];
+  const browser = await chromium.launch(), jobs = [play, bigBash, oldPlayers, aLeague, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => Object.defineProperty(b => layout(b, w, th), 'name', { value: `layout${w}${th}` })))].filter(j => !process.argv[2] || j.name.startsWith(process.argv[2]));   // node tests/sports-hub.js aLeague runs one part
   const each = async () => { while (jobs.length) await jobs.shift()(browser); };   // a few at a time; no part depends on another
   await Promise.all([1, 2, 3, 4].map(each));
   await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

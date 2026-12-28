@@ -256,7 +256,7 @@ const view = document.getElementById('view');
 const mine = e => { const el = e.target, k = el.dataset && el.dataset.key; if (!k || !el.dataset.col || !k.startsWith('t20_matches|')) return; if (store.raw(k, 'filled') === 'true') store.edit(k, 'filled', ''); };
 view.addEventListener('input', mine, true); view.addEventListener('change', mine, true);
 view.addEventListener('click', e => {
-  const p = e.target.closest('[data-pc]'); if (p) { B.sel = pcToggle(B.sel, p.dataset.pc); paint(); return; }
+  const p = state.page.startsWith('bigbash') && e.target.closest('[data-pc]'); if (p) { B.sel = pcToggle(B.sel, p.dataset.pc); paint(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'bf') { store.edit(b.dataset.key, 'bat_first', b.dataset.v); paint(); }
   else if (a === 'plside') { B.side[b.dataset.id] = b.dataset.v; paint(); }
@@ -311,5 +311,5 @@ function posChart(steps, teams, sel) {
 const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
 const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
 B.v3 = LS.get('jcm-sports-bbl3', false);
-window.HubBBL = { load, page, todayHtml };
+window.HubBBL = { load, page, todayHtml, posChart, pcToggle };
 })();
