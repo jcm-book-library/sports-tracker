@@ -12,6 +12,7 @@ su postgres -c "$BIN/pg_ctl -D $TMP/db -o '-k $TMP -c listen_addresses=' -l $TMP
 cp "$HERE/supabase/sports/01-schema.sql" "$TMP/schema.sql"; chown postgres "$TMP/schema.sql"
 cp "$HERE/supabase/sports/02-big-bash.sql" "$TMP/two.sql"; chown postgres "$TMP/two.sql"
 cp "$HERE/supabase/sports/03-big-bash-players.sql" "$TMP/three.sql"; chown postgres "$TMP/three.sql"
+cp "$HERE/supabase/sports/04-football.sql" "$TMP/four.sql"; chown postgres "$TMP/four.sql"
 P() { su postgres -c "psql -h $TMP -X -q -v ON_ERROR_STOP=1 -At $*"; }
 pass=0; fail=0
 ok() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: got [$2] want [$3]"; fi; }
@@ -83,5 +84,21 @@ ok "a bowler on line 21" "$(as $OWN "insert into sports.t20_players (match_id, s
 ok "line 41 refused" "$(as $OWN "insert into sports.t20_players (match_id, side, pos) values ('BBL16-06','home',41)" | grep -c 'violates check')" "1"
 out=$(P -f "$TMP/two.sql" 2>&1 | tail -1); ok "running 02 again after 03 does no harm" "$out" "2|2|1"
 ok "another account still sees no players" "$(as $FAM "select count(*) from sports.t20_players")" "0"
+
+# 5. Script 04 (football) on top of everything above.
+ALL="$(P -c "\"select md5((select string_agg(x::text, '|' order by row_id) from sports.t20_players x) || (select string_agg(x::text, '|' order by row_id) from sports.t20_matches x) || (select string_agg(x::text, '|' order by row_id) from sports.cricket_batting x))\"")"
+out=$(P -f "$TMP/four.sql" 2>&1 | tail -1); ok "script 04: 1 table, locked" "$out" "1|1"
+ok "owner can add a football game" "$(as $OWN "insert into sports.football_matches (id, matchday, home, away) values ('ALM27-001',1,'SYD','WSW') returning comp || season")" "ALM2026/27"
+ok "one score changes only that box" "$(as $OWN "insert into sports.football_matches (id, home_goals) values ('ALM27-001',2) on conflict (user_id, id) do update set home_goals = excluded.home_goals returning home || home_goals || away")" "SYD2WSW"
+ok "the checker leaves your score alone" "$(as $OWN "insert into sports.football_matches (id, real_home, real_away) values ('ALM27-001',0,0) on conflict (user_id, id) do update set real_home = excluded.real_home, real_away = excluded.real_away returning home_goals || '-' || real_home")" "2-0"
+out=$(P -f "$TMP/four.sql" 2>&1 | tail -1); ok "script 04 is safe to run again" "$out" "1|1"
+ok "your score survived the re-run" "$(as $OWN "select home_goals from sports.football_matches")" "2"
+ok "a silly score refused" "$(as $OWN "update sports.football_matches set home_goals = 100" | grep -c 'violates check')" "1"
+ok "no delete grant on football" "$(as $OWN "delete from sports.football_matches" | grep -c 'permission denied')" "1"
+ok "another account sees no football" "$(as $FAM "select count(*) from sports.football_matches")" "0"
+ok "another account can't add football" "$(as $FAM "insert into sports.football_matches (id) values ('x')" | grep -c 'row-level security')" "1"
+ok "signed-out visitor gets no football" "$(P -c "\"begin; set local role anon; select count(*) from sports.football_matches; commit;\"" 2>&1 | grep -c 'permission denied for schema sports')" "1"
+ok "RLS on all 9 tables" "$(P -c "\"select count(*) from pg_tables where schemaname='sports' and rowsecurity\"")" "9"
+ok "cricket and Big Bash rows untouched by 04" "$(P -c "\"select md5((select string_agg(x::text, '|' order by row_id) from sports.t20_players x) || (select string_agg(x::text, '|' order by row_id) from sports.t20_matches x) || (select string_agg(x::text, '|' order by row_id) from sports.cricket_batting x))\"")" "$ALL"
 
 echo; echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]
