@@ -7,6 +7,7 @@ Last rewritten: 30 Nov 2026 (after the Formula E switch). **Rewrite this file at
 
 ## Where things stand
 - **Sports Hub, Drop 1** : Test scorebook and Insights at `sports-hub/`, schema `sports`. See `docs/handoff-sports-hub.md`. Live since 23 Dec; the owner checked saving on laptop and phone. Big Bash scores and ladder (script 02) followed on 23 Dec. Drop 2 (refinements after the MCG Test, Big Bash Insights) is due 3 Jan; the list is in the design doc's Improvements section.
+- **Sports Hub football:** A-League Men is in use (28 Dec). Premier League is built and needs script `05-football-scorers.sql` run once. Both are in `docs/handoff-sports-hub.md`.
 - Live on GitHub Pages from `main`: the hub, **A-League Men** (`apps/team-match`), **Rugby League World Cup** (`apps/tournament`, finished), **Formula E** (`apps/race`, see `docs/handoff-formula-e.md`) and **Big Bash League** (`apps/cricket`, see `docs/handoff-cricket.md`).
 - **Formula E switched to Supabase on 30 Nov** (schema `formula_e`): schema run, exposed, sheet copied (all 11 tabs matched), logos uploaded to the bucket. The sheet is now an archive; the claude.ai copy is read-only. Details in its handoff.
 - **Formula E calendar fixed** in the sheet (FIA update, 12 Nov): Mexico City 16 Jan is round 1; Sanya 3 Apr; Jeddah 16–17 Apr (rounds 6–7, ids `2627-R01`/`R02` kept).
@@ -31,7 +32,7 @@ Last rewritten: 30 Nov 2026 (after the Formula E switch). **Rewrite this file at
 3. **Formula E look:** restyle to the official site from a screenshot at the season start; Opel and Fortescue logos; TBA seats in `lineups`.
 4. Owner keeps pasting A-League scorers; fix anything the reader gets wrong.
 5. Tidy to `STANDARDS.md`: trim `CLAUDE.md` (limit 400 words; it is well over), add `audience` and `standards` to `project.json`.
-6. AFL, then F1 (race app with schema `f1`), European football from August 2027.
+6. AFL, then F1 (race app with schema `f1`), other European football from August 2027.
 
 ## Gotchas
 - A new session sees only merged `main`. Re-attach the repo; reinstall tools (`python3 -m pip install beautifulsoup4`).

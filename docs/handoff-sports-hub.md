@@ -45,7 +45,7 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 
 ## A-League Men (first football competition, built 28 Dec 2026)
 
-- **Files:** `apps/sports-hub/aleague.js`, script `supabase/sports/04-football.sql` (one table, `sports.football_matches`, made to hold other leagues too through `comp`), CSS and colours in `index.html`. Pages: `#aleague` (matchday, live ladder beside it on a laptop), `#aleague-scores` (every score so far on one screen), `#aleague-ladder` (ladder and position chart).
+- **Files:** `apps/sports-hub/football.js` (every league), fixtures in `football-games.js`, script `supabase/sports/04-football.sql` (one table, `sports.football_matches`, made to hold other leagues too through `comp`), CSS and colours in `index.html`. Pages: `#aleague` (matchday, live ladder beside it on a laptop), `#aleague-scores` (every score so far on one screen), `#aleague-ladder` (ladder and position chart).
 - **The owner types the scores**; the hub never fills them in. The season is being typed from matchday 1, on purpose. Tab moves on; nothing jumps by itself (the owner tried it in the mockup and it felt rushed). Once both scores are in, that game's scorers, red cards and crowd open under it, one game at a time.
 - **Checking:** after full time the browser reads ESPN's monthly list (`aus.1/scoreboard?dates=YYYYMM`) and saves it in separate columns (`real_*`, scorers, red cards). It never writes to `home_goals`, `away_goals` or `crowd`. A result is never shown before the owner has typed theirs. A wrong score gets the red outline and "listed as 3–0", with no source named. Crowds missing from the feed can be typed.
 - **Fixtures** came from the A-League sheet (156 games; matchdays are the owner's), with times from ESPN where the two differed (M0018, M0040, M0051, M0114). The sheet's 44 scores and all its crowds matched ESPN. ESPN gives no matchday.
@@ -53,3 +53,16 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 - **Team names** are the owner's list (Western Sydney Wanderers, Auckland FC...); three-letter codes only on All scores and the chart.
 - **Not done:** finals (fixtures, extra time, penalties), earlier seasons, logos (upload to Supabase bucket `logos`, folder `a-league`). The old app and its sheet are untouched.
 - Run one part of the page tests with `node tests/sports-hub.js aLeague`; the results feed copy is `tests/fixtures-aleague.json`.
+
+## Premier League (built 28 Dec 2026)
+
+- **Files:** an entry in `LEAGUES` at the top of `apps/sports-hub/football.js`, fixtures under `EPL` in `football-games.js`, script `supabase/sports/05-football-scorers.sql` (two new columns, `my_home_scorers` and `my_away_scorers`). Pages: `#epl`, `#epl-scores`, `#epl-ladder`, `#epl-scorers`. Until script 05 is run, scores save and only the scorer boxes are locked.
+- **The owner types scores and goal scorers**, by choice: it is how they keep up with player form. Everything else (half-time, red cards, crowd) fills in. Scorers left out are filled in, outlined green; the game just typed waits for the owner first ("Fill in for me").
+- **Scorer reader** (`readScorers`): takes most website formats (`Haaland 12, 45+2p`, `(12', 45'+2' PEN)`, minute first, minute on the next line, running score, assists in brackets, own goals, headings, red cards skipped) and tidies the box to one goal a line when the owner leaves it. When a format fails, add it to the list in `premier()` in `tests/sports-hub.js` first, then fix the reader.
+- **Checks:** scorer count against the score, and each goal against the listed one (surname alone is enough, one slip in a longer name is allowed, minutes may differ by one). They warn in red and never block a save.
+- **Scorers page:** goals by player, from what was typed plus what was filled in. Own goals don't count. Typed names take the listed spelling when they match.
+- **Fixtures:** 380, from ESPN `eng.1`, in Melbourne time. ESPN gives no matchday; each club's nth game is matchday n, which fits all 380. Dates from about matchday 28 are provisional. A move of more than 10 days counts as postponed (4 in the A-League), because television moves games.
+- **Table:** points, goal difference, goals for. Places marked: 1-4 Champions League, 5 Europa League, 18-20 relegation (`zones`).
+- **Checked:** the table worked out from the 170 results to 27 Dec matches the official one; all 475 listed goals read back the same.
+- **Not done:** assists, yellow cards, line-ups, team of the season, Insights, cups, earlier seasons, logos (Supabase bucket `logos`, folder `england-football`, file names are the third item in each club's entry, such as `man-utd.png`).
+- Adding another league: one entry in `LEAGUES`, one in `football-games.js`, its colours and `data-comp` in `index.html`, its pages in `route()`, a menu line, tests.
