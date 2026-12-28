@@ -26,7 +26,7 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 | Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | Done for 10 teams (uploaded 30 Nov), wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Not yet. Wired up: upload `STR.png`, `HEA.png` … (team codes) in the Supabase dashboard and they appear after sign-in |
 | Sports Hub: Test cricket | Supabase bucket `logos`, folder `cricket` | Not wired yet: colour dots for now. Team badges can go in as `AUS.png`, `NZ.png` |
-| English football (Premier League down to League Two, cups) | `england-football` (shared pool) | Not yet (planned for August 2027) |
+| Sports Hub: Premier League | Supabase bucket `logos`, folder `england-football` (shared pool for every English league and cup) | Not yet. Wired up: upload files named by club slug (`man-utd.png`, `arsenal.png`; the full list is in `LEAGUES` in `apps/sports-hub/football.js`) and they replace the dots after sign-in |
 
 Add a row for each new competition and update it when the user says a folder is done.
 

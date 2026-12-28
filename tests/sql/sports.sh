@@ -13,6 +13,7 @@ cp "$HERE/supabase/sports/01-schema.sql" "$TMP/schema.sql"; chown postgres "$TMP
 cp "$HERE/supabase/sports/02-big-bash.sql" "$TMP/two.sql"; chown postgres "$TMP/two.sql"
 cp "$HERE/supabase/sports/03-big-bash-players.sql" "$TMP/three.sql"; chown postgres "$TMP/three.sql"
 cp "$HERE/supabase/sports/04-football.sql" "$TMP/four.sql"; chown postgres "$TMP/four.sql"
+cp "$HERE/supabase/sports/05-football-scorers.sql" "$TMP/five.sql"; chown postgres "$TMP/five.sql"
 P() { su postgres -c "psql -h $TMP -X -q -v ON_ERROR_STOP=1 -At $*"; }
 pass=0; fail=0
 ok() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: got [$2] want [$3]"; fi; }
@@ -100,5 +101,14 @@ ok "another account can't add football" "$(as $FAM "insert into sports.football_
 ok "signed-out visitor gets no football" "$(P -c "\"begin; set local role anon; select count(*) from sports.football_matches; commit;\"" 2>&1 | grep -c 'permission denied for schema sports')" "1"
 ok "RLS on all 9 tables" "$(P -c "\"select count(*) from pg_tables where schemaname='sports' and rowsecurity\"")" "9"
 ok "cricket and Big Bash rows untouched by 04" "$(P -c "\"select md5((select string_agg(x::text, '|' order by row_id) from sports.t20_players x) || (select string_agg(x::text, '|' order by row_id) from sports.t20_matches x) || (select string_agg(x::text, '|' order by row_id) from sports.cricket_batting x))\"")" "$ALL"
+
+# 6. Script 05 (scorers you type) on top of scores already typed.
+FB="$(P -c "\"select md5(string_agg(row(row_id,id,home,away,home_goals,away_goals,crowd,real_home,home_scorers,updated_at)::text, '|' order by row_id)) from sports.football_matches\"")"
+out=$(P -f "$TMP/five.sql" 2>&1 | tail -1); ok "script 05: 2 columns" "$out" "2|0"
+out=$(P -f "$TMP/five.sql" 2>&1 | tail -1); ok "script 05 is safe to run again" "$out" "2|0"
+ok "football rows exactly as they were" "$(P -c "\"select md5(string_agg(row(row_id,id,home,away,home_goals,away_goals,crowd,real_home,home_scorers,updated_at)::text, '|' order by row_id)) from sports.football_matches\"")" "$FB"
+ok "owner can add scorers" "$(as $OWN "insert into sports.football_matches (id, my_home_scorers) values ('ALM27-001','Smith 9') on conflict (user_id, id) do update set my_home_scorers = excluded.my_home_scorers returning my_home_scorers || home_goals")" "Smith 92"
+out=$(P -f "$TMP/four.sql" 2>&1 | tail -1); ok "running 04 again after 05 does no harm" "$out" "1|1"
+ok "another account sees no scorers" "$(as $FAM "select count(my_home_scorers) from sports.football_matches")" "0"
 
 echo; echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

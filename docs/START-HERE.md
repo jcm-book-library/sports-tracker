@@ -42,8 +42,8 @@ The owner sizes each competition by how closely they follow it (set 27 Nov 2026,
 
 | Category | What gets recorded | Competitions |
 |---|---|---|
-| 1 | Heavy data and stats, granular, entered by the owner | NRL, F1 (NRLW Cat 1 or 2, same app as NRL) |
-| 2 | Results plus scorers, attendances and similar, lighter stats | A-League, Rugby League World Cup, Formula E, AFL, Premier League |
+| 1 | Entered by the owner in detail, because they enjoy it and remember it better | NRL and F1 (heaviest), Test cricket, Premier League (scores and scorers; lighter than NRL). NRLW Cat 1 or 2, same app as NRL |
+| 2 | Results plus scorers, attendances and similar, lighter stats | A-League (in Sports Hub: scores only, the rest fills in), Rugby League World Cup, Formula E, AFL |
 | 3 | Results and little else, like the old spreadsheets | Big Bash, Championship, League One, IndyCar, Supercars |
 
 New apps start on Supabase, not a Google Sheet (control-room STANDARDS A7). Big Bash was the first.
