@@ -38,11 +38,21 @@ const plainName = t => String(t || '').toLowerCase().replace(/ø/g, 'o').replace
 const CLUBS = new Set(LEAGUES.flatMap(l => Object.entries(l.teams).flatMap(([c, t]) => [c, t[0], t[0] + ' FC', t[2].replace(/-/g, ' ')])).map(plainName));
 const SKIP = /^(goals?|goal ?scorers?|scorers?|home|away|ht|ft|half ?time|full ?time)\s*:?$/i, CARD = /\b(red|yellow) cards?\b|\bsent off\b|\bsecond yellow\b|\u{1F7E5}|\u{1F7E8}/iu;
 const TAGS = { pen: 'pen', pens: 'pen', penalty: 'pen', pk: 'pen', p: 'pen', og: 'og', o: 'og', own: 'og' };
+/* The BBC repeats each goal in words made for screen readers: Y. Tielemans (47')Goal 47 minutes. The words go when that minute is already there; an own goal or penalty said only in the words is kept. */
+const SPOKEN = /,?\s*\b(own goal|penalty(?: goal)?|goal)\s+(\d{1,3})\s+minutes?(?:\s+plus\s+(\d{1,2}))?/gi;
+const unspoken = text => {
+  const bare = text.replace(SPOKEN, ' '), at = (m, x) => new RegExp(`(?<!\\d)${m}(?!\\d)'?${x ? `\\s*\\+\\s*${x}(?!\\d)` : "(?!\\s*\\+)"}'?`);
+  return text.split('\n').map(line => {
+    const said = []; let out = line.replace(SPOKEN, (all, kind, m, x) => { if (!at(m, x).test(bare)) return all; said.push([kind, m, x]); return ' '; });
+    for (const [kind, m, x] of said) if (!/^goal/i.test(kind)) out = out.replace(new RegExp(at(m, x).source + '(?!\\s*(?:p|pens?|penalty|og|own)\\b)', 'i'), t => t + (/^own/i.test(kind) ? ' og' : ' pen'));
+    return out;
+  }).join('\n');
+};
 const seenText = new Map();
 function readScorers(text) {
   const key = String(text || ''), had = seenText.get(key); if (had) return had;
   const goals = [], bad = [], all = [];
-  for (const raw of key.replace(/[’′‘`´]/g, "'").split(/\r?\n|;/)) {
+  for (const raw of unspoken(key.replace(/[’′‘`´]/g, "'")).split(/\r?\n|;/)) {
     if (CARD.test(raw)) continue;
     const line = raw.replace(/\p{Extended_Pictographic}|\uFE0F/gu, ' ').replace(/\b(assist(ed)?( by)?|assists?)\b.*?(?=[)\]]|$)/gi, ' ')
       .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '').replace(/(\d{1,3})\s*'?\s*\+\s*(\d{1,2})/g, '$1+$2').replace(/(^|[\s(\[])\d{1,2}\s*[-–:]\s*\d{1,2}(?=[\s)\]]|$)/g, '$1 ')
@@ -50,7 +60,7 @@ function readScorers(text) {
       .replace(/[(\[]([^)\]]*)[)\]]/g, (m, x) => { const t = x.trim(); return /\d/.test(t) ? ` ${x} ` : /^(pens?|penalty|pk|p|og|o)\.?$/i.test(t) ? ` \u0001${TAGS[t.toLowerCase().replace('.', '')]} ` : ' '; });   // words in brackets are the assist
     if (!line.trim() || SKIP.test(line.trim()) || CLUBS.has(plainName(line))) continue;
     // minute (with a p or og stuck to it) | mark | separator | name
-    const re = /(\d{1,3})(?:\+(\d{1,2}))?\s*(?:'|mins?\b|th\b|st\b|nd\b|rd\b)*((?:pens?|pk|p|og)\b|\s*(?:pens?|pk|og|p(?!\.|'|\s+\p{L}))\b)?|\u0001(pen|og)|\b(pens?|penalty|pk|og)\b\.?|([,&\/|•·]|\s[-–—]\s|\band\b)|((?:\p{L}|(?<=\p{L})')[\p{L}\p{M}'.-]*(?:\s+(?!(?:and|pens?|penalty|pk|og)\b)\p{L}[\p{L}\p{M}'.-]*)*)/giu;
+    const re = /(\d{1,3})(?:\+(\d{1,2}))?\s*(?:'|min(?:ute)?s?\b|th\b|st\b|nd\b|rd\b)*((?:pens?|pk|p|og)\b|\s*(?:pens?|pk|og|p(?!\.|'|\s+\p{L}))\b)?|\u0001(pen|og)|\b(pens?|penalty|pk|og)\b\.?|([,&\/|•·]|\s[-–—]\s|\band\b)|((?:\p{L}|(?<=\p{L})')[\p{L}\p{M}'.-]*(?:\s+(?!(?:and|pens?|penalty|pk|og)\b)\p{L}[\p{L}\p{M}'.-]*)*)/giu;
     let m, n = 0; const toks = [];
     while ((m = re.exec(line))) {
       if (m[1] != null) { toks.push({ k: 'min', min: +m[1], extra: +m[2] || 0, tag: m[3] ? TAGS[m[3].trim().toLowerCase()] : '' }); n++; }
