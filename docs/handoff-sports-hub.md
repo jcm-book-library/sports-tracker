@@ -120,7 +120,8 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Points taken off:** Southampton 4 (`less`). Add any new deduction there.
 - **Light on the device and network:** half-times, scorers, crowds and logos for these four are fetched the first time each league is opened, not at start-up. Football rows are kept on the device without their blanks (`slim()`).
 - **Today:** one line a league under "More English football".
-- **Not done:** logos, play-offs, cups, wrap-ups. Next is the English weekend round-up (suggested home: Today), then NFL before the playoffs in mid-January.
+- **Logos:** the owner uploaded them 30 Dec 2026.
+- **Not done:** play-offs, cups. Next is NFL before the playoffs in mid-January.
 - Tests: `node tests/sports-hub.js lower`; `tests/fixtures-league-one.json` is the feed for League One matchdays 9 and 20.
 
 ## English weekend round-up (built 30 Dec 2026)

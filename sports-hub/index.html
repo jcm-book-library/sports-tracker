@@ -117,6 +117,7 @@ main{min-width:0;padding:0 32px 56px;max-width:1040px;width:100%}
 .centre{width:100%;max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 20px;align-items:center}
 .side{display:flex;align-items:center;gap:18px;min-width:0}.side.a{flex-direction:row-reverse}
 .flag{flex:none;width:92px;height:60px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;font-style:italic;border-radius:2px}
+.fl{width:24px;height:18px;border-radius:2px;flex:none}img.flag{width:80px;height:60px;border-radius:4px}
 .big{font-size:32px;font-weight:700;line-height:1.15;min-width:0}
 .tn{font-size:21px;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.15;text-align:left}.tn.a{text-align:right}
 .tag{border:2px solid var(--comp);color:var(--comp);font-size:12px;font-weight:700;letter-spacing:.03em;padding:5px 10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
@@ -376,7 +377,7 @@ select.f{padding:6px 4px}
   .alhead{margin:0 -12px}.alhead .in{padding:10px 12px}.alhead h1{font-size:23px}.alhead .save{right:12px;top:10px}.altabs{width:100%;padding:0}.altabs a{flex:1;padding:10px 4px}.alhead::after{display:none}
   .alcols,.alcols.md{display:flex;flex-direction:column;gap:24px;align-items:stretch}.alside{display:none}.alall{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.aa .f{min-height:30px;height:30px;font-size:16px}
   .comphead{margin:0 -12px 28px}.comphead .in{padding:16px 12px 0;gap:10px}.comphead h1{font-size:24px;align-self:flex-start}.comphead .save{right:12px;top:20px}
-  .centre{gap:8px 8px}.side{flex-direction:column;align-items:flex-start;gap:6px}.side.a{flex-direction:column;align-items:flex-end}.flag{width:58px;height:36px;font-size:16px}
+  .centre{gap:8px 8px}.side{flex-direction:column;align-items:flex-start;gap:6px}.side.a{flex-direction:column;align-items:flex-end}.flag{width:58px;height:36px;font-size:16px}img.flag{width:48px;height:36px}
   .big{font-size:23px;text-align:left}.side.a .big{text-align:right}.tn{font-size:16px}.tabs a{padding:11px 26px 10px;font-size:15px}
   .f{font-size:16px}.how .f{font-size:16px}
 }
@@ -716,6 +717,11 @@ const saveHtml = () => { const [s, t] = saveText(); return `<span class="save" d
 
 /* ---------- loading ---------- */
 const TEAMS = { AUS: { name: 'Australia', dot: 'var(--aus)' }, NZ: { name: 'New Zealand', dot: 'var(--nz)' } };
+/* National flags, built in. From flag-icons 7.10.0 by Panayiotis Lipiridis (MIT licence). A country without one here keeps its colour. */
+const FLAGS = {
+  AUS: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><path fill="#012169" d="M0 0h640v480H0z"/><path fill="#fff" d="M0 0h40l280 210v30h-40L0 30Zm280 0h40v30L40 240H0v-30Z"/><path fill="#e4002b" d="M186.7 120 320 220v20L160 120ZM160 140 26.7 240H0l160-120ZM0 0l160 120h-26.7L0 20Zm293.3 0H320L160 120v-20Z"/><path fill="#fff" d="M120 0v240h80V0zM0 80v80h320V80z"/><path fill="#e4002b" d="M136 0v240h48V0zM0 96v48h320V96z"/><path fill="#fff" d="m160 288 13.9 43.2 42.4-16-25.1 37.7 39 23.1-45.2 4 6.2 44.9L160 392l-31.2 32.9 6.2-45-45.2-3.9 39-23.1-25-37.8 42.3 16zm320 67.4 6 18.9 18.6-7-11 16.5 17 10-19.7 1.8 2.8 19.6L480 401l-13.7 14.3 2.8-19.6-19.8-1.7 17-10.1-11-16.5 18.6 7zM369.8 181l6.1 18.9 18.6-7-11 16.4 17 10.2-19.7 1.7 2.7 19.6-13.7-14.4-13.6 14.4 2.7-19.6-19.7-1.7 17-10.2-11-16.5 18.6 7zM480 61.7l6 18.8 18.6-7-11 16.5 17 10.1-19.7 1.7 2.8 19.7L480 107l-13.7 14.4 2.8-19.7-19.8-1.7 17-10-11-16.6 18.6 7zm98 89.9 6 18.9 18.5-7-11 16.5 17.1 10-19.7 1.8 2.7 19.6-13.7-14.3-13.6 14.3 2.7-19.6-19.8-1.7 17-10.1-10.9-16.5 18.6 7zM524 240l4.9 11.8 12.6.9-9.7 8.2 3 12.3-10.7-6.7-10.8 6.7 3-12.3-9.7-8.2 12.7-1z"/></svg>',
+  NZ: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><path fill="#012169" fill-rule="evenodd" d="M0 0h640v480H0z"/><path fill="#fff" d="m480 64.6 21.6 66.5L445 90h70l-56.6 41z"/><path fill="#cc142b" d="m480 77 14.3 44-37.4-27.2H503L465.7 121z"/><path fill="#fff" d="m571.6 148.2 19.2 59.2-50.4-36.6h62.3l-50.4 36.6z"/><path fill="#cc142b" d="m571.6 160.7 11.9 36.6-31.2-22.7h38.5l-31.2 22.7z"/><path fill="#fff" d="m373.2 172 21.6 66.5-56.6-41h70l-56.6 41z"/><path fill="#cc142b" d="m373.2 184.5 14.3 44-37.4-27.2h46.2L359 228.4z"/><path fill="#fff" d="m480 337.9 24 73.8-62.8-45.6h77.6L456 411.7z"/><path fill="#cc142b" d="m480 350.3 16.7 51.3L453 370h54l-43.7 31.7z"/><path fill="#012169" d="M0 0h320v240H0z"/><path fill="#fff" d="M0 0h40l280 210v30h-40L0 30Zm280 0h40v30L40 240H0v-30Z"/><path fill="#c8102e" d="M186.7 120 320 220v20L160 120ZM160 140 26.7 240H0l160-120ZM0 0l160 120h-26.7L0 20Zm293.3 0H320L160 120v-20Z"/><path fill="#fff" d="M120 0v240h80V0zM0 80v80h320V80z"/><path fill="#c8102e" d="M136 0v240h48V0zM0 96v48h320V96z"/></svg>' };
+const flagImg = (c, cls) => `<img class="${cls}" alt="" src="data:image/svg+xml,${encodeURIComponent(FLAGS[c])}">`;
 const tname = c => (TEAMS[c] || {}).name || c || '';
 /* The matches the scorebook starts with. The app adds them to the database once, if they aren't there. */
 const FIRST = [
@@ -899,7 +905,7 @@ function bowlRow(w) {
 }
 const msgHtml = c => c.t ? `<span class="${c.ok === false ? 'bad-t' : c.ok ? 'ok-t' : 'q'}">${c.ok === false ? '✕ ' : ''}${esc(c.t)}</span>` : '';
 const TABS = [['tests', 'Scorebook'], ['insights', 'Insights']];
-const flag = c => `<span class="flag" style="background:var(--${c.toLowerCase()});color:var(--${c.toLowerCase()}-ink)" aria-hidden="true">${esc(c)}</span>`;
+const flag = c => FLAGS[c] ? flagImg(c, 'flag') : `<span class="flag" style="background:var(--${c.toLowerCase()});color:var(--${c.toLowerCase()}-ink)" aria-hidden="true">${esc(c)}</span>`;
 /* The match centre: scores either side, where it's up to in the middle, then the tabs. */
 const centreHtml = B => { const { m, M, last } = B, d = today(), tag = M.winner ? 'COMPLETED' : d < m.start_date ? 'UPCOMING' : last && d > m.end_date ? 'TO FINISH' : 'IN PROGRESS';
   return `<div class="where">${esc(m.venue)} · ${esc(dates(m))}</div><div class="centre"><div class="side">${flag(m.home)}<span class="big">${esc(B.score(m.home) || '–')}</span></div><span class="tag">${tag}</span><div class="side a">${flag(m.away)}<span class="big">${esc(B.score(m.away) || '–')}</span></div>
@@ -963,7 +969,7 @@ const APPS = [['A-League Men (old app)', '../a-league/', '2026/27'], ['Formula E
 function todayPage() {
   const d = new Date(), tz = { timeZone: 'Australia/Melbourne' }, day = d.toLocaleDateString('en-AU', { ...tz, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
   return `<header class="pagehead"><h1>${esc(day)}</h1>${saveHtml()}</header>${problemHtml()}${window.HubRU ? window.HubRU.todayHtml() : ''}
-  <section><h2 class="sec">Test cricket</h2><div style="height:10px"></div>${matches().map(m => { const B = book(m), t = c => `<i class="dot" style="background:${TEAMS[c] ? TEAMS[c].dot : 'var(--axis)'}"></i>`;
+  <section><h2 class="sec">Test cricket</h2><div style="height:10px"></div>${matches().map(m => { const B = book(m), t = c => FLAGS[c] ? flagImg(c, 'fl') : `<i class="dot" style="background:${TEAMS[c] ? TEAMS[c].dot : 'var(--axis)'}"></i>`;
     return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>${window.HubBBL ? window.HubBBL.todayHtml() : ''}${window.HubFB ? window.HubFB.todayHtml() : ''}
   <section><h2 class="sec">Your other apps</h2><div style="height:10px"></div><div class="links">${APPS.map(([n, h, s]) => `<a href="${h}">${esc(n)}<span>${esc(s)}</span></a>`).join('')}</div></section>`;
 }
