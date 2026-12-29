@@ -85,3 +85,17 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **What data exists for each competition** is in a Claude Doc the owner is marking up, "Sports Hub: what data we can get" (link in the owner's chats). Choose stats from it, not the other way round.
 - **Big Bash bowling by phase is possible.** ESPN `playbyplay?contentorigin=espn&event=` (league 8044, 25 balls a page) names the bowler, batter and over the same night; `summary` notes give the powerplay and power surge overs. Cricsheet has every ball since 2011 with the same phases, about a week behind.
 - **Retired hurt is not out.** ESPN marks it `dismissalCard: 'retired not out'`, `outs: 0`. Use `outs` when players fill in on their own. The warning now says so too.
+
+### Big Bash wrap-up (sketched 30 Dec 2026, not built)
+
+- One wrap-up for every 8 games: 5 across the 40 league games, then one for the finals. It opens once all 8 scores are typed.
+- Order: results, an optional "your player" pick that opens the rest, the story, four players, names that keep coming up (tap for every innings), bowling by phase against the average, the ladder, odd facts.
+- ESPN allows the browser to read `summary` and `playbyplay` directly, so no database script is needed for the data. Cricsheet does not.
+- Cricsheet lacks a few games from most early seasons, so don't quote career totals or records from it as exact.
+- "Retired out" (tactical) counts as a wicket; "retired not out" (hurt) doesn't.
+
+### Next competitions (owner, 30 Dec 2026)
+
+- Championship, League One, League Two and National League, then NFL. NRL, AFL and F1 after about a month of refining. Other European leagues stay on their sheets until next season.
+- ESPN has all 552 games for each of the four leagues (24 clubs, 46 each) and all 272 NFL regular season games.
+- The owner's sheets hold goal margins (Championship, League One, League Two: one column per game played) and NFL scores by week, typed to week 12. Bring across only games they have entered, matched against ESPN; leave the rest blank so no result is given away. No National League sheet was found.

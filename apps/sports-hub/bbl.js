@@ -74,7 +74,7 @@ async function load() {
     let v3 = true; try { await sb.api('t20_players?select=is_out,did_not_bat&limit=1'); } catch (e) { if (e && e.status === 400) v3 = false; else throw e; }
     if (store.uid === uid) {
       for (const [t, l] of [['t20_matches', ms], ['t20_players', ps]]) for (const r of l) { const k = rowKey(t, r), had = store.rows[k]; if (!had || !(Date.parse(had.updated_at) > Date.parse(r.updated_at))) store.rows[k] = r; }
-      store.keepRows(); B.ready = true; B.v3 = v3; LS.set('jcm-sports-bbl3', v3); B.problem = '';
+      store.keepRows(); B.ready = true; B.v3 = v3; LS.set('jcm-sports-bbl3', v3); B.problem = ''; logos();
     }
   } catch (e) { B.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
   B.loading = false; paint();
@@ -131,7 +131,21 @@ function season() {
 }
 
 /* ---------- drawing ---------- */
-const dot = c => `<i class="dot" style="background:${(T[c] || [])[2] || 'var(--axis)'}"></i>`;
+const LOGO = { map: {}, uid: '' }, plainFile = s => String(s).toLowerCase().replace(/\.\w+$/, '').replace(/[^a-z]/g, '');
+const dot = c => LOGO.map[c] ? `<img class="lg" src="${esc(LOGO.map[c])}" alt="">` : `<i class="dot" style="background:${(T[c] || [])[2] || 'var(--axis)'}"></i>`;
+/* Team logos from the private Supabase bucket "logos", folder "cricket" (HEA.svg, or the team's name). The colour dots stay until a file is there. */
+async function logos() {
+  if (!store.uid || LOGO.uid === store.uid) return; LOGO.uid = store.uid;
+  try {
+    const h = { apikey: SB.key, Authorization: 'Bearer ' + await sb.token() }, r = await xfetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: 'cricket', limit: 500, offset: 0 }) });
+    const files = r.ok ? await r.json() : []; if (!Array.isArray(files)) return;
+    await Promise.all(Object.keys(T).map(async c => {
+      const f = files.find(x => x.id && /\.(png|svg|webp)$/i.test(x.name) && [c, T[c][0], T[c][1]].some(n => plainFile(n) === plainFile(x.name))); if (!f) return;
+      const x = await xfetch(`${SB.url}/storage/v1/object/authenticated/logos/cricket/${encodeURIComponent(f.name)}`, { headers: h }); if (x.ok) LOGO.map[c] = URL.createObjectURL(await x.blob());
+    }));
+    paint();
+  } catch (e) { LOGO.uid = ''; }
+}
 const LAB = { bat_first: 'batted first', home_runs: 'runs', home_wkts: 'wickets', home_balls: 'overs', away_runs: 'runs', away_wkts: 'wickets', away_balls: 'overs', max_balls: 'overs a side', target: 'revised target', result: 'result', filled: 'filled in', conceded: 'runs conceded' };
 for (const k in LAB) if (!LABEL[k]) LABEL[k] = LAB[k];
 function sideHtml(g, s) {
