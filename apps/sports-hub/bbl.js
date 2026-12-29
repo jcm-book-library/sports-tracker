@@ -74,7 +74,7 @@ async function load() {
     let v3 = true; try { await sb.api('t20_players?select=is_out,did_not_bat&limit=1'); } catch (e) { if (e && e.status === 400) v3 = false; else throw e; }
     if (store.uid === uid) {
       for (const [t, l] of [['t20_matches', ms], ['t20_players', ps]]) for (const r of l) { const k = rowKey(t, r), had = store.rows[k]; if (!had || !(Date.parse(had.updated_at) > Date.parse(r.updated_at))) store.rows[k] = r; }
-      store.keepRows(); B.ready = true; B.v3 = v3; LS.set('jcm-sports-bbl3', v3); B.problem = '';
+      store.keepRows(); B.ready = true; B.v3 = v3; LS.set('jcm-sports-bbl3', v3); B.problem = ''; logos();
     }
   } catch (e) { B.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
   B.loading = false; paint();
@@ -131,7 +131,21 @@ function season() {
 }
 
 /* ---------- drawing ---------- */
-const dot = c => `<i class="dot" style="background:${(T[c] || [])[2] || 'var(--axis)'}"></i>`;
+const LOGO = { map: {}, uid: '' }, plainFile = s => String(s).toLowerCase().replace(/\.\w+$/, '').replace(/[^a-z]/g, '');
+const dot = c => LOGO.map[c] ? `<img class="lg" src="${esc(LOGO.map[c])}" alt="">` : `<i class="dot" style="background:${(T[c] || [])[2] || 'var(--axis)'}"></i>`;
+/* Team logos from the private Supabase bucket "logos", folder "cricket" (HEA.svg, or the team's name). The colour dots stay until a file is there. */
+async function logos() {
+  if (!store.uid || LOGO.uid === store.uid) return; LOGO.uid = store.uid;
+  try {
+    const h = { apikey: SB.key, Authorization: 'Bearer ' + await sb.token() }, r = await xfetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: 'cricket', limit: 500, offset: 0 }) });
+    const files = r.ok ? await r.json() : []; if (!Array.isArray(files)) return;
+    await Promise.all(Object.keys(T).map(async c => {
+      const f = files.find(x => x.id && /\.(png|svg|webp)$/i.test(x.name) && [c, T[c][0], T[c][1]].some(n => plainFile(n) === plainFile(x.name))); if (!f) return;
+      const x = await xfetch(`${SB.url}/storage/v1/object/authenticated/logos/cricket/${encodeURIComponent(f.name)}`, { headers: h }); if (x.ok) LOGO.map[c] = URL.createObjectURL(await x.blob());
+    }));
+    paint();
+  } catch (e) { LOGO.uid = ''; }
+}
 const LAB = { bat_first: 'batted first', home_runs: 'runs', home_wkts: 'wickets', home_balls: 'overs', away_runs: 'runs', away_wkts: 'wickets', away_balls: 'overs', max_balls: 'overs a side', target: 'revised target', result: 'result', filled: 'filled in', conceded: 'runs conceded' };
 for (const k in LAB) if (!LABEL[k]) LABEL[k] = LAB[k];
 function sideHtml(g, s) {
@@ -174,7 +188,7 @@ const duckSvg = k => `<svg class="dk ${k}" viewBox="0 0 24 24" role="img" aria-l
 function checks(g, s, bat, bowl) {   // soft: they never stop anything saving
   const t = [], on = bat.filter(p => !p.did_not_bat), sum = add(on, p => p.runs), tot = g.S[s].runs, fell = g.S[s].wkts, out = on.filter(p => p.is_out).length, w = add(bowl, p => p.wickets), con = add(bowl, p => p.conceded), n = nameOf(g, s), o = nameOf(g, opp(s));
   if (tot != null && sum > tot) t.push(`${n} batters make ${sum}, more than ${tot}`);
-  if (fell != null && out > fell) t.push(`${n}: ${out} ticked out, only ${plural(fell, 'wicket')} fell`);
+  if (fell != null && out > fell) t.push(`${n}: ${out} ticked out, only ${plural(fell, 'wicket')} fell. Anyone who retired hurt is “not out”`);
   if (fell != null && w > fell) t.push(`${o} bowlers have ${plural(w, 'wicket')}, only ${fell} fell`);
   if (tot != null && con > tot) t.push(`${o} bowlers gave up ${con}, more than ${tot}`);
   for (const p of on) { const b = (p.fours || 0) * 4 + (p.sixes || 0) * 6; if (p.runs != null && b > p.runs) t.push(`${p.name || 'Batter ' + p.pos}: 4s and 6s make ${b}, more than ${p.runs}`); }
@@ -224,10 +238,11 @@ function ladderHtml(list) {
 const problem = () => B.ready && !B.v3 ? `<div class="notice"><span><b>Run the new Big Bash script.</b> In Supabase: SQL Editor, New query, paste 03-big-bash-players.sql, Run. Until then, the out ticks and new bowling lines are locked.</span><button class="btn" data-act="bbload">Try again</button></div>` : B.problem === 'tables' || B.problem === 'schema' ? `<div class="notice"><span><b>Run the Big Bash script.</b> In Supabase: SQL Editor, New query, paste 02-big-bash.sql, Run.</span><button class="btn" data-act="bbload">Try again</button></div>` : '';
 function page(tab) {
   const list = season(), q = store.q(), ix = index(q), d = today(), day = list.filter(g => g.date === d), past = list.filter(g => g.date < d).reverse(), next = list.filter(g => g.date > d), soon = B.all ? next : next.slice(0, 4);
-  const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
+  const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-wraps', 'Wrap-ups'], ['bigbash-insights', 'Insights'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
   const sec = (t, l) => l.length ? `<section data-k="${t}"><h2 class="sec">${t}</h2><div style="height:8px"></div>${l.map(g => card(g, q, ix)).join('')}</section>` : '';
   if (tab === 'bigbash-ladder') return head + problem() + ladderHtml(list);
-  return head + problem() + sec('Today', day) + sec('Results', past) + sec('Coming up', soon) + (next.length > 4 ? `<button class="btn" data-act="bball">${B.all ? 'Show fewer' : `Show all ${next.length} games`}</button>` : '')
+  if (tab !== 'bigbash') return head + problem() + (window.HubBBW ? window.HubBBW.page(tab, list) : '<p class="q">Loading…</p>');
+  return head + problem() + (window.HubBBW ? window.HubBBW.notice(list) : '') + sec('Today', day) + sec('Results', past) + sec('Coming up', soon) + (next.length > 4 ? `<button class="btn" data-act="bball">${B.all ? 'Show fewer' : `Show all ${next.length} games`}</button>` : '')
     + Object.keys(T).map(c => `<datalist id="bb-${c}">${(B.names[c] || []).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`).join('');
 }
 /* For the Today page: today's games, else the next one. */
@@ -311,5 +326,5 @@ function posChart(steps, teams, sel) {
 const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
 const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
 B.v3 = LS.get('jcm-sports-bbl3', false);
-window.HubBBL = { load, page, todayHtml, posChart, pcToggle };
+window.HubBBL = { load, page, todayHtml, posChart, pcToggle, T, sn, dot, ladder };
 })();
