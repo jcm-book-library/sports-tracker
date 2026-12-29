@@ -128,7 +128,7 @@ for (const c of LEAGUES) {
 /* ---------- one league ---------- */
 function league(cfg) {
 const T = cfg.teams, tn = c => (T[c] || [])[0] || c || '', GAMES = cfg.games;
-const A = { checking: false, md: 0, all: false, top: false, sel: [], auto: '', mine: '', logos: {}, logosFor: '' };
+const A = { checking: false, on: '', md: 0, all: false, top: false, sel: [], auto: '', mine: '', logos: {}, logosFor: '' };
 const onPage = () => state.page === cfg.page || state.page.startsWith(cfg.page + '-');
 const typing = (k, col) => { const el = document.activeElement; return !!el && el.dataset && el.dataset.key === k && el.dataset.col === col; };
 /* After full time: the real result, to check yours against. Asked by month, and only when something is missing.
@@ -224,11 +224,11 @@ function steps(list) {
 /* One side's scorers: what you typed, checked; or, when you left them out, the listed ones (green). The game you have just typed waits for you first. */
 function scorers(g, i) {
   const s = ['home', 'away'][i], col = `my_${s}_scorers`, n = g[s + '_goals'], raw = g.raw[col] || '', known = g['real_' + s] != null && (g['real_' + s] === 0 || !!g[s + '_scorers']), real = known ? readScorers(g[s + '_scorers']).goals : [];
-  const x = { s, col, n, raw, known, real, list: [], warn: [], fill: false, busy: typing(g.key, col), ask: false };
+  const x = { s, col, n, raw, known, real, list: [], warn: [], fill: false, busy: typing(g.key, col), ask: false, mine: A.mine === g.id };   // Type my own opens both sides, so Tab runs home, away, next game
   if (raw.trim()) {
     const r = readScorers(raw), nm = tn(g[s]); x.list = known ? compareGoals(r.goals, real) : r.goals;
     if (!x.busy) { r.bad.forEach(b => x.warn.push(`Can’t read “${b}”`)); if (r.goals.length !== n) x.warn.push(`${nm}: ${plural(r.goals.length, 'scorer')} for ${plural(n, 'goal')}`); x.list.forEach(v => { if (v.flag) x.warn.push(v.flag); }); }
-  } else if (known && real.length) { if (A.auto === g.id || A.mine === g.id + s) x.ask = true; else { x.fill = true; x.list = real.map(v => ({ ...v, real: v })); } }
+  } else if (known && real.length) { if (x.mine || (A.auto === g.id && state.page === cfg.page)) x.ask = true; else { x.fill = true; x.list = real.map(v => ({ ...v, real: v })); } }
   return x;
 }
 /* Goals by player, from what you typed and what was filled in. Own goals don't count. */
@@ -252,22 +252,25 @@ function topScorers(list) {
 const mark = c => A.logos[c] ? `<img class="lg" src="${esc(A.logos[c])}" alt="">` : `<i class="dot" style="background:${(T[c] || [])[1] || 'var(--axis)'}"></i>`;
 const day = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('en-AU', o).replace(',', '');
 const goals = (g, s) => box(g, s + '_goals', `${tn(g[s])} goals, matchday ${g.matchday}`, 'n b' + (g.wrong[s === 'home' ? 0 : 1] ? ' bad' : ''), `inputmode="numeric" maxlength="2" ${DB.ready || have() ? '' : 'disabled'}`);
-const scBox = (g, x) => x.n === 0 && !x.raw ? '<p class="q">No goals</p>' : x.fill ? `<div class="fillin" title="Filled in for you">${x.list.map(v => `<p>${esc(goalText(v))}</p>`).join('')}</div><button class="lnk sm" data-act="fbmine" data-id="${esc(g.id)}" data-v="${x.s}" tabindex="-1">Type my own</button>`
-  : `<textarea class="f sgt${x.warn.length || g.clash.some(c => c.col === x.col) ? ' bad' : ''}" data-key="${esc(g.key)}" data-col="${x.col}" rows="${Math.max(2, x.n, x.raw.split('\n').length)}" aria-label="${esc(tn(g[x.s]))} scorers" placeholder="Haaland 12, 45+2p" spellcheck="false" autocapitalize="words" ${DB.v5 ? '' : 'disabled'}>${esc(x.raw)}</textarea>${x.ask ? `<button class="lnk sm" data-act="fbfill" data-id="${esc(g.id)}" tabindex="-1">Fill in for me</button>` : x.busy && x.list.length ? `<p class="q">${x.list.length} of ${x.n}</p>` : ''}`;
+const scMine = (g, x) => `<button class="lnk sm" data-act="fbmine" data-id="${esc(g.id)}" data-v="${x.s}" tabindex="-1">Type my own</button>`;
+const scBox = (g, x) => x.n === 0 && !x.raw ? '<p class="q">No goals</p>' : x.fill ? `<div class="fillin" title="Filled in for you">${x.list.map(v => `<p>${esc(goalText(v))}</p>`).join('')}</div>${scMine(g, x)}` : !x.raw && !x.mine ? scMine(g, x)
+  : `<textarea class="f sgt${x.warn.length || g.clash.some(c => c.col === x.col) ? ' bad' : ''}" data-key="${esc(g.key)}" data-col="${x.col}" rows="${Math.max(2, x.n, x.raw.split('\n').length)}" aria-label="${esc(tn(g[x.s]))} scorers" placeholder="Haaland 12, 45+2p" spellcheck="false" autocapitalize="words" ${DB.v5 ? '' : 'disabled'}>${esc(x.raw)}</textarea>${x.busy && x.list.length ? `<p class="q">${x.list.length} of ${x.n}</p>` : ''}`;
+/* One button for the game: the listed scorers, on request. */
+const scAsk = g => g.S.some(x => x.ask) ? `<div class="wide"><button class="btn" data-act="fbfill" data-id="${esc(g.id)}">Fill in the scorers</button></div>` : g.S.some(x => x.n && !x.raw && !x.fill) ? `<p class="q wide">${g.real ? 'Scorers aren’t listed yet' : 'Scorers can be filled in after full time'}</p>` : '';
 const listed = g => g.off ? `Doesn’t match: listed as ${g.real_home}–${g.real_away}` : '';
 function game(g) {
   const fk = 'fb|' + g.id, open = g.in && (state.open.has(fk) || A.auto === g.id), more = g.in, won = s => g.in && (s === 'home' ? g.home_goals > g.away_goals : g.away_goals > g.home_goals) ? ' won' : '';
-  const ht = g.in && g.real_ht_home != null ? ` · <b class="nw">HT ${g.real_ht_home}–${g.real_ht_away}</b>` : '', line = `${esc(day(g.date, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${esc(fmtTime(g.start_time))} · ${esc(g.venue || '')}${g.postponed ? ' · <b>Postponed</b>' : ''}${ht}`;
+  const ht = g.in && g.real_ht_home != null ? ` · <b class="nw">HT ${g.real_ht_home}–${g.real_ht_away}</b>` : '', line = `${esc(day(g.date, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${esc(fmtTime(g.start_time))} · ${esc(g.venue || '')}${g.in && (g.crowd ?? g.real_crowd) != null ? ` · <span class="nw">Crowd ${(g.crowd ?? g.real_crowd).toLocaleString('en-AU')}</span>` : ''}${g.postponed ? ' · <b>Postponed</b>' : ''}${ht}`;
   const lines = (t, r) => String(t || '').split(/;\s*/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('') + String(r || '').split(/;\s*/).filter(Boolean).map(x => `<p class="q"><i class="redc"></i>${esc(x)}</p>`).join('');
-  return `<article class="ag" data-k="${esc(g.id)}" data-game="${esc(g.id)}"><div class="agl"><span class="t h${won('home')}"><span>${esc(tn(g.home))}</span>${mark(g.home)}</span>${goals(g, 'home')}${goals(g, 'away')}<span class="t${won('away')}">${mark(g.away)}<span>${esc(tn(g.away))}</span></span></div>
+  return `<article class="ag${A.on === g.id ? ' on' : ''}" data-k="${esc(g.id)}" data-game="${esc(g.id)}"><div class="agl"><span class="t h${won('home')}"><span>${esc(tn(g.home))}</span>${mark(g.home)}</span>${goals(g, 'home')}${goals(g, 'away')}<span class="t${won('away')}">${mark(g.away)}<span>${esc(tn(g.away))}</span></span></div>
     ${more ? `<button class="agi" data-act="fbfold" data-id="${esc(g.id)}" aria-expanded="${open}" aria-label="Details, ${esc(tn(g.home))} v ${esc(tn(g.away))}" tabindex="-1"><span>${line} ${open ? '▴' : '▾'}</span></button>` : `<p class="agi"><span>${line}</span></p>`}
     ${g.off ? `<p class="line1 bad-t">✕ ${esc(listed(g))}</p>` : ''}${g.warn.map(t => `<p class="line1 bad-t">✕ ${esc(t)}</p>`).join('')}${notes(g, [])}
-    ${open ? `<div class="agd">${g.S ? g.S.map((x, i) => `<div>${scBox(g, x)}${lines('', i ? g.away_reds : g.home_reds)}</div>`).join('') : g.real_ht_home != null || g.home_reds || g.away_reds ? `<div>${lines(g.home_scorers, g.home_reds)}</div><div>${lines(g.away_scorers, g.away_reds)}</div>` : `<p class="q wide">${g.real ? 'Scorers aren’t listed yet' : 'Scorers appear after full time'}</p>`}
-      <div class="wide">${g.real_crowd != null && g.raw.crowd === '' ? `Crowd <b>${g.real_crowd.toLocaleString('en-AU')}</b>` : `<label>Crowd ${box(g, 'crowd', 'Crowd', 'n', 'inputmode="numeric" maxlength="7" placeholder="Not listed" tabindex="-1"')}</label>${g.real_crowd != null && g.crowd != null && g.crowd !== g.real_crowd ? `<span class="bad-t">Listed as ${g.real_crowd.toLocaleString('en-AU')}</span>` : ''}`}</div></div>` : ''}</article>`;
+    ${open ? `<div class="agd">${g.S ? g.S.map((x, i) => `<div>${scBox(g, x)}${lines('', i ? g.away_reds : g.home_reds)}</div>`).join('') + scAsk(g) : g.real_ht_home != null || g.home_reds || g.away_reds ? `<div>${lines(g.home_scorers, g.home_reds)}</div><div>${lines(g.away_scorers, g.away_reds)}</div>` : `<p class="q wide">${g.real ? 'Scorers aren’t listed yet' : 'Scorers appear after full time'}</p>`}
+      ${g.real_crowd != null && g.raw.crowd === '' ? '' : `<div class="wide"><label>Crowd ${box(g, 'crowd', 'Crowd', 'n', 'inputmode="numeric" maxlength="7" placeholder="Not listed" tabindex="-1"')}</label>${g.real_crowd != null && g.crowd != null && g.crowd !== g.real_crowd ? `<span class="bad-t">Listed as ${g.real_crowd.toLocaleString('en-AU')}</span>` : ''}</div>`}</div>` : ''}</article>`;
 }
 const gd = t => { const n = t.f - t.a; return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0'; };
 const zone = i => { const z = (cfg.zones || []).find(([a, b]) => i + 1 >= a && i + 1 <= b); return z ? ' z-' + z[2] : ''; };
-const table = (list, full) => `<table class="alt${full ? ' full' : ''}"><thead><tr><th></th><th class="l">Team</th><th>P</th><th>W</th><th>D</th><th>L</th>${full ? '<th class="g">GF</th><th class="g">GA</th>' : ''}<th>GD</th><th>Pts</th>${full && cfg.zones ? '<th class="g">Last 5</th>' : ''}</tr></thead><tbody>${ladder(list).map((t, i) => `<tr${i === cfg.cut ? ' class="cut"' : ''}><td class="q${zone(i)}">${i + 1}</td><td class="l"><span>${mark(t.c)}${esc(tn(t.c))}</span></td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>${full ? `<td class="g">${t.f}</td><td class="g">${t.a}</td>` : ''}<td>${gd(t)}</td><td><b>${t.pts}</b></td>${full && cfg.zones ? `<td class="g"><span class="run">${t.run.sort((a, b) => a[0].localeCompare(b[0])).slice(-5).map(r => `<i class="r${r[1]}">${r[1]}</i>`).join('')}</span></td>` : ''}</tr>`).join('')}</tbody></table>${cfg.zones ? `<p class="line1 zkey">${cfg.zones.map(z => `<span><i class="k-${z[2]}"></i>${esc(z[3])}</span>`).join('')}</p>` : `<p class="line1">${esc(cfg.foot)}</p>`}`;
+const table = (list, full, two = []) => `<table class="alt${full ? ' full' : ''}"><thead><tr><th></th><th class="l">Team</th><th>P</th><th>W</th><th>D</th><th>L</th>${full ? '<th class="g">GF</th><th class="g">GA</th>' : ''}<th>GD</th><th>Pts</th>${full && cfg.zones ? '<th class="g">Last 5</th>' : ''}</tr></thead><tbody>${ladder(list).map((t, i) => `<tr${i === cfg.cut || two.includes(t.c) ? ` class="${i === cfg.cut ? 'cut' : ''}${two.includes(t.c) ? ' hl' : ''}"` : ''}><td class="q${zone(i)}">${i + 1}</td><td class="l"><span>${mark(t.c)}${esc(tn(t.c))}</span></td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>${full ? `<td class="g">${t.f}</td><td class="g">${t.a}</td>` : ''}<td>${gd(t)}</td><td><b>${t.pts}</b></td>${full && cfg.zones ? `<td class="g"><span class="run">${t.run.sort((a, b) => a[0].localeCompare(b[0])).slice(-5).map(r => `<i class="r${r[1]}">${r[1]}</i>`).join('')}</span></td>` : ''}</tr>`).join('')}</tbody></table>${cfg.zones ? `<p class="line1 zkey">${cfg.zones.map(z => `<span><i class="k-${z[2]}"></i>${esc(z[3])}</span>`).join('')}</p>` : `<p class="line1">${esc(cfg.foot)}</p>`}`;
 function topHtml(list) {
   const l = topScorers(list), show = A.top ? l : l.filter(p => p.rank <= 20);
   return l.length ? `<table class="alt top"><thead><tr><th></th><th class="l">Player</th><th>Goals</th><th>Pens</th><th>Last 5</th></tr></thead><tbody>${show.map((p, i) => `<tr><td class="q">${i && show[i - 1].rank === p.rank ? '=' : p.rank}</td><td class="l"><span>${mark(p.club)}<span class="pn">${esc(p.name)}<small>${esc(tn(p.club))}</small></span></span></td><td><b>${p.goals}</b></td><td>${p.pens || '–'}</td><td><span class="run">${p.last.map(n => `<i class="${n ? 'rW' : 'r0'}">${n}</i>`).join('')}</span></td></tr>`).join('')}</tbody></table><p class="line1">Last 5: goals in the club’s last five matches, newest on the right</p>${show.length < l.length || A.top ? `<button class="btn mid" data-act="fbtop">${A.top ? 'Show the top 20' : `Show all ${l.length} scorers`}</button>` : ''}` : '<p class="als">The list starts with your first scores.</p>';
@@ -288,9 +291,9 @@ function page(tab) {
     return `${head}${status(list)}<div class="alall">${show.map(m => { const l = list.filter(g => g.matchday === m); return `<section data-k="md${m}"><h2><button class="lnk" data-act="fbmd" data-v="${m}" tabindex="-1">Matchday ${m}</button><span>${esc(day(s[m], { day: 'numeric', month: 'short' }))}</span></h2>${l.map(g => `<div class="aa${g.in || g.owed ? '' : ' fut'}" data-game="${esc(g.id)}"${g.off ? ` title="${esc(listed(g))}"` : ''}><span class="t h" title="${esc(tn(g.home))}">${g.home}${mark(g.home)}</span>${goals(g, 'home')}${goals(g, 'away')}<span class="t" title="${esc(tn(g.away))}">${mark(g.away)}${g.away}${g.postponed ? '*' : ''}</span></div>${notes(g, [])}`).join('')}</section>`; }).join('')}</div>
       ${show.some(m => post.some(g => g.matchday === m)) ? '<p class="line1">* Postponed: played later than its matchday</p>' : ''}${days.length > on.length ? `<button class="btn mid" data-act="fball">${A.all ? 'Hide' : 'Show'} coming up</button>` : ''}`;
   }
-  const l = A.md === 'p' ? post : list.filter(g => g.matchday === A.md), i = days.indexOf(A.md);
+  const l = A.md === 'p' ? post : list.filter(g => g.matchday === A.md), i = days.indexOf(A.md), sel = l.find(g => g.id === A.on);
   return `${head}<div class="alcols md"><section><div class="albar"><button class="btn" data-act="fbmd" data-v="${days[i - 1] || ''}" aria-label="Matchday before" ${i > 0 ? '' : 'disabled'}>◀</button><select class="f" id="alSel" aria-label="Matchday">${days.map(m => opt(String(m), `Matchday ${m}${post.some(g => g.matchday === m) ? ' *' : ''}`, String(A.md))).join('')}${post.length ? opt('p', 'Postponed matches', String(A.md)) : ''}</select><button class="btn" data-act="fbmd" data-v="${days[i + 1] || ''}" aria-label="Next matchday" ${i >= 0 && i < days.length - 1 ? '' : 'disabled'}>▶</button></div>
-    ${l.map(game).join('')}${status(list)}</section><section class="alside">${table(list)}</section></div>`;
+    ${l.map(game).join('')}${status(list)}</section><section class="alside">${table(list, false, sel ? [sel.home, sel.away] : [])}</section></div>`;
 }
 /* For the Today page: today's games, else the next one. */
 function todayHtml() {
@@ -299,14 +302,22 @@ function todayHtml() {
 }
 
 /* ---------- typing and tapping ---------- */
-/* Both scores in: its scorers open underneath, and the one before folds away. */
+/* The game being worked on: its two teams light up in the table, and every other game folds away. The box or game just touched stays where it is on the screen. */
+const still = (el, go) => { const t = el.getBoundingClientRect().top; go(); if (!el.isConnected) return; const d = el.getBoundingClientRect().top - t; if (Math.abs(d) > 1) window.scrollBy(0, d); };
+function turnTo(id, el) {
+  if (A.on === id) return; A.on = id; if (A.auto !== id) A.auto = ''; if (A.mine !== id) A.mine = '';
+  for (const k of [...state.open]) if (k.startsWith('fb|') && k !== 'fb|' + id) state.open.delete(k);
+  still(el, paint);
+}
+view.addEventListener('focusin', e => { const g = state.page === cfg.page && /^(INPUT|TEXTAREA)$/.test(e.target.nodeName) && e.target.closest('.ag'); if (g) turnTo(g.dataset.game, e.target); });
+/* Both scores in: its details open underneath. */
 view.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.key; if (!k || !k.startsWith(TB + '|' + cfg.id) || !/_goals$/.test(e.target.dataset.col)) return;
   const other = e.target.dataset.col === 'home_goals' ? 'away_goals' : 'home_goals'; if (e.target.value.trim() && store.raw(k, other) !== '') { A.auto = k.split('|')[1]; check(); }
 }, true);
 view.addEventListener('change', e => {
   if (!onPage()) return; const el = e.target, d = el.dataset || {};
-  if (el.id === 'alSel') { A.md = el.value === 'p' ? 'p' : +el.value; A.auto = ''; paint(); }
+  if (el.id === 'alSel') { A.md = el.value === 'p' ? 'p' : +el.value; A.auto = A.mine = A.on = ''; paint(); }
   else if (/^my_/.test(d.col || '')) { const t = tidyScorers(el.value); if (t != null && t !== el.value) { el.value = t; store.edit(d.key, d.col, t); } }   // tidied when you leave the box
 }, true);
 view.addEventListener('focusout', e => { if (onPage() && /^my_/.test((e.target.dataset || {}).col || '')) setTimeout(paint, 0); });
@@ -314,11 +325,12 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-md]'
 view.addEventListener('click', e => {
   if (!onPage()) return;
   if (state.page === cfg.page + '-ladder') { const p = e.target.closest('[data-pc]'); if (p) { A.sel = HubBBL.pcToggle(A.sel, p.dataset.pc); paint(); return; } }
-  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, id = b.dataset.id, k = 'fb|' + id;
-  if (a === 'fbmd' && b.dataset.v) { A.md = +b.dataset.v; A.auto = A.mine = ''; if (state.page === cfg.page) paint(); else location.hash = '#' + cfg.page; }
-  else if (a === 'fbfold') { const open = state.open.has(k) || A.auto === id; if (A.auto === id) A.auto = ''; open ? state.open.delete(k) : state.open.add(k); paint(); }
-  else if (a === 'fbfill') { A.auto = A.mine = ''; state.open.add(k); paint(); }
-  else if (a === 'fbmine') { const v = b.dataset.v;   /* kept: drawing reuses this button */ A.mine = id + v; state.open.add(k); paint(); const el = view.querySelector(`[data-game="${id}"] [data-col="my_${v}_scorers"]`); if (el) el.focus(); }
+  const b = e.target.closest('[data-act]'), art = state.page === cfg.page && e.target.closest('.ag'); if (!b) { if (art) turnTo(art.dataset.game, art); return; }
+  const a = b.dataset.act, id = b.dataset.id, k = 'fb|' + id;
+  if (a === 'fbmd' && b.dataset.v) { A.md = +b.dataset.v; A.auto = A.mine = A.on = ''; if (state.page === cfg.page) paint(); else location.hash = '#' + cfg.page; }
+  else if (a === 'fbfold') { const open = state.open.has(k) || A.auto === id; if (A.auto === id) A.auto = ''; open ? state.open.delete(k) : state.open.add(k); if (A.on === id) paint(); else turnTo(id, art); }
+  else if (a === 'fbfill') { A.auto = A.mine = ''; state.open.add(k); if (A.on !== id) turnTo(id, art); else paint(); const f = art.querySelector('.agi'); if (f) f.focus({ preventScroll: true }); }   // so Tab carries on to the next game
+  else if (a === 'fbmine') { const v = b.dataset.v;   /* kept: drawing reuses this button */ A.mine = id; if (A.auto !== id) state.open.add(k); paint(); const el = view.querySelector(`[data-game="${id}"] [data-col="my_${v}_scorers"]`); if (el) el.focus(); }
   else if (a === 'fball') { A.all = !A.all; paint(); }
   else if (a === 'fbtop') { A.top = !A.top; paint(); }
   else if (a === 'fbload') load();
