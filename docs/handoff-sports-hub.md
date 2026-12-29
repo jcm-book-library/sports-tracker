@@ -110,3 +110,15 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **English football wrap-ups (owner, 30 Dec):** one for each league, plus trying one weekend round-up with the best stories and a line for each league. Where it lives is open; Today is the suggestion.
 - National League sheet: "National League", tab 26/27, same layout as the other three. The owner is happy for all four leagues to be filled in up to now.
 - Run one part of the tests with `node tests/sports-hub.js wrapUps`; `tests/fixtures-bbl.json` holds games 1 to 9.
+
+## Championship, League One, League Two, National League (built 30 Dec 2026)
+
+- **Files:** four entries in `LEAGUES` (`football.js`, sharing `EFL`), fixtures under `ECH`, `EL1`, `EL2`, `ENL` in `football-games.js`, names and menu order in `FOOT` (`index.html`), colours by `data-comp`. Pages `#championship`, `#league-one`, `#league-two`, `#national-league`, each with `-scores`, `-ladder`, `-scorers`. No database script: `football_matches` already holds any league through `comp`.
+- **Filled in up to now (owner's request, 30 Dec):** every game finished by 9am on 30 Dec 2026 Melbourne time (288, 256, 262, 290) arrives with its score. It happens once, when the game's row is first added; a row that exists is never touched, so a score the owner changes or clears stays that way. Later games are the owner's to type, as in the other leagues.
+- **Matchdays:** ESPN gives none, and postponements leave clubs on different numbers of games. Each league was solved as 46 rounds of 12 with every club once a round, using dates and the owner's sheet columns. Numbers and matchdays are permanent.
+- **Checked:** all four tables match the official ones, place by place, on 30 Dec. The owner's sheets matched except for four missed midweek games (Luton 3-1 Doncaster, Mansfield 1-1 Leyton Orient, Gillingham 1-1 Port Vale, Northampton 0-1 Oldham) and three margins (Wolves 1-3 Bolton, Burnley 1-2 Wolves, Sheffield Wednesday 0-1 Bradford). The sheets were not changed.
+- **Points taken off:** Southampton 4 (`less`). Add any new deduction there.
+- **Light on the device and network:** half-times, scorers, crowds and logos for these four are fetched the first time each league is opened, not at start-up. Football rows are kept on the device without their blanks (`slim()`).
+- **Today:** one line a league under "More English football".
+- **Not done:** logos, play-offs, cups, wrap-ups. Next is the English weekend round-up (suggested home: Today), then NFL before the playoffs in mid-January.
+- Tests: `node tests/sports-hub.js lower`; `tests/fixtures-league-one.json` is the feed for League One matchdays 9 and 20.

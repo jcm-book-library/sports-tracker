@@ -27,6 +27,7 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Files ready (30 Dec 2026, SVG, named by team code: `STR.svg`, `HEA.svg` …); uploaded to the folder `cricket` (30 Dec 2026). Wired up in the old cricket app and the Sports Hub |
 | Sports Hub: Test cricket | Supabase bucket `logos`, folder `cricket` | Not wired yet: colour dots for now. Team badges can go in as `AUS.png`, `NZ.png` |
 | Sports Hub: Premier League | Supabase bucket `logos`, folder `england-football` (shared pool for every English league and cup) | Done (uploaded 28 Dec 2026, SVG), wired up: named by club slug (`man-utd.svg`; the full list is in `LEAGUES` in `apps/sports-hub/football.js`) or code |
+| Sports Hub: Championship, League One, League Two, National League | Supabase bucket `logos`, folder `england-football` (shared pool) | Not yet. Name each file by club, as the hub shows it (`Stoke City.svg` or `stoke-city.svg`); 3-letter codes are not matched here because they clash. The full list is in `LEAGUES` in `apps/sports-hub/football.js` |
 
 Add a row for each new competition and update it when the user says a folder is done.
 
