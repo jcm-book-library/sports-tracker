@@ -238,10 +238,11 @@ function ladderHtml(list) {
 const problem = () => B.ready && !B.v3 ? `<div class="notice"><span><b>Run the new Big Bash script.</b> In Supabase: SQL Editor, New query, paste 03-big-bash-players.sql, Run. Until then, the out ticks and new bowling lines are locked.</span><button class="btn" data-act="bbload">Try again</button></div>` : B.problem === 'tables' || B.problem === 'schema' ? `<div class="notice"><span><b>Run the Big Bash script.</b> In Supabase: SQL Editor, New query, paste 02-big-bash.sql, Run.</span><button class="btn" data-act="bbload">Try again</button></div>` : '';
 function page(tab) {
   const list = season(), q = store.q(), ix = index(q), d = today(), day = list.filter(g => g.date === d), past = list.filter(g => g.date < d).reverse(), next = list.filter(g => g.date > d), soon = B.all ? next : next.slice(0, 4);
-  const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
+  const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-wraps', 'Wrap-ups'], ['bigbash-insights', 'Insights'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
   const sec = (t, l) => l.length ? `<section data-k="${t}"><h2 class="sec">${t}</h2><div style="height:8px"></div>${l.map(g => card(g, q, ix)).join('')}</section>` : '';
   if (tab === 'bigbash-ladder') return head + problem() + ladderHtml(list);
-  return head + problem() + sec('Today', day) + sec('Results', past) + sec('Coming up', soon) + (next.length > 4 ? `<button class="btn" data-act="bball">${B.all ? 'Show fewer' : `Show all ${next.length} games`}</button>` : '')
+  if (tab !== 'bigbash') return head + problem() + (window.HubBBW ? window.HubBBW.page(tab, list) : '<p class="q">Loading…</p>');
+  return head + problem() + (window.HubBBW ? window.HubBBW.notice(list) : '') + sec('Today', day) + sec('Results', past) + sec('Coming up', soon) + (next.length > 4 ? `<button class="btn" data-act="bball">${B.all ? 'Show fewer' : `Show all ${next.length} games`}</button>` : '')
     + Object.keys(T).map(c => `<datalist id="bb-${c}">${(B.names[c] || []).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`).join('');
 }
 /* For the Today page: today's games, else the next one. */
@@ -325,5 +326,5 @@ function posChart(steps, teams, sel) {
 const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
 const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
 B.v3 = LS.get('jcm-sports-bbl3', false);
-window.HubBBL = { load, page, todayHtml, posChart, pcToggle };
+window.HubBBL = { load, page, todayHtml, posChart, pcToggle, T, sn, dot, ladder };
 })();

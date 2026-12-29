@@ -86,7 +86,7 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Big Bash bowling by phase is possible.** ESPN `playbyplay?contentorigin=espn&event=` (league 8044, 25 balls a page) names the bowler, batter and over the same night; `summary` notes give the powerplay and power surge overs. Cricsheet has every ball since 2011 with the same phases, about a week behind.
 - **Retired hurt is not out.** ESPN marks it `dismissalCard: 'retired not out'`, `outs: 0`. Use `outs` when players fill in on their own. The warning now says so too.
 
-### Big Bash wrap-up (sketched 30 Dec 2026, not built)
+### Big Bash wrap-up (sketched 30 Dec 2026)
 
 - One wrap-up for every 8 games: 5 across the 40 league games, then one for the finals. It opens once all 8 scores are typed.
 - Order: results, an optional "your player" pick that opens the rest, the story, four players, names that keep coming up (tap for every innings), bowling by phase against the average, the ladder, odd facts.
@@ -99,3 +99,14 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - Championship, League One, League Two and National League, then NFL. NRL, AFL and F1 after about a month of refining. Other European leagues stay on their sheets until next season.
 - ESPN has all 552 games for each of the four leagues (24 clubs, 46 each) and all 272 NFL regular season games.
 - The owner's sheets hold goal margins (Championship, League One, League Two: one column per game played) and NFL scores by week, typed to week 12. Bring across only games they have entered, matched against ESPN; leave the rest blank so no result is given away. No National League sheet was found.
+
+### Big Bash wrap-ups and Insights: built (30 Dec 2026)
+
+- **File:** `apps/sports-hub/bbl-wrap.js` (loaded after `bbl.js`). Pages `#bigbash-wraps` and `#bigbash-insights`; a "Wrap-up N is ready" line shows on Matches until it is opened.
+- **Data:** ESPN `summary` and `playbyplay` (`limit=400` returns a whole game in one page), read by the browser only for games whose result is typed. Boiled down once by `digest()` and kept in localStorage (`jcm-sports-bbw`, about 2.5 KB a game). No database table. The player pick (`jcm-sports-bbw-pick`) is also kept on the device only.
+- **Checked:** batting lines, bowling by phase and totals for games 1 to 8 match Cricsheet exactly. Use the `over.wide/noBall/byes/legByes` fields, not `playType`: a no-ball that runs leg byes is labelled "leg bye" with the wrong value.
+- **Player order** (`pts`): runs plus half of (runs − 1.3 × balls), plus 20 a wicket and the runs saved against the average for each part of the innings.
+- **Pattern for other sports:** results, your pick, the story, four players, names that keep coming up, one sport-specific "who did the hard work" section, ladder with movement, short facts. The owner wants plain, short sentences.
+- **English football wrap-ups (owner, 30 Dec):** one for each league, plus trying one weekend round-up with the best stories and a line for each league. Where it lives is open; Today is the suggestion.
+- National League sheet: "National League", tab 26/27, same layout as the other three. The owner is happy for all four leagues to be filled in up to now.
+- Run one part of the tests with `node tests/sports-hub.js wrapUps`; `tests/fixtures-bbl.json` holds games 1 to 9.

@@ -40,12 +40,20 @@ class Store {
     return { status: 201, body: /minimal/.test(prefer) ? null : out };
   }
 }
+const BBLF = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures-bbl.json'), 'utf8'));   // Big Bash games 1 to 9, ball by ball
 const SQUADS = { rosters: [], squads: [{ team: { abbreviation: 'AUS', displayName: 'Australia' }, athletes: ['Travis Head', 'Steven Smith', 'Scott Boland', 'Pat Cummins', 'Mitchell Starc'].map(n => ({ displayName: n, lastName: n.split(' ').pop() })) }, { team: { abbreviation: 'NZ', displayName: 'New Zealand' }, athletes: ['Tom Latham', 'Matt Henry', 'Will O’Rourke', 'Tom Blundell'].map(n => ({ displayName: n, lastName: n.split(' ').pop() })) }] };
 async function device(browser, store, { uid = 'u1', width = 1280, signedIn = true, now, theme } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await ctx.route('https://jcm-book-library.github.io/**', r => { const f = path.join(DIR, new URL(r.request().url()).pathname.split('/sports-hub/')[1] || 'index.html'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
   await ctx.route('https://site.api.espn.com/**', r => { const mo = /(?:aus|(eng))\.1\/scoreboard\?dates=(\d+)/.exec(r.request().url()); if (mo) { store.calls.push('fb' + mo[2]); return store.noFeed ? r.abort() : r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ events: ((mo[1] ? store.feedPL : store.feed) || []).filter(e => e.date.slice(0, 7).replace('-', '') === mo[2]) }) }); } store.calls.push('espn'); return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(SQUADS) }); });
+  await ctx.route('https://site.api.espn.com/apis/site/v2/sports/cricket/8044/**', r => {   // a Big Bash game's pages, in ESPN's shape, from the real games kept small in fixtures-bbl.json
+    const u = new URL(r.request().url()), g = BBLF[u.searchParams.get('event')], pb = /playbyplay/.test(u.pathname); if (!pb && !store.wraps) return r.fallback(); store.calls.push('bb' + u.searchParams.get('event')); if (!g || store.noFeed) return r.abort();
+    const who = n => ({ displayName: n }), kv = o => [{ stats: Object.entries(o).map(([name, value]) => ({ name, value })) }];
+    const body = pb ? { commentary: { pageCount: 1, items: [...g.balls.entries(), [g.balls.length - 1, g.balls[g.balls.length - 1]], [200, g.balls[200]]].map(([id, [period, number, x, scoreValue, b, bt, t, d]]) => ({ id, period, scoreValue, over: { number, wide: x[0] || 0, noBall: x[1] || 0, byes: x[2] || 0, legByes: x[3] || 0 }, bowler: { athlete: who(b), team: who(bt) }, batsman: { team: who(t) }, dismissal: { dismissal: !!d, type: d } })) } }
+      : { header: { competitions: [{ status: { type: { state: 'post' } } }] }, notes: g.notes.map(text => ({ text })), rosters: [...new Set(g.bat.map(b => b[1]))].map(t => ({ team: who(t), roster: g.bat.filter(b => b[1] === t).map(([n, , period, runs, ballsFaced, fours, sixes, outs]) => ({ athlete: who(n), linescores: [{ period, linescores: [{ statistics: { categories: kv({ batted: 1, runs, ballsFaced, fours, sixes, outs }) } }] }] })) })) };
+    return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(body) });
+  });
   await ctx.route(SUPA + '/**', async r => {
     const q = r.request(), u = new URL(q.url()); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (store.mode === 'offline') return r.abort('internetdisconnected');
@@ -249,6 +257,26 @@ async function bigBash(browser) {
   await openTests(q); await q.fill(K('batting', 1, 1, 'name'), 'Head'); ok('and the Test scorebook still saves', await until(() => (s3.get('cricket_batting', { pos: 1 }) || {}).name === 'Head') && await saved(q)); await q.context().close();
 }
 /* Last night's typing, in the first layout: batting and bowling on one line. */
+async function wrapUps(browser) {
+  const s = new Store(); s.wraps = true; const p = await device(browser, s, { now: '2026-12-22T02:00:00Z' }), v = () => p.textContent('#view'); await p.goto(BASE + '#bigbash');
+  ok('WU: Matches says it is ready', await until(async () => /Wrap-up 1 is ready/.test(await v()))); await p.click('.bwready');
+  ok('WU: asks for your player first', await until(async () => /who was your player/.test(await v())) && !/The story/.test(await v()) && await p.locator('.bwres>div').count() === 8);
+  ok('WU: only the eight games are fetched', new Set(s.calls.filter(c => /^bb/.test(c))).size === 8 && !s.calls.includes('bb1545506'), s.calls);
+  const n = await p.locator('.bwpick .chip').allTextContents(); ok('WU: names in surname order, so the top four aren’t given away', n.length === 9 && JSON.stringify(n.slice(0, 8).map(x => x.split(' ').pop())) === JSON.stringify(n.slice(0, 8).map(x => x.split(' ').pop()).sort()), n);
+  await p.click('.bwpick .chip:has-text("Haris Rauf")'); const t = await v();
+  ok('WU: opens with the story', /Scorchers were 4 for 27 after four overs, and still won\./.test(t) && /Ashton Turner made 63\* off 35\./.test(t), await p.textContent('.bwstory')); ok('WU: your pick against the numbers', /Your pick: Haris Rauf/.test(t) && /The numbers agree/.test(t));
+  ok('WU: closest and biggest', /Closest game: Thunder beat Sixers by 5 runs \(DLS\)\./.test(t) && /Form: Scorchers are the only side unbeaten\. Hurricanes are still without a win\./.test(t) && /Biggest win: (Sixers beat Heat by 56 runs|Scorchers beat Hurricanes)/.test(t), await p.textContent('.bwstory')); ok('WU: facts', /5 wickets in 12 balls\. Haris Rauf, in the last four overs against Thunder/.test(t) && /Peter Siddle, two ways\. 2\.0 an over in the middle, 17\.0 in the surge/.test(t), await p.textContent('.bwfacts'));
+  const bars = () => p.locator('.bwbar').evaluateAll(l => l.map(x => x.textContent)); let b = await bars(); ok('WU: surge bowling', /Jhye Richardson2\.0 0 wkts/.test(b[0]) && /Ben Dwarshuis18\.0 2 wkts/.test(b[5]) && /Average: 11\.4/.test(t), b); await p.click('[data-act=bwph][data-v=last]'); b = await bars(); ok('WU: last overs', /Haris Rauf4\.5 5 wkts/.test(b[0]), b);
+  const lad = await p.locator('.bwlad tbody tr').evaluateAll(l => l.map(x => x.textContent)); ok('WU: ladder as it stood after game 8', /^1Scorchers2204\+2\.04/.test(lad[0]) && /Renegades1010/.test(lad.join()), lad);
+  await p.click('.bwp button:has-text("Haris Rauf")'); ok('WU: a name opens every game', /5\/32/.test(await p.textContent('.bwp .in')) && /v Thunder, 16 Dec/.test(await p.textContent('.bwp .in')), await p.textContent('.bwp .in'));
+  await p.click('.bwnav .chip >> nth=1'); ok('WU: the next one waits for its scores', /7 scores to go/.test(await v()) && await p.locator('.bwstory').count() === 0, await v());
+  await p.goto(BASE + '#bigbash-insights'); ok('WU: Insights counts every typed game', await until(async () => /From 9 games/.test(await v())), await v()); const row = async h => p.locator(`section[data-k="${h}"] .bwp`).first().textContent();
+  ok('WU: most runs', /Josh Philippe/.test(await row('Batting')), await row('Batting')); await p.click('[data-act=bwbat][data-v=duck]'); ok('WU: ducks', /duck/.test(await row('Batting'))); await p.click('[data-act=bwbowl][data-v=last]'); ok('WU: wickets in the last overs', /Haris Rauf/.test(await row('Bowling')), await row('Bowling'));
+  await p.click('[data-bwfind]'); await p.keyboard.type('philippe'); ok('WU: find a player while typing', await p.inputValue('[data-bwfind]') === 'philippe' && /Josh Philippe/.test(await p.textContent('section[data-k="Find a player"]')));
+  ok('WU: nothing is saved to the database', !s.writes.some(w => w.method === 'PATCH') && !s.t.t20_players.length); s.calls.length = 0; await p.reload(); await until(async () => /From 9 games/.test(await v())); ok('WU: kept on the device, not fetched twice', !s.calls.some(c => /^bb/.test(c))); await p.goto(BASE + '#bigbash'); await p.waitForSelector('.bb'); ok('WU: the notice goes once opened', !(await p.locator('.bwready').count())); ok('WU: no page errors', !p.errs.length, p.errs); await p.context().close();
+  // no signal to the match pages: it says so, and tries again
+  const s2 = new Store(); s2.wraps = s2.noFeed = true; const q = await device(browser, s2, { now: '2026-12-22T02:00:00Z' }); await q.goto(BASE + '#bigbash-wraps'); ok('WU: says when the detail can’t be fetched', await until(async () => /Couldn’t collect the detail for 8 games/.test(await q.textContent('#view')))); s2.noFeed = false; await q.click('[data-act=bwagain]'); ok('WU: try again works', await until(async () => /who was your player/.test(await q.textContent('#view')))); await q.context().close();
+}
 async function oldPlayers(browser) {
   const s = new Store(), id = 'BBL16-10', put = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: id, side, pos, ...o }], 'merge-duplicates', 'u1');
   put('home', 1, { name: 'Short', runs: 40, balls: 22, fours: 5, sixes: 2 }); put('home', 2, { name: 'Overton', runs: 9, balls: 7, wickets: 2, conceded: 27 }); put('home', 3, { name: 'Rauf', wickets: 1, conceded: 33 }); put('home', 4, { name: 'Boyce' }); put('away', 1, { name: 'Sams', runs: 0, balls: 1, wickets: 0, conceded: 41 });
@@ -366,16 +394,17 @@ function dayOne() {
   put('innings', 0, { team: 'AUS', byes: 4, leg_byes: 8, wides: 1, no_balls: 2, runs: 278, wickets: 4, balls: 474 }); return s;
 }
 async function layout(browser, width, theme) {
-  const s = dayOne(); s.feed = FEED; s.feedPL = FEEDPL;
+  const s = dayOne(); s.feed = FEED; s.feedPL = FEEDPL; s.wraps = true;
 const pl = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams(), [{ match_id: 'BBL16-12', side, pos, ...o }], 'merge-duplicates', 'u1');
   s.handle('POST', 't20_matches', new URLSearchParams(), [{ id: 'BBL16-12', match_no: 12, date: '2026-12-26', start_time: '18:05', home: 'SIX', away: 'HEA', venue: 'SCG', bat_first: 'home', home_runs: 171, home_wkts: 6, home_balls: 120 }], 'merge-duplicates', 'u1');
   [['Smith', 61, 38, 6, 3, 1], ['Philippe', 0, 1, 0, 0, 1], ['Henriques', 0, 0, 0, 0, 1], ['Silk', 0, 4, 0, 0, 1], ['Rocchiccioli', 104, 55, 9, 4, 0], ['Abbott', 3, 5, 0, 0, 0]].forEach(([name, runs, balls, fours, sixes, o], i) => pl('home', i + 1, { name, runs, balls, fours, sixes, is_out: !!o }));
   pl('home', 7, { name: 'Dwarshuis', did_not_bat: true }); pl('home', 8, { name: 'Murphy', did_not_bat: true }); pl('away', 21, { name: 'Bartlett', wickets: 3, conceded: 28 }); pl('away', 22, { name: 'Kuhnemann', wickets: 1, conceded: 35 });
   {
     const q = await device(browser, s, { width, theme, now: '2026-12-26T02:00:00Z' });
-    for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-ladder', 'aleague', 'aleague-scores', 'aleague-ladder', 'epl', 'epl-scores', 'epl-ladder', 'epl-scorers']) {
+    for (const pg of ['today', 'tests', 'insights', 'bigbash', 'bigbash-wraps', 'bigbash-insights', 'bigbash-ladder', 'aleague', 'aleague-scores', 'aleague-ladder', 'epl', 'epl-scores', 'epl-ladder', 'epl-scorers']) {
       await q.goto(BASE + '#' + pg); await q.waitForSelector('#view > *'); if (pg === 'insights') await until(async () => /While you’re watching/.test(await q.textContent('#insights')), 30000); await saved(q);
       if (pg === 'aleague' || pg === 'epl') { await until(() => s.t.football_matches.length === 536); typeSeason(s, pg === 'epl' ? FEEDPL : FEED); if (width < 861) await q.click('#menuBtn'); await q.click('nav [data-act=refresh]'); if (width < 861) await q.click('#menuBtn'); await until(async () => /All caught up/.test(await q.textContent('#view'))); await q.click('.agi >> nth=0'); }
+      if (pg === 'bigbash-wraps') { await until(() => q.locator('.bwpick .chip').count()); await q.locator('.bwpick .chip').first().click(); await q.locator('.bwp button').first().click(); } if (pg === 'bigbash-insights') await until(() => q.locator('.bwph').count());
       if (pg === 'tests') { await q.click('[data-act=fold]'); await q.locator('[data-act=how]').first().click(); }
       if (pg === 'bigbash') { await until(() => q.locator('.bb').count()); await q.locator('[data-act=fold]').first().click(); }
       const over = await wide(q); ok(`${width} ${theme} ${pg}: no sideways scrolling`, over <= 0, over);
@@ -386,7 +415,7 @@ const pl = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams
   }
 }
 (async () => {
-  const browser = await chromium.launch(), jobs = [play, bigBash, oldPlayers, aLeague, premier, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => Object.defineProperty(b => layout(b, w, th), 'name', { value: `layout${w}${th}` })))].filter(j => !process.argv[2] || j.name.startsWith(process.argv[2]));   // node tests/sports-hub.js aLeague runs one part
+  const browser = await chromium.launch(), jobs = [play, bigBash, wrapUps, oldPlayers, aLeague, premier, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => Object.defineProperty(b => layout(b, w, th), 'name', { value: `layout${w}${th}` })))].filter(j => !process.argv[2] || j.name.startsWith(process.argv[2]));   // node tests/sports-hub.js aLeague runs one part
   const each = async () => { while (jobs.length) await jobs.shift()(browser); };   // a few at a time; no part depends on another
   await Promise.all([1, 2, 3, 4].map(each));
   await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

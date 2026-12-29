@@ -240,6 +240,26 @@ select.f{padding:6px 4px}
 .lad>:last-child{text-align:right}.lad .t{display:flex;align-items:center;gap:8px;text-align:left;font-weight:500}
 .lad.lh{min-height:36px;margin-top:10px;border:0;background:var(--bb-head);color:var(--bb-ink);font-size:12px;font-weight:700}.lad.lh>:nth-child(2){text-align:left}
 .lad.cut{border-top:3px solid var(--mark)}
+/* Big Bash wrap-ups and Insights */
+.bwk{display:flex;flex-direction:column;gap:30px;--soft:var(--axis)}.bwk .t{display:flex;align-items:center;gap:8px;min-width:0}.bwk .r{text-align:right}.bwk .sub2{font-size:14px;margin:6px 0 12px}.bwk .sec+:not(.sub2){margin-top:12px}
+.btabs{overflow-x:auto;scrollbar-width:none}.btabs a{flex:none}
+.bwready{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 16px;margin-bottom:22px;border-radius:8px;background:var(--mark);color:var(--page);text-decoration:none}
+.bwtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}.bwtop h2{font-size:26px;font-weight:900;font-style:italic;text-transform:uppercase}.bwnav .chip{min-width:44px}.bwnav .new{font-size:12px;font-weight:700}
+.bwres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}.bwres>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.bwres .w{grid-column:1/-1;font-size:13px}
+.bwpick{background:var(--box);border-radius:10px;padding:18px}.bwpick .chips{margin-top:12px}.bwpick .chip{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--page)}.bwpick .chip[aria-pressed="true"]{background:var(--mark)}
+.bwstory{display:grid;grid-template-columns:5fr 4fr;gap:14px 40px}.bwstory .big{font-size:25px;line-height:1.25;font-weight:700;margin-bottom:8px}.bwstory p+p{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.bwstory .big+p{border:0;margin:0;padding:0}
+.bwcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.bwcards article{background:var(--box);border-radius:10px;border-top:5px solid var(--c);padding:14px;font-size:14px}.bwcards h3{font-size:16px;margin-bottom:4px}.bwcards .n{font-size:28px;font-weight:900;line-height:1.15;margin:10px 0 4px}
+.bwp{border-top:1px solid var(--line)}.bwp>button{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;width:100%;min-height:54px;padding:5px 0;border:0;background:transparent;text-align:left;font-size:15px}.bwp button b,.bwp button .t .q{display:block}.bwp button .q{font-size:13px}.bwp i{font-style:normal;font-size:20px;text-align:center;color:var(--quiet)}.bwp .in{padding:0 0 14px;font-size:14px}
+.bwlog{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bwlog div{background:var(--box);border-radius:8px;padding:8px 12px}.bwlog b,.bwlog .q{display:block}.bwlog b{font-size:17px}.bwlog small{font-weight:400;font-size:13px}.bwlog .q{font-size:13px}
+.bwseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.bwseg button{min-height:44px;padding:6px 8px;border:1px solid var(--box-edge);border-radius:8px;background:var(--box);font-size:14px}.bwseg small{display:block;font-size:12px}.bwseg [aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:var(--page)}.bwseg+.bwp{margin-top:12px}
+.bwk .say{font-weight:500;margin:14px 0 4px}.bwbar{display:grid;grid-template-columns:190px minmax(0,1fr) 104px;gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.say+.q+.bwbar{margin-top:8px}.bwbar .b{position:relative;height:14px}.bwbar .b i{position:absolute;inset:0 auto 0 0;background:var(--soft);border-radius:0 4px 4px 0}.bwbar.best .b i{background:var(--mark)}.bwbar .b u{position:absolute;top:-9px;bottom:-9px;width:2px;background:var(--ink)}
+.bwtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 40px}
+.bwlad{width:100%;border-collapse:collapse;font-size:14px}.bwlad th{font-size:12px;color:var(--quiet);padding:4px}.bwlad td{border-top:1px solid var(--line);padding:9px 4px;text-align:center}.bwlad .l{text-align:left}.bwlad th:last-child,.bwlad td:last-child{text-align:right}.bwlad .cut td{border-top:3px solid var(--mark)}.bwlad small{font-size:12px}.bwph .top{font-weight:900;text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:3px;text-underline-offset:4px}.bwh3{font-size:15px;margin-bottom:4px}
+.bwfacts{list-style:none;margin:0;padding:0}.bwfacts li{padding:10px 0;border-top:1px solid var(--line)}
+.bwfind{width:100%;max-width:420px;text-align:left;padding:0 14px;min-height:46px}
+@media(max-width:860px){.btabs a{padding:12px 13px}.bwres,.bwcards{grid-template-columns:repeat(2,minmax(0,1fr))}.bwstory,.bwtwo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.bwres{grid-template-columns:minmax(0,1fr)}.bwcards article{padding:12px}.bwcards .n{font-size:23px}.bwstory .big{font-size:22px}.bwbar{grid-template-columns:minmax(0,1fr) 96px;gap:4px 10px;padding:8px 0}.bwbar .b{grid-column:1/-1;grid-row:2;margin:8px 0}.bwseg:has(small){grid-auto-flow:row;grid-template-columns:1fr 1fr}.bwseg button{font-size:13px;padding:6px 2px}.btabs a{padding:12px 11px;font-size:13px}}
+:root[data-theme="light"] :is(.bwpick,.bwcards article,.bwlog div){box-shadow:inset 0 0 0 1px var(--line)}
 /* ladder position chart */
 .pc-svg{width:100%;max-width:620px;display:block;margin:10px auto 0;color:var(--quiet);overflow:visible}
 .pc-grid{stroke:var(--line);stroke-width:1}.pc-ax{fill:var(--quiet);font-size:9px}.pc-lab{font-size:9px;font-weight:700}
@@ -951,7 +971,7 @@ function openInsights() {
     () => { insightsJs = null; const el = $('insights'); if (el) draw(el, '<div class="notice"><span>Insights couldn’t load. Check your connection.</span><button class="btn" data-act="again">Try again</button></div>'); });
 }
 function route() {
-  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'bigbash', 'bigbash-ladder', 'aleague', 'aleague-scores', 'aleague-ladder', 'epl', 'epl-scores', 'epl-ladder', 'epl-scorers'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
+  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'bigbash', 'bigbash-wraps', 'bigbash-insights', 'bigbash-ladder', 'aleague', 'aleague-scores', 'aleague-ladder', 'epl', 'epl-scores', 'epl-ladder', 'epl-scorers'].includes(p) ? p : 'today'; state.menu = false; state.how = '';
   paint(); window.scrollTo(0, 0);
 }
 
@@ -1113,6 +1133,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 })();
 </script>
 <script src="bbl.js" onload="HubBBL.load(); paint()"></script>
+<script src="bbl-wrap.js" onload="paint()"></script>
 <script src="football-games.js"></script>
 <script src="football.js" onload="HubFB.load(); paint()"></script>
 
