@@ -78,3 +78,10 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Players:** stats that suit each position, beyond top scorer and assists.
 - **What the data allows:** teams, goal times, doubles and crowds all come from what is already in `football_matches`. Players need ESPN's page for each game (`summary?event=`): in the one game checked it had position, starter or substitute, saves, goals conceded, assists, shots, fouls won and conceded, and cards, but no tackles or passes by player (only by team) and no xG. That needs a new table and script.
 - Only count games whose score the owner has typed, so Insights never gives a result away.
+
+## New direction: scores in, wrap-ups out (owner, 30 Dec 2026)
+
+- **The flow:** the owner types the scores as a round is played; the hub collects the detail; when every score in the round is in, a wrap-up of that round appears; the wrap-ups feed Insights. Typing data that can be pulled would wear thin quickly, NRL included. NRL still gets the most detail, but the hub supplies it.
+- **What data exists for each competition** is in a Claude Doc the owner is marking up, "Sports Hub: what data we can get" (link in the owner's chats). Choose stats from it, not the other way round.
+- **Big Bash bowling by phase is possible.** ESPN `playbyplay?contentorigin=espn&event=` (league 8044, 25 balls a page) names the bowler, batter and over the same night; `summary` notes give the powerplay and power surge overs. Cricsheet has every ball since 2011 with the same phases, about a week behind.
+- **Retired hurt is not out.** ESPN marks it `dismissalCard: 'retired not out'`, `outs: 0`. Use `outs` when players fill in on their own. The warning now says so too.

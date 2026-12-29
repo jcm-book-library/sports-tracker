@@ -174,7 +174,7 @@ const duckSvg = k => `<svg class="dk ${k}" viewBox="0 0 24 24" role="img" aria-l
 function checks(g, s, bat, bowl) {   // soft: they never stop anything saving
   const t = [], on = bat.filter(p => !p.did_not_bat), sum = add(on, p => p.runs), tot = g.S[s].runs, fell = g.S[s].wkts, out = on.filter(p => p.is_out).length, w = add(bowl, p => p.wickets), con = add(bowl, p => p.conceded), n = nameOf(g, s), o = nameOf(g, opp(s));
   if (tot != null && sum > tot) t.push(`${n} batters make ${sum}, more than ${tot}`);
-  if (fell != null && out > fell) t.push(`${n}: ${out} ticked out, only ${plural(fell, 'wicket')} fell`);
+  if (fell != null && out > fell) t.push(`${n}: ${out} ticked out, only ${plural(fell, 'wicket')} fell. Anyone who retired hurt is “not out”`);
   if (fell != null && w > fell) t.push(`${o} bowlers have ${plural(w, 'wicket')}, only ${fell} fell`);
   if (tot != null && con > tot) t.push(`${o} bowlers gave up ${con}, more than ${tot}`);
   for (const p of on) { const b = (p.fours || 0) * 4 + (p.sixes || 0) * 6; if (p.runs != null && b > p.runs) t.push(`${p.name || 'Batter ' + p.pos}: 4s and 6s make ${b}, more than ${p.runs}`); }
