@@ -25,9 +25,9 @@ Club, league and team logos are kept privately in the user's Google Drive, never
 | Rugby League World Cup 2026 (men's and women's) | `world-cup` | Not yet (flags already built in; logos optional) |
 | Formula E | Supabase bucket `logos`, folder `formula-e` (the Drive folder of the same name is the old copy) | Done for 10 teams (uploaded 30 Nov), wired up: files are WebP wordmarks on a dark slate square; the app removes the background. The `logo` column of `team_lineage` maps each team name to its file (`Cupra Kiro` → `Kiro.webp`). Still missing: Opel, Fortescue |
 | Big Bash League | Supabase bucket `logos`, folder `cricket` (not Drive) | Files ready (30 Dec 2026, SVG, named by team code: `STR.svg`, `HEA.svg` …); uploaded to the folder `cricket` (30 Dec 2026). Wired up in the old cricket app and the Sports Hub |
-| Sports Hub: Test cricket | Supabase bucket `logos`, folder `cricket` | Not wired yet: colour dots for now. Team badges can go in as `AUS.png`, `NZ.png` |
+| Sports Hub: Test cricket | None needed | National flags are built into the app (`FLAGS` in `apps/sports-hub/index.html`, from flag-icons, MIT). Add a country there when its first Test is added. The owner prefers flags to badges for international teams and motorsport drivers |
 | Sports Hub: Premier League | Supabase bucket `logos`, folder `england-football` (shared pool for every English league and cup) | Done (uploaded 28 Dec 2026, SVG), wired up: named by club slug (`man-utd.svg`; the full list is in `LEAGUES` in `apps/sports-hub/football.js`) or code |
-| Sports Hub: Championship, League One, League Two, National League | Supabase bucket `logos`, folder `england-football` (shared pool) | Not yet. Name each file by club, as the hub shows it (`Stoke City.svg` or `stoke-city.svg`); 3-letter codes are not matched here because they clash. The full list is in `LEAGUES` in `apps/sports-hub/football.js` |
+| Sports Hub: Championship, League One, League Two, National League | Supabase bucket `logos`, folder `england-football` (shared pool) | Done (the owner uploaded them 30 Dec 2026, SVG), wired up: named by club (`Stoke-City.svg`); 3-letter codes are not matched here because they clash. The full list is in `LEAGUES` in `apps/sports-hub/football.js` |
 
 Add a row for each new competition and update it when the user says a folder is done.
 
