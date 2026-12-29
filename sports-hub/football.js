@@ -12,6 +12,9 @@ Object.assign(LABEL, { home_goals: 'home goals', away_goals: 'away goals', crowd
    teams: code: [name, colour, logo file]. page: its address. feed: ESPN's name for the league. type: 'scorers' when the owner types those too.
    cuts: a line above this place. zones: a coloured edge from place to place. order: what splits teams on equal points.
    moved: more days than this from the first date counts as postponed (4 unless given; the Premier League moves games for television). */
+/* The four leagues below the Premier League: you type scores only, the rest fills in when the league is opened. brief: one line on Today. top: a page of leading scorers.
+   less: points taken off by the league. Their scores up to 30 Dec 2026 came filled in, at the owner's request (the last two numbers of each game in football-games.js). */
+const EFL = { kick: 'FOOTBALL · 2026/27', word: 'Table', logos: 'england-football', type: 'score', top: true, brief: true, order: ['gd', 'f'], moved: 10, foot: '' };
 const LEAGUES = [
   { comp: 'EPL', id: 'EPL27-', page: 'epl', name: 'Premier League', kick: 'FOOTBALL · 2026/27', word: 'Table', feed: 'eng.1', asked: 'jcm-sports-epl-asked', logos: 'england-football', type: 'scorers', order: ['gd', 'f'], moved: 10,
     zones: [[1, 4, 'cl', 'Champions League'], [5, 5, 'el', 'Europa League'], [18, 20, 'rel', 'Relegation']], foot: '',
@@ -19,6 +22,18 @@ const LEAGUES = [
       CHE: ['Chelsea', '#1f4fd8', 'chelsea'], COV: ['Coventry City', '#7cc4ee', 'coventry'], CRY: ['Crystal Palace', '#7a5cc9', 'crystal-palace'], EVE: ['Everton', '#3557b7', 'everton'], FUL: ['Fulham', '#a9adb5', 'fulham'],
       HUL: ['Hull City', '#f5a12d', 'hull'], IPS: ['Ipswich Town', '#4a78d0', 'ipswich'], LEE: ['Leeds United', '#e8c70a', 'leeds'], LIV: ['Liverpool', '#c8102e', 'liverpool'], MCI: ['Manchester City', '#6cabdd', 'man-city'],
       MUN: ['Manchester United', '#e03a2f', 'man-utd'], NEW: ['Newcastle United', '#8a8f98', 'newcastle'], NFO: ['Nottingham Forest', '#e2445c', 'nottingham-forest'], SUN: ['Sunderland', '#f0524f', 'sunderland'], TOT: ['Tottenham Hotspur', '#8e9cc9', 'tottenham'] } },
+  { ...EFL, comp: 'ECH', id: 'ECH27-', page: 'championship', name: 'Championship', feed: 'eng.2', asked: 'jcm-sports-ech-asked', less: { SOU: 4 },
+    zones: [[1, 2, 'cl', 'Promotion'], [3, 8, 'el', 'Play-offs'], [22, 24, 'rel', 'Relegation']],
+    teams: { BIR: ['Birmingham City', '#2f6fe0', 'birmingham-city'], BLA: ['Blackburn Rovers', '#4b8fe8', 'blackburn-rovers'], BOL: ['Bolton Wanderers', '#8fa3c4', 'bolton-wanderers'], BRC: ['Bristol City', '#e23b3b', 'bristol-city'], BUR: ['Burnley', '#9c3a5e', 'burnley'], CAR: ['Cardiff City', '#1f62d0', 'cardiff-city'], CHA: ['Charlton Athletic', '#f0453f', 'charlton-athletic'], DER: ['Derby County', '#a9adb5', 'derby-county'], LIN: ['Lincoln City', '#d9404a', 'lincoln-city'], MID: ['Middlesbrough', '#e0312f', 'middlesbrough'], MIL: ['Millwall', '#3a5fb0', 'millwall'], NOR: ['Norwich City', '#f2dc1e', 'norwich-city'], POR: ['Portsmouth', '#3b6fd6', 'portsmouth'], PNE: ['Preston North End', '#b9c3d6', 'preston-north-end'], QPR: ['Queens Park Rangers', '#4a86e0', 'queens-park-rangers'], SHU: ['Sheffield United', '#ec4a4a', 'sheffield-united'], SOU: ['Southampton', '#dc3545', 'southampton'], STK: ['Stoke City', '#e8505b', 'stoke-city'], SWA: ['Swansea City', '#8e949e', 'swansea-city'], WAT: ['Watford', '#fbe122', 'watford'], WBA: ['West Bromwich Albion', '#5a7bd0', 'west-bromwich-albion'], WHU: ['West Ham United', '#a34a63', 'west-ham-united'], WOL: ['Wolverhampton Wanderers', '#fdb913', 'wolverhampton-wanderers'], WRE: ['Wrexham', '#e5383b', 'wrexham'] } },
+  { ...EFL, comp: 'EL1', id: 'EL127-', page: 'league-one', name: 'League One', feed: 'eng.3', asked: 'jcm-sports-el1-asked',
+    zones: [[1, 2, 'cl', 'Promotion'], [3, 6, 'el', 'Play-offs'], [21, 24, 'rel', 'Relegation']],
+    teams: { WIM: ['AFC Wimbledon', '#3f6fe0', 'afc-wimbledon'], BAR: ['Barnsley', '#e0393e', 'barnsley'], BLP: ['Blackpool', '#ff7f2a', 'blackpool'], BRA: ['Bradford City', '#d99a2b', 'bradford-city'], BRO: ['Bromley', '#8d939c', 'bromley'], BRT: ['Burton Albion', '#f4d21f', 'burton-albion'], CAM: ['Cambridge United', '#f0b323', 'cambridge-united'], DON: ['Doncaster Rovers', '#e4433f', 'doncaster-rovers'], HUD: ['Huddersfield Town', '#4a96e6', 'huddersfield-town'], LEI: ['Leicester City', '#2f62d8', 'leicester-city'], LEY: ['Leyton Orient', '#d8323c', 'leyton-orient'], LUT: ['Luton Town', '#f78f1e', 'luton-town'], MAN: ['Mansfield Town', '#f2c81a', 'mansfield-town'], MKD: ['MK Dons', '#b8a06a', 'mk-dons'], NCO: ['Notts County', '#a7abb3', 'notts-county'], OXF: ['Oxford United', '#e6c619', 'oxford-united'], PET: ['Peterborough United', '#3d7de0', 'peterborough-united'], PLY: ['Plymouth Argyle', '#2f9e6e', 'plymouth-argyle'], REA: ['Reading', '#3f74d8', 'reading'], SHW: ['Sheffield Wednesday', '#4b84e6', 'sheffield-wednesday'], STE: ['Stevenage', '#e25555', 'stevenage'], STO: ['Stockport County', '#5a8ff0', 'stockport-county'], WIG: ['Wigan Athletic', '#2f78e0', 'wigan-athletic'], WYC: ['Wycombe Wanderers', '#7cb8e8', 'wycombe-wanderers'] } },
+  { ...EFL, comp: 'EL2', id: 'EL227-', page: 'league-two', name: 'League Two', feed: 'eng.4', asked: 'jcm-sports-el2-asked',
+    zones: [[1, 3, 'cl', 'Promotion'], [4, 7, 'el', 'Play-offs'], [23, 24, 'rel', 'Relegation']],
+    teams: { ACC: ['Accrington Stanley', '#e23a3a', 'accrington-stanley'], BAR: ['Barnet', '#f5a01f', 'barnet'], BRR: ['Bristol Rovers', '#4a86e0', 'bristol-rovers'], CHT: ['Cheltenham Town', '#e5484d', 'cheltenham-town'], CHF: ['Chesterfield', '#4f7fe0', 'chesterfield'], COL: ['Colchester United', '#3f7bd8', 'colchester-united'], CRA: ['Crawley Town', '#dc3a34', 'crawley-town'], CRE: ['Crewe Alexandra', '#ea5455', 'crewe-alexandra'], EXE: ['Exeter City', '#d93b4b', 'exeter-city'], FLE: ['Fleetwood Town', '#ee4a4a', 'fleetwood-town'], GIL: ['Gillingham', '#3a70dc', 'gillingham'], GRI: ['Grimsby Town', '#9ba1ab', 'grimsby-town'], NPC: ['Newport County', '#f3b61f', 'newport-county'], NOR: ['Northampton Town', '#a14463', 'northampton-town'], OLD: ['Oldham Athletic', '#4c8df0', 'oldham-athletic'], PTV: ['Port Vale', '#e8b53a', 'port-vale'], ROC: ['Rochdale', '#5570c9', 'rochdale'], ROT: ['Rotherham United', '#e0404a', 'rotherham-united'], SAL: ['Salford City', '#e6503c', 'salford-city'], SHR: ['Shrewsbury Town', '#f0c420', 'shrewsbury-town'], SWI: ['Swindon Town', '#e43f46', 'swindon-town'], TRA: ['Tranmere Rovers', '#a9bddb', 'tranmere-rovers'], WAL: ['Walsall', '#dd3b55', 'walsall'], YOR: ['York City', '#e14b43', 'york-city'] } },
+  { ...EFL, comp: 'ENL', id: 'ENL27-', page: 'national-league', name: 'National League', feed: 'eng.5', asked: 'jcm-sports-enl-asked',
+    zones: [[1, 1, 'cl', 'Promotion'], [2, 7, 'el', 'Play-offs'], [21, 24, 'rel', 'Relegation']],
+    teams: { FYL: ['AFC Fylde', '#8fb7ee', 'afc-fylde'], HOR: ['AFC Hornchurch', '#d8433f', 'afc-hornchurch'], ALD: ['Aldershot Town', '#e2473f', 'aldershot-town'], ALT: ['Altrincham', '#e8504a', 'altrincham'], BRW: ['Barrow', '#4a86e6', 'barrow'], BOW: ['Boreham Wood', '#a9adb5', 'boreham-wood'], BOS: ['Boston United', '#f2a61d', 'boston-united'], CRL: ['Carlisle United', '#3f7ee6', 'carlisle-united'], EAS: ['Eastleigh', '#4f97e0', 'eastleigh'], HAL: ['FC Halifax Town', '#3b6bd6', 'fc-halifax-town'], FGR: ['Forest Green Rovers', '#7ed321', 'forest-green-rovers'], GAT: ['Gateshead', '#8f959f', 'gateshead'], HGT: ['Harrogate Town', '#f4d01c', 'harrogate-town'], HPL: ['Hartlepool United', '#4d8fe8', 'hartlepool-united'], KID: ['Kidderminster Harriers', '#dd3f44', 'kidderminster-harriers'], SCU: ['Scunthorpe United', '#9a4a68', 'scunthorpe-united'], SOL: ['Solihull Moors', '#f0c52a', 'solihull-moors'], SOU: ['Southend United', '#3a63c8', 'southend-united'], SUT: ['Sutton United', '#e6b02e', 'sutton-united'], TAM: ['Tamworth', '#e34545', 'tamworth'], WEA: ['Wealdstone', '#5b8def', 'wealdstone'], WOK: ['Woking', '#e0393c', 'woking'], WOR: ['Worthing', '#ef4444', 'worthing'], YEO: ['Yeovil Town', '#2fa866', 'yeovil-town'] } },
   { comp: 'ALM', id: 'ALM27-', page: 'aleague', name: 'A-League Men', kick: 'FOOTBALL · 2026/27', word: 'Ladder', feed: 'aus.1', asked: 'jcm-sports-al-asked', logos: 'a-league', type: 'score', order: ['gd', 'f', 'w'], cut: 6, foot: 'Top six make the finals.', postponed: [6],
     teams: { ADL: ['Adelaide United', '#e8382f', 'Adelaide'], AKL: ['Auckland FC', '#2a5bff', 'Auckland'], BRI: ['Brisbane Roar', '#f58220', 'Brisbane'], CCM: ['Central Coast Mariners', '#ffd200', 'Central Coast'],
   MAC: ['Macarthur FC', '#b8965a', 'Macarthur'], MCY: ['Melbourne City', '#8cc4ea', 'Melbourne City'], MVC: ['Melbourne Victory', '#3558a8', 'Melbourne Victory'], NEW: ['Newcastle Jets', '#c8102e', 'Newcastle'],
@@ -29,7 +44,9 @@ const DB = { ready: false, v5: LS.get('jcm-sports-fb5', false), loading: false, 
 const clock = (min = 0) => new Date(Date.now() - min * 6e4).toLocaleString('sv-SE', { timeZone: 'Australia/Melbourne' }).slice(0, 16);
 const kick = g => `${g.date} ${g.start_time || '00:00'}`;
 const have = () => Object.keys(store.rows).some(k => k.startsWith(TB + '|'));
-const keep = l => { for (const r of l || []) { const k = rowKey(TB, r), had = store.rows[k]; if (!had || !(Date.parse(had.updated_at) > Date.parse(r.updated_at))) store.rows[k] = r; } store.keepRows(); };
+/* Kept on the device without the blanks, so 2,700 games take little room there. */
+const NOKEEP = new Set(['row_id', 'user_id', 'comp', 'season']), slim = r => Object.fromEntries(Object.entries(r).filter(([k, v]) => v != null && !NOKEEP.has(k)));
+const keep = l => { for (const r of l || []) { const k = rowKey(TB, r), had = store.rows[k]; if (!had || !(Date.parse(had.updated_at) > Date.parse(r.updated_at))) store.rows[k] = slim(r); } store.keepRows(); };
 
 /* ---------- reading goal scorers ----------
    Websites all write them differently, so this reads the text as a stream of names, minutes and marks (pen, own goal), whatever is around them:
@@ -113,22 +130,26 @@ async function load() {
   DB.loading = true; const uid = store.uid;
   try {
     let l = await pull(TB);
-    const miss = LEAGUES.flatMap(c => c.games).filter(g => !l.some(m => m.id === g.id));
-    if (miss.length) { await sb.api(TB + '?on_conflict=user_id,id', { method: 'POST', body: miss, prefer: 'resolution=ignore-duplicates,return=minimal' }); l = await pull(TB); }
+    const got = new Set(l.map(m => m.id)); let added = false;
+    for (const c of LEAGUES) { const miss = c.games.filter(g => !got.has(g.id)).map(g => ({ ...g, ...c.filled[g.id] })); if (miss.length) { added = true; await sb.api(TB + '?on_conflict=user_id,id', { method: 'POST', body: miss, prefer: 'resolution=ignore-duplicates,return=minimal' }); } }   // new games only: a game already there is never touched
+    if (added) l = await pull(TB);
     if (store.uid === uid) { keep(l); DB.ready = true; DB.v5 = !!l[0] && 'my_home_scorers' in l[0]; LS.set('jcm-sports-fb5', DB.v5); DB.problem = ''; }   // v5: script 05 has been run
   } catch (e) { DB.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
   DB.loading = false; paint();
-  if (DB.ready && !DB.problem) for (const c of ALL) { c.check(); c.logos(); }
+  if (DB.ready && !DB.problem) for (const c of ALL) if (!c.cfg.brief || c.seen()) { c.check(); c.logos(); }
 }
 for (const c of LEAGUES) {
-  const { venues, games } = window.HubGames[c.comp];
-  c.games = games.map(([n, matchday, date, start_time, home, away, v, espn_event]) => ({ id: c.id + String(n).padStart(3, '0'), comp: c.comp, matchday, date, start_time, home, away, venue: venues[v], postponed: (c.postponed || []).includes(n), espn_event }));
+  const { venues, games, post = [] } = window.HubGames[c.comp], late = new Set([...(c.postponed || []), ...post]); c.filled = {};
+  c.games = games.map(([n, matchday, date, start_time, home, away, v, espn_event]) => ({ id: c.id + String(n).padStart(3, '0'), comp: c.comp, matchday, date, start_time, home, away, venue: venues[v], postponed: late.has(n), espn_event }));
+  if (c.brief) games.forEach((g, i) => { c.filled[c.games[i].id] = { home_goals: g[8] ?? null, away_goals: g[9] ?? null }; });
 }
 
 /* ---------- one league ---------- */
 function league(cfg) {
 const T = cfg.teams, tn = c => (T[c] || [])[0] || c || '', GAMES = cfg.games;
-const A = { checking: false, on: '', md: 0, all: false, top: false, sel: [], auto: '', mine: '', logos: {}, logosFor: '' };
+const A = { checking: false, on: '', md: 0, all: false, top: false, sel: [], auto: '', mine: '', logos: {}, logosFor: '', seen: false };
+/* The lower leagues fetch their details and logos the first time they are opened. */
+const look = () => { if (A.seen) return; A.seen = true; if (DB.ready && !DB.problem) setTimeout(() => { check(); logos(); }, 0); };
 const onPage = () => state.page === cfg.page || state.page.startsWith(cfg.page + '-');
 const typing = (k, col) => { const el = document.activeElement; return !!el && el.dataset && el.dataset.key === k && el.dataset.col === col; };
 /* After full time: the real result, to check yours against. Asked by month, and only when something is missing.
@@ -170,7 +191,7 @@ function facts(g, e) {
     n.real_home = +h.score; n.real_away = +a.score; if (c.attendance > 0) n.real_crowd = c.attendance;
     const goals = [[], []], reds = [[], []], ht = [0, 0];
     for (const x of c.details || []) {
-      const s = x.team && String(x.team.id) === String(h.team.id) ? 0 : 1, p = (x.athletesInvolved || [])[0] || {}, m = String((x.clock || {}).displayValue || '').replace(/'/g, ''), who = `${(cfg.type === 'scorers' && p.displayName) || p.shortName || p.displayName || 'Unknown'} ${m}'`;
+      const s = x.team && String(x.team.id) === String(h.team.id) ? 0 : 1, p = (x.athletesInvolved || [])[0] || {}, m = String((x.clock || {}).displayValue || '').replace(/'/g, ''), who = `${((cfg.type === 'scorers' || cfg.top) && p.displayName) || p.shortName || p.displayName || 'Unknown'} ${m}'`;
       if (x.redCard) reds[s].push(who);
       if (x.scoringPlay && !x.shootout) { goals[s].push(who + (x.ownGoal ? ' (OG)' : x.penaltyKick ? ' (pen)' : '')); if (parseInt(m, 10) <= 45) ht[s]++; }
     }
@@ -187,7 +208,7 @@ async function logos() {
     const h = { apikey: SB.key, Authorization: 'Bearer ' + await sb.token() }, r = await xfetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: cfg.logos, limit: 500, offset: 0 }) });
     const files = r.ok ? await r.json() : []; if (!Array.isArray(files)) return;
     await Promise.all(Object.keys(T).map(async c => {
-      const f = files.find(x => x.id && /\.(png|svg|webp)$/i.test(x.name) && [c, T[c][2], T[c][0]].some(n => plainName(n) === plainName(x.name.replace(/\.\w+$/, '')))); if (!f) return;
+      const f = files.find(x => x.id && /\.(png|svg|webp)$/i.test(x.name) && [...(cfg.brief ? [] : [c]), T[c][2], T[c][0]].some(n => plainName(n) === plainName(x.name.replace(/\.\w+$/, '')))); if (!f) return;
       const x = await xfetch(`${SB.url}/storage/v1/object/authenticated/logos/${cfg.logos}/${encodeURIComponent(f.name)}`, { headers: h }); if (x.ok) A.logos[c] = URL.createObjectURL(await x.blob());
     }));
     paint();
@@ -208,7 +229,7 @@ function season() {
 const starts = l => { const s = {}; for (const g of l) if (!g.postponed && (!s[g.matchday] || g.date < s[g.matchday])) s[g.matchday] = g.date; return s; };
 /* Points, goal difference, goals for (then wins, in the A-League), then the games between the two sides. */
 function ladder(list) {
-  const L = Object.fromEntries(Object.keys(T).map(c => [c, { c, p: 0, w: 0, d: 0, l: 0, f: 0, a: 0, pts: 0, run: [] }])), h2h = {};
+  const L = Object.fromEntries(Object.keys(T).map(c => [c, { c, p: 0, w: 0, d: 0, l: 0, f: 0, a: 0, pts: -((cfg.less || {})[c] || 0), run: [] }])), h2h = {};
   for (const g of list) if (g.in && g.stage !== 'Final') for (const [x, y, f, a] of [[g.home, g.away, g.home_goals, g.away_goals], [g.away, g.home, g.away_goals, g.home_goals]]) {
     const t = L[x], pts = f > a ? 3 : f === a ? 1 : 0, k = h2h[x + y] || (h2h[x + y] = { p: 0, d: 0 }); t.p++; t.f += f; t.a += a; t.pts += pts; t[f > a ? 'w' : f === a ? 'd' : 'l']++; k.p += pts; k.d += f - a; t.run.push([kick(g), f > a ? 'W' : f === a ? 'D' : 'L']);
   }
@@ -237,7 +258,7 @@ function topScorers(list) {
   for (const g of list) for (const s of ['home', 'away']) for (const r of readScorers(g.in ? g[s + '_scorers'] : '').goals) if (r.type !== 'og') (known[g[s]] || (known[g[s]] = new Set())).add(r.name);
   for (const g of [...list].filter(x => x.in).sort((a, b) => kick(a).localeCompare(kick(b)))) for (const [i, s] of ['home', 'away'].entries()) {
     const c = g[s]; (clubGames[c] || (clubGames[c] = [])).push(g.id);
-    for (const v of g.S[i].list) {
+    for (const v of g.S ? g.S[i].list : readScorers(g[s + '_scorers']).goals.map(x => ({ ...x, real: x }))) {
       const r = v.real && !v.other ? v.real : null; if (v.type === 'og' || (r && r.type === 'og')) continue;
       const like = r ? [] : [...(known[c] || [])].filter(n => samePlayer(n, v.name)), name = r ? r.name : like.length === 1 ? like[0] : v.name, k = plainName(name);
       const p = P.get(k) || { name, goals: 0, pens: 0, at: {} }; p.club = c; p.goals++; if (v.type === 'pen' || (r && r.type === 'pen')) p.pens++; p.at[g.id] = (p.at[g.id] || 0) + 1; P.set(k, p);
@@ -270,7 +291,7 @@ function game(g) {
 }
 const gd = t => { const n = t.f - t.a; return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0'; };
 const zone = i => { const z = (cfg.zones || []).find(([a, b]) => i + 1 >= a && i + 1 <= b); return z ? ' z-' + z[2] : ''; };
-const table = (list, full, two = []) => `<table class="alt${full ? ' full' : ''}"><thead><tr><th></th><th class="l">Team</th><th>P</th><th>W</th><th>D</th><th>L</th>${full ? '<th class="g">GF</th><th class="g">GA</th>' : ''}<th>GD</th><th>Pts</th>${full && cfg.zones ? '<th class="g">Last 5</th>' : ''}</tr></thead><tbody>${ladder(list).map((t, i) => `<tr${i === cfg.cut || two.includes(t.c) ? ` class="${i === cfg.cut ? 'cut' : ''}${two.includes(t.c) ? ' hl' : ''}"` : ''}><td class="q${zone(i)}">${i + 1}</td><td class="l"><span>${mark(t.c)}${esc(tn(t.c))}</span></td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>${full ? `<td class="g">${t.f}</td><td class="g">${t.a}</td>` : ''}<td>${gd(t)}</td><td><b>${t.pts}</b></td>${full && cfg.zones ? `<td class="g"><span class="run">${t.run.sort((a, b) => a[0].localeCompare(b[0])).slice(-5).map(r => `<i class="r${r[1]}">${r[1]}</i>`).join('')}</span></td>` : ''}</tr>`).join('')}</tbody></table>${cfg.zones ? `<p class="line1 zkey">${cfg.zones.map(z => `<span><i class="k-${z[2]}"></i>${esc(z[3])}</span>`).join('')}</p>` : `<p class="line1">${esc(cfg.foot)}</p>`}`;
+const table = (list, full, two = []) => `<table class="alt${full ? ' full' : ''}" style="--n:${Object.keys(T).length + 1}"><thead><tr><th></th><th class="l">Team</th><th>P</th><th>W</th><th>D</th><th>L</th>${full ? '<th class="g">GF</th><th class="g">GA</th>' : ''}<th>GD</th><th>Pts</th>${full && cfg.zones ? '<th class="g">Last 5</th>' : ''}</tr></thead><tbody>${ladder(list).map((t, i) => `<tr${i === cfg.cut || two.includes(t.c) ? ` class="${i === cfg.cut ? 'cut' : ''}${two.includes(t.c) ? ' hl' : ''}"` : ''}><td class="q${zone(i)}">${i + 1}</td><td class="l"><span>${mark(t.c)}${esc(tn(t.c))}</span></td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>${full ? `<td class="g">${t.f}</td><td class="g">${t.a}</td>` : ''}<td>${gd(t)}</td><td><b>${t.pts}</b></td>${full && cfg.zones ? `<td class="g"><span class="run">${t.run.sort((a, b) => a[0].localeCompare(b[0])).slice(-5).map(r => `<i class="r${r[1]}">${r[1]}</i>`).join('')}</span></td>` : ''}</tr>`).join('')}</tbody></table>${cfg.zones ? `<p class="line1 zkey">${cfg.zones.map(z => `<span><i class="k-${z[2]}"></i>${esc(z[3])}</span>`).join('')}</p>${Object.entries(cfg.less || {}).map(([c, n]) => `<p class="line1">${esc(tn(c))}: ${n} points taken off</p>`).join('')}` : `<p class="line1">${esc(cfg.foot)}</p>`}`;
 function topHtml(list) {
   const l = topScorers(list), show = A.top ? l : l.filter(p => p.rank <= 20);
   return l.length ? `<table class="alt top"><thead><tr><th></th><th class="l">Player</th><th>Goals</th><th>Pens</th><th>Last 5</th></tr></thead><tbody>${show.map((p, i) => `<tr><td class="q">${i && show[i - 1].rank === p.rank ? '=' : p.rank}</td><td class="l"><span>${mark(p.club)}<span class="pn">${esc(p.name)}<small>${esc(tn(p.club))}</small></span></span></td><td><b>${p.goals}</b></td><td>${p.pens || '–'}</td><td><span class="run">${p.last.map(n => `<i class="${n ? 'rW' : 'r0'}">${n}</i>`).join('')}</span></td></tr>`).join('')}</tbody></table><p class="line1">Last 5: goals in the club’s last five matches, newest on the right</p>${show.length < l.length || A.top ? `<button class="btn mid" data-act="fbtop">${A.top ? 'Show the top 20' : `Show all ${l.length} scorers`}</button>` : ''}` : '<p class="als">The list starts with your first scores.</p>';
@@ -281,9 +302,10 @@ function status(list) {
   return `<p class="als">${!list.some(g => g.in) && !owed.length ? '' : owed.length ? `${to(owed[0].matchday)}${plural(owed.length, 'game')} to catch up on</button>` : 'All caught up'}${off.length ? ` · ${to(off[0].matchday)}<span class="bad-t">${off.length} ${off.length === 1 ? 'doesn’t' : 'don’t'} match</span></button>` : ''}</p>`;
 }
 function page(tab) {
+  look();
   const list = season(), s = starts(list), days = Object.keys(s).map(Number).sort((a, b) => a - b), d = today(), on = days.filter(m => s[m] <= d), post = list.filter(g => g.postponed);
   if (!A.md) A.md = on[on.length - 1] || 1;
-  const head = `<header class="alhead"><div class="in"><div><div class="kick">${esc(cfg.kick)}</div><h1>${esc(cfg.name)}</h1></div>${saveHtml()}<div class="altabs">${[[cfg.page, 'Matchday'], [cfg.page + '-scores', 'All scores'], [cfg.page + '-ladder', cfg.word], ...(cfg.type === 'scorers' ? [[cfg.page + '-scorers', 'Scorers']] : [])].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="slant"></div></header>${problem()}`;
+  const head = `<header class="alhead"><div class="in"><div><div class="kick">${esc(cfg.kick)}</div><h1>${esc(cfg.name)}</h1></div>${saveHtml()}<div class="altabs">${[[cfg.page, 'Matchday'], [cfg.page + '-scores', 'All scores'], [cfg.page + '-ladder', cfg.word], ...(cfg.type === 'scorers' || cfg.top ? [[cfg.page + '-scorers', 'Scorers']] : [])].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="slant"></div></header>${problem()}`;
   if (tab === cfg.page + '-scorers') return `${head}<section class="altop">${topHtml(list)}</section>`;
   if (tab === cfg.page + '-ladder') { const st = steps(list); st.kind = 'matchday'; return `${head}<div class="alcols"><section>${table(list, true)}</section><section><h2 class="alh2">Position after each matchday</h2>${window.HubBBL ? HubBBL.posChart(st, ladder(list).map(t => ({ code: t.c, short: t.c, name: tn(t.c), colour: T[t.c][1] })), A.sel) : ''}</section></div>`; }
   if (tab === cfg.page + '-scores') {
@@ -297,6 +319,11 @@ function page(tab) {
 }
 /* For the Today page: today's games, else the next one. */
 function todayHtml() {
+  if (cfg.brief) {
+    const list = rows().filter(g => store.rows[keyOf(TB, g.id)]), d = today(), q = store.q(), done = clock(110), l = list.filter(g => g.date === d), next = list.filter(g => g.date > d && !g.postponed).sort((a, b) => kick(a).localeCompare(kick(b)))[0], blank = g => ['home_goals', 'away_goals'].some(c => store.raw(keyOf(TB, g.id), c, q).trim() === '');
+    const owed = list.filter(g => (g.real_home != null || (kick(g) < done && !g.postponed)) && blank(g)), first = [...l].sort((a, b) => kick(a).localeCompare(kick(b)))[0], n = next && list.filter(g => g.date === next.date).length;
+    return `<a href="#${cfg.page}" data-lg="${cfg.page}"${owed.length ? ` data-md="${Math.min(...owed.map(g => g.matchday))}"` : ''}>${esc(cfg.name)}<span>${owed.length ? plural(owed.length, 'game') + ' to catch up on' : first ? `${plural(l.length, 'game')} today, from ${esc(fmtTime(first.start_time))}` : next ? `${esc(day(next.date, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${plural(n, 'game')}` : ''}</span></a>`;
+  }
   const list = season(), d = today(), l = list.filter(g => g.date === d), next = list.filter(g => g.date > d).sort((a, b) => kick(a).localeCompare(kick(b))), show = l.length ? l : next.slice(0, 1), owed = list.filter(g => g.owed).length;
   return show.length || owed ? `<section data-k="${cfg.page}"><h2 class="sec">${esc(cfg.name)}</h2><div style="height:10px"></div>${show.map(g => `<a class="game al" href="#${cfg.page}" data-lg="${cfg.page}" data-md="${g.matchday}"><span class="t h">${esc(tn(g.home))}${mark(g.home)}</span><span class="s">${g.home_goals ?? '–'}</span><span class="s">${g.away_goals ?? '–'}</span><span class="t">${mark(g.away)}${esc(tn(g.away))}</span><span class="u">${esc(fmtDate(g.date))}, ${esc(fmtTime(g.start_time))}, ${esc(g.venue || '')}</span></a>`).join('')}${owed ? `<p class="line1"><a href="#${cfg.page}" data-lg="${cfg.page}" data-md="${list.find(g => g.owed).matchday}">${plural(owed, 'game')} to catch up on</a></p>` : ''}</section>` : '';
 }
@@ -335,9 +362,9 @@ view.addEventListener('click', e => {
   else if (a === 'fbtop') { A.top = !A.top; paint(); }
   else if (a === 'fbload') load();
 });
-return { cfg, check, logos, page, todayHtml };
+return { cfg, check, logos, page, todayHtml, seen: () => A.seen };
 }
 const view = document.getElementById('view');
 const ALL = LEAGUES.map(league), of = p => ALL.find(l => p === l.cfg.page || p.startsWith(l.cfg.page + '-'));
-window.HubFB = { load, page: p => of(p).page(p), todayHtml: () => ALL.map(l => l.todayHtml()).join(''), readScorers, tidyScorers, samePlayer, compareGoals };
+window.HubFB = { load, page: p => of(p).page(p), todayHtml: () => ALL.filter(l => !l.cfg.brief).map(l => l.todayHtml()).join('') + `<section data-k="lower"><h2 class="sec">More English football</h2><div style="height:10px"></div><div class="links">${ALL.filter(l => l.cfg.brief).map(l => l.todayHtml()).join('')}</div></section>`, readScorers, tidyScorers, samePlayer, compareGoals };
 })();
