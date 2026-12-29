@@ -66,6 +66,7 @@ nav.menu{background:var(--menu);color:var(--menu-ink);padding:22px 14px;display:
 .brandrow{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px}
 .brand b{display:block;font-size:18px}.brand span{font-size:11px;letter-spacing:.12em;color:var(--menu-quiet)}
 #menuBtn{display:none}
+@media (min-width:861px){nav.menu{position:sticky;top:0;height:100vh;overflow-y:auto}}
 .menulist{display:flex;flex-direction:column;gap:6px;flex:1}
 .menulist a.item{display:flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:6px;background:var(--menu-item);border:1px solid var(--menu-edge);color:var(--menu-ink);text-decoration:none;font-size:14px;font-weight:500}
 .menulist a.item[aria-current]{background:var(--menu-on);border-color:var(--menu-on);color:var(--menu-on-ink);font-weight:700}
@@ -267,6 +268,9 @@ select.f{padding:6px 4px}
 .altabs{display:flex;gap:4px;padding-top:26px}.altabs a{border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;text-align:center;text-decoration:none;color:var(--al-ink)}.altabs a[aria-current]{background:var(--al-tab);color:var(--al-tab-ink)}
 .alhead .slant{position:relative;z-index:1;height:8px;background:var(--al-slant,linear-gradient(115deg,var(--al-comp) 0 12%,var(--al-cut) 12% 15%,var(--al-comp) 15% 34%,var(--al-cut) 34% 41%,var(--al-comp) 41% 58%,var(--al-cut) 58% 60%,var(--al-comp) 60% 80%,var(--al-cut) 80% 88%,var(--al-comp) 88%))}
 .alcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.alcols.md{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:-8px}
+/* football.js keeps your place itself when a game folds */
+.alcols.md,.alhead{overflow-anchor:none}   /* football.js keeps your place itself when a game folds */
+.alside{position:sticky;top:10px}.alside .alt td{height:clamp(24px,calc((100vh - 90px)/21),32px);padding:0 3px}.alt .hl td{background:var(--box)}.alt .hl td.l{font-weight:700;box-shadow:inset 3px 0 0 var(--mark)}.alt .hl td.l>span{padding-left:6px}
 .albar{display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:8px}.albar .btn{min-width:44px}.albar .btn:disabled{opacity:.35}.albar select{width:auto;font-weight:700;padding:6px 8px}
 .ag{border-top:1px solid var(--line);padding:6px 0 4px}
 .agl{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px minmax(0,1fr);gap:5px;align-items:center}
