@@ -192,7 +192,7 @@ function facts(g, e) {
     const goals = [[], []], reds = [[], []], ht = [0, 0];
     for (const x of c.details || []) {
       const s = x.team && String(x.team.id) === String(h.team.id) ? 0 : 1, p = (x.athletesInvolved || [])[0] || {}, m = String((x.clock || {}).displayValue || '').replace(/'/g, ''), who = `${((cfg.type === 'scorers' || cfg.top) && p.displayName) || p.shortName || p.displayName || 'Unknown'} ${m}'`;
-      if (x.redCard) reds[s].push(who);
+      if (x.redCard && p.displayName) reds[s].push(who);   // no name: a coach, not a player
       if (x.scoringPlay && !x.shootout) { goals[s].push(who + (x.ownGoal ? ' (OG)' : x.penaltyKick ? ' (pen)' : '')); if (parseInt(m, 10) <= 45) ht[s]++; }
     }
     // Only when the list explains the whole score: a half-filled list would give a wrong half-time score.
@@ -362,9 +362,9 @@ view.addEventListener('click', e => {
   else if (a === 'fbtop') { A.top = !A.top; paint(); }
   else if (a === 'fbload') load();
 });
-return { cfg, check, logos, page, todayHtml, seen: () => A.seen };
+return { cfg, check, logos, page, todayHtml, seen: () => A.seen, look, busy: () => A.checking, season, rows, ladder, tn, mark };
 }
 const view = document.getElementById('view');
 const ALL = LEAGUES.map(league), of = p => ALL.find(l => p === l.cfg.page || p.startsWith(l.cfg.page + '-'));
-window.HubFB = { load, page: p => of(p).page(p), todayHtml: () => ALL.filter(l => !l.cfg.brief).map(l => l.todayHtml()).join('') + `<section data-k="lower"><h2 class="sec">More English football</h2><div style="height:10px"></div><div class="links">${ALL.filter(l => l.cfg.brief).map(l => l.todayHtml()).join('')}</div></section>`, readScorers, tidyScorers, samePlayer, compareGoals };
+window.HubFB = { english: () => ALL.filter(l => l.cfg.logos === 'england-football'), load, page: p => of(p).page(p), todayHtml: () => ALL.filter(l => !l.cfg.brief).map(l => l.todayHtml()).join('') + `<section data-k="lower"><h2 class="sec">More English football</h2><div style="height:10px"></div><div class="links">${ALL.filter(l => l.cfg.brief).map(l => l.todayHtml()).join('')}</div></section>`, readScorers, tidyScorers, samePlayer, compareGoals };
 })();

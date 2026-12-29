@@ -123,11 +123,17 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Not done:** logos, play-offs, cups, wrap-ups. Next is the English weekend round-up (suggested home: Today), then NFL before the playoffs in mid-January.
 - Tests: `node tests/sports-hub.js lower`; `tests/fixtures-league-one.json` is the feed for League One matchdays 9 and 20.
 
-## English weekend round-up (sketched 30 Dec 2026, not built)
+## English weekend round-up (built 30 Dec 2026)
 
 - **Lives on Today** as a "ready" line that opens its own page. The link to the sketch is in the owner's chat. Example weekend: 18 to 21 Dec, 57 games.
 - **Order:** one lead story with the game's goals in order; three more stories; late goals that changed a result (85th minute on); then each league with two short lines, the biggest climbs and a link to its own wrap-up.
 - **Scores first:** a league joins only when its weekend's scores are typed. Until then it shows how many are left, and none of its results appear anywhere on the page.
 - **Everything comes from data the hub already has** (goals with minutes, red cards, tables), so no new script is expected. Some red cards in the feed have no name: leave those out.
-- **Open question for the owner:** midweek games in the next round-up, or one of their own.
+- **Files:** `apps/sports-hub/roundup.js` (loaded after `football.js`, which hands over its leagues through `HubFB.english()`). Pages `#roundup` and one for each league, `#roundup-championship` and so on, which are the league wrap-ups. Classes start with `ru`.
+- **A week** runs Tuesday to Monday in England, so midweek games join the next weekend. The lead goes to the most dramatic game in any league. Both were suggested to the owner, who said "build" without changing them.
+- **How it works:** `build(league, week)` works out one league's week from the typed scores: stories with points (`put(points, headline, text)`), top line, climbs, late goals, two-goal players. `choose()` picks the best; a second story from the same league has to beat the others by 4 points. To change what counts as a good story, change the points.
+- **A league joins** when it has no score left to type up to the end of that week, earlier weeks included, because a gap would make the table and the runs wrong. Listed goals are used only when they add up to the typed score.
+- **Kept on the device only:** which round-up has been opened (`jcm-sports-roundup`).
+- **Checked** on every week from August to 28 Dec: 1,215 games, every game's goals add up to its score.
+- Tests: `node tests/sports-hub.js roundUp`.
 - **Logos for the four lower leagues:** the owner is naming files by full club name with dashes (`Stoke-City.svg`). Spaces, dashes and capitals all match.

@@ -272,6 +272,26 @@ select.f{padding:6px 4px}
 @media(max-width:860px){.btabs a{padding:12px 13px}.bwres,.bwcards{grid-template-columns:repeat(2,minmax(0,1fr))}.bwstory,.bwtwo{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.bwres{grid-template-columns:minmax(0,1fr)}.bwcards article{padding:12px}.bwcards .n{font-size:23px}.bwstory .big{font-size:22px}.bwbar{grid-template-columns:minmax(0,1fr) 96px;gap:4px 10px;padding:8px 0}.bwbar .b{grid-column:1/-1;grid-row:2;margin:8px 0}.bwseg:has(small){grid-auto-flow:row;grid-template-columns:1fr 1fr}.bwseg button{font-size:13px;padding:6px 2px}.btabs a{padding:12px 11px;font-size:13px}}
 :root[data-theme="light"] :is(.bwpick,.bwcards article,.bwlog div){box-shadow:inset 0 0 0 1px var(--line)}
+/* the English weekend round-up */
+:root{--ru-epl:#00e67a;--ru-championship:#ffc02e;--ru-league-one:#ff93a5;--ru-league-two:#5ce1d2;--ru-national-league:#ff9b3d}
+:root[data-theme="light"]{--ru-epl:#6a1b78;--ru-championship:#1c3486;--ru-league-one:#9b1f38;--ru-league-two:#0b6a6c;--ru-national-league:#a2540c}
+.ruc-epl{--c:var(--ru-epl);--b:#5b1466}.ruc-championship{--c:var(--ru-championship);--b:#1c3486}.ruc-league-one{--c:var(--ru-league-one);--b:#83192f}.ruc-league-two{--c:var(--ru-league-two);--b:#0f5a5e}.ruc-national-league{--c:var(--ru-national-league);--b:#59402c}
+.ruhead{position:relative;overflow:hidden;margin:0 -32px;background:#17191c;color:#fff}.ruhead .bands{position:absolute;inset:0 -40px 0 auto;width:50%;display:flex;gap:10px;transform:skewX(-24deg)}.ruhead .bands i{flex:1;background:var(--b)}
+.ruhead .in{position:relative;padding:26px 32px 24px}.ruhead h1{font-size:40px;line-height:1.05;font-weight:900;text-transform:uppercase;margin:2px 0 6px;max-width:9em}.ruhead .save{position:absolute;right:32px;top:12px;color:#fff;background:#17191c;padding:3px 8px;border-radius:6px}
+.rutop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 26px}.runav{flex-wrap:wrap}.runav .chip{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--ink)}.runav .chip[aria-current]{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:700}.ruwk{display:flex;gap:8px;flex:none}.ruwk .btn[disabled]{opacity:.35}
+.ru{display:flex;flex-direction:column;gap:34px}.ru .big{font-size:27px;line-height:1.17;font-weight:900;margin-bottom:8px}.ru .t{display:inline-flex;align-items:center;gap:8px}.ru small{color:var(--quiet);font-size:13px}.rutag{font-size:14px;font-weight:700;color:var(--c)}.rubusy{margin-bottom:-18px}.ru .sec{margin-bottom:12px}.ru a{color:var(--ink);font-size:14px;display:inline-flex;align-items:center;min-height:44px}
+.rulead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 36px;align-items:center}.rutl{background:var(--box);border-radius:10px;padding:16px 18px}.rutl .sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;font-weight:700;margin-bottom:12px}.rutl .sc b{font-size:32px;font-weight:900;line-height:1}.rutl .sc .t:first-child{justify-content:flex-end;text-align:right}
+.rutl .g{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;font-size:15px}.rutl .g>:first-child{text-align:right}.rutl .g b{background:var(--page);border-radius:6px;text-align:center;font-size:14px;padding:2px 0}.rutl small{white-space:nowrap}.rured{color:var(--bad-ink);font-weight:700}
+.rust{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px}.rust>div{border-top:1px solid var(--line);padding:14px 0}.rust h3{font-size:18px;line-height:1.25;margin:2px 0 5px}
+.rulate>div{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;align-items:center;min-height:44px;border-top:1px solid var(--line);--c:var(--ink)}.rulate>.ruc-epl{--c:var(--ru-epl)}.rulate>.ruc-championship{--c:var(--ru-championship)}.rulate>.ruc-league-one{--c:var(--ru-league-one)}.rulate>.ruc-league-two{--c:var(--ru-league-two)}.rulate>.ruc-national-league{--c:var(--ru-national-league)}
+.rulate .b{position:relative;height:26px;margin-right:64px}.rulate .b::before{content:"";position:absolute;inset:12px 0 auto 0;height:2px;background:var(--line)}.rulate .b b{position:absolute;top:0;padding-left:18px;font-size:14px;line-height:26px;white-space:nowrap}.rulate .b b::before{content:"";position:absolute;left:0;top:7px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.rulg{display:grid;grid-template-columns:180px minmax(0,1fr) 250px;gap:6px 28px;border-top:1px solid var(--line);padding:16px 0}.rulg h3{font-size:18px;color:var(--c)}.rulg p+p{margin-top:6px}.ru .mv{display:flex;flex-direction:column;gap:4px;font-size:15px}.ru3 .mv{margin-top:12px}
+.rures{columns:2;column-gap:40px}.rures>div{margin-bottom:16px}.rures h3{break-after:avoid;font-size:14px;color:var(--quiet);font-weight:500;padding-bottom:4px}.rures .r{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;align-items:center;min-height:38px;border-top:1px solid var(--line);font-size:14px;break-inside:avoid}.rures .r b{text-align:center}.rures .r .t:first-child{justify-content:flex-end;text-align:right}.rures .won{font-weight:700}
+.ru3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px 40px}.ru3 .p{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid var(--line)}.ru3 .p small{display:block}
+.rucard{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:26px;border:1px solid var(--box-edge);border-radius:10px;color:var(--ink);text-decoration:none}.rucard b,.rucard small{display:block}.rucard small{font-size:14px;color:var(--quiet)}.rucard i{font-style:normal;font-weight:700;font-size:14px;flex:none}.rucard.new i{background:var(--ink);color:var(--page);border-radius:8px;padding:10px 14px}
+:root[data-theme="light"] .rutl{box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:860px){.ruhead{margin:0 -12px}.ruhead .in{padding:22px 12px 18px}.ruhead .save{right:12px}.ruhead .bands{width:26%}.ruhead h1{font-size:32px}.rutop{align-items:flex-start}.rulead,.rulg,.ru3{grid-template-columns:minmax(0,1fr)}.rures{columns:1}.runav{gap:6px}.runav .chip{padding:6px 11px;font-size:13px}}
+@media(max-width:520px){.ru .big{font-size:23px}.rulate>div{grid-template-columns:minmax(0,1fr);gap:0;padding:8px 0}.rutl{padding:14px 10px}.rutl .g{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:7px;font-size:14px}.ruwk{flex-direction:column}}
 /* ladder position chart */
 .pc-svg{width:100%;max-width:620px;display:block;margin:10px auto 0;color:var(--quiet);overflow:visible}
 .pc-grid{stroke:var(--line);stroke-width:1}.pc-ax{fill:var(--quiet);font-size:9px}.pc-lab{font-size:9px;font-weight:700}
@@ -942,7 +962,7 @@ function problemHtml() {
 const APPS = [['A-League Men (old app)', '../a-league/', '2026/27'], ['Formula E', '../formula-e/', '2026/27'], ['Rugby League World Cup', '../world-cup/', '2026']];
 function todayPage() {
   const d = new Date(), tz = { timeZone: 'Australia/Melbourne' }, day = d.toLocaleDateString('en-AU', { ...tz, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
-  return `<header class="pagehead"><h1>${esc(day)}</h1>${saveHtml()}</header>${problemHtml()}
+  return `<header class="pagehead"><h1>${esc(day)}</h1>${saveHtml()}</header>${problemHtml()}${window.HubRU ? window.HubRU.todayHtml() : ''}
   <section><h2 class="sec">Test cricket</h2><div style="height:10px"></div>${matches().map(m => { const B = book(m), t = c => `<i class="dot" style="background:${TEAMS[c] ? TEAMS[c].dot : 'var(--axis)'}"></i>`;
     return `<a class="game" href="#tests" data-match="${esc(m.id)}"><span class="t h">${esc(tname(m.home))}${t(m.home)}</span><span class="s">${esc(B.score(m.home) || '–')}</span><span class="s">${esc(B.score(m.away) || '–')}</span><span class="t">${t(m.away)}${esc(tname(m.away))}</span><span class="u">${esc(m.title)}, ${esc(m.city)} · ${esc(B.state)}</span></a>`; }).join('')}</section>${window.HubBBL ? window.HubBBL.todayHtml() : ''}${window.HubFB ? window.HubFB.todayHtml() : ''}
   <section><h2 class="sec">Your other apps</h2><div style="height:10px"></div><div class="links">${APPS.map(([n, h, s]) => `<a href="${h}">${esc(n)}<span>${esc(s)}</span></a>`).join('')}</div></section>`;
@@ -951,10 +971,10 @@ function todayPage() {
 const FOOT = [['epl', 'Premier League'], ['championship', 'Championship'], ['league-one', 'League One'], ['league-two', 'League Two'], ['national-league', 'National League'], ['aleague', 'A-League Men']];
 const footPage = p => (FOOT.find(([h]) => p === h || p.startsWith(h + '-')) || [''])[0];
 function menuHtml() {
-  const p = state.page, fp = footPage(p), fb = !!fp, cr = p !== 'today' && !fb, bb = p.startsWith('bigbash'), dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
+  const p = state.page, fp = footPage(p), ru = p.startsWith('roundup'), fb = !!fp || ru, cr = p !== 'today' && !fb, bb = p.startsWith('bigbash'), dark = document.documentElement.dataset.theme !== 'light', item = (h, l, on) => `<a class="item" href="${h}"${on ? ' aria-current="page"' : ''}>${esc(l)}</a>`;
   return `<div class="brandrow"><div class="brand"><b>Sports Hub</b><span>RESULTS AND STATS</span></div><button id="menuBtn" data-act="menu" aria-expanded="${state.menu}">Menu</button></div>
   <div class="menulist">${item('#today', 'Today', p === 'today')}${item('#tests', 'Cricket', cr)}<div class="sub"><a href="#tests"${cr && !bb ? ' aria-current="page"' : ''}>Tests</a><a href="#bigbash"${bb ? ' aria-current="page"' : ''}>Big Bash</a></div>
-  ${item('#epl', 'Football', fb)}<div class="sub">${FOOT.map(([h, l]) => `<a href="#${h}"${fp === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>
+  ${item('#epl', 'Football', fb)}<div class="sub"><a href="#roundup"${ru ? ' aria-current="page"' : ''}>Weekend round-up</a>${FOOT.map(([h, l]) => `<a href="#${h}"${fp === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>
   ${item('../formula-e/', 'Motorsport')}${item('../world-cup/', 'Rugby league')}
   <div class="menufoot"><div class="two"><button data-act="theme">${dark ? 'Light look' : 'Dark look'}</button><button data-act="refresh">${state.loading ? 'Loading…' : 'Refresh'}</button></div><button data-act="signout">Sign out</button><span>${esc(sb.email())}</span><span>Powered by Cricsheet and ESPN</span></div></div>`;
 }
@@ -968,10 +988,11 @@ function paint() {
   if (paintAgain) { paintAgain = false; setTimeout(paint, 0); }
 }
 function paintNow() {
-  document.documentElement.dataset.comp = state.page === 'today' ? '' : state.page.startsWith('bigbash') ? 'bigbash' : footPage(state.page) || 'cricket';
+  document.documentElement.dataset.comp = state.page === 'today' ? '' : state.page.startsWith('bigbash') ? 'bigbash' : state.page.startsWith('roundup') ? 'roundup' : footPage(state.page) || 'cricket';
   const v = $('view'); $('menu').classList.toggle('open', state.menu); draw($('menu'), menuHtml());
   const bb = state.page.startsWith('bigbash');
   if (bb) draw(v, window.HubBBL ? problemHtml() + window.HubBBL.page(state.page) : '<p class="q" style="padding-top:28px">Loading Big Bash…</p>');
+  else if (state.page.startsWith('roundup')) draw(v, window.HubRU ? problemHtml() + window.HubRU.page(state.page) : '<p class="q" style="padding-top:28px">Loading football…</p>');
   else if (footPage(state.page)) draw(v, window.HubFB ? problemHtml() + window.HubFB.page(state.page) : '<p class="q" style="padding-top:28px">Loading football…</p>');
   else if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
   else draw(v, state.page === 'tests' ? testsPage() : todayPage());
@@ -987,7 +1008,7 @@ function openInsights() {
     () => { insightsJs = null; const el = $('insights'); if (el) draw(el, '<div class="notice"><span>Insights couldn’t load. Check your connection.</span><button class="btn" data-act="again">Try again</button></div>'); });
 }
 function route() {
-  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'bigbash', 'bigbash-wraps', 'bigbash-insights', 'bigbash-ladder', ...FOOT.flatMap(([h]) => ['', '-scores', '-ladder', ...(h === 'aleague' ? [] : ['-scorers'])].map(x => h + x))].includes(p) ? p : 'today'; state.menu = false; state.how = '';
+  const p = location.hash.slice(1); state.page = ['tests', 'insights', 'roundup', ...FOOT.filter(([h]) => h !== 'aleague').map(([h]) => 'roundup-' + h), 'bigbash', 'bigbash-wraps', 'bigbash-insights', 'bigbash-ladder', ...FOOT.flatMap(([h]) => ['', '-scores', '-ladder', ...(h === 'aleague' ? [] : ['-scorers'])].map(x => h + x))].includes(p) ? p : 'today'; state.menu = false; state.how = '';
   paint(); window.scrollTo(0, 0);
 }
 
@@ -1152,6 +1173,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 <script src="bbl-wrap.js" onload="paint()"></script>
 <script src="football-games.js"></script>
 <script src="football.js" onload="HubFB.load(); paint()"></script>
+<script src="roundup.js" onload="paint()"></script>
 
 </body>
 </html>
