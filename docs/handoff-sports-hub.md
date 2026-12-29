@@ -69,3 +69,12 @@ Design doc and sketches are in Claude Docs and on the canvas (links are in the o
 - **Not done:** assists, yellow cards, line-ups, team of the season, Insights, cups, earlier seasons.
 - **Logos:** uploaded 28 Dec for both leagues (Supabase bucket `logos`, folders `england-football` and `a-league`). File names are the third item in each club's entry.
 - Adding another league: one entry in `LEAGUES`, one in `football-games.js`, its colours and `data-comp` in `index.html`, its pages in `route()`, a menu line, tests.
+
+## Football Insights: the owner's ideas (29 Dec 2026, not built)
+
+A build of its own, after the matchday changes. An earlier sketch is on the design canvas.
+
+- **Teams:** in form and out of form (points in the last 10, winning, unbeaten and winless runs, home form); when each team scores (the half in quarters: 1-22, 23-45, 46-67, 68-90, plus each injury time); doubles (won or lost both games; no pair had met twice by 27 Dec); crowds (steady or not, bigger visitors, after a run of wins or losses; the owner expects more from lower divisions).
+- **Players:** stats that suit each position, beyond top scorer and assists.
+- **What the data allows:** teams, goal times, doubles and crowds all come from what is already in `football_matches`. Players need ESPN's page for each game (`summary?event=`): in the one game checked it had position, starter or substitute, saves, goals conceded, assists, shots, fouls won and conceded, and cards, but no tackles or passes by player (only by team) and no xG. That needs a new table and script.
+- Only count games whose score the owner has typed, so Insights never gives a result away.
