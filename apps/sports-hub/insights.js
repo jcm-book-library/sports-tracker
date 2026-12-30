@@ -12,7 +12,7 @@ function h(tag, at, on, ...kids) {
     if (k === 'value' || k === 'checked') continue;
     if (k === 'disabled') { if (v) el.setAttribute(k, ''); } else el.setAttribute(k, String(v));
   }
-  fill(el, kids);
+  fill(el, /^h[123]$/.test(tag) ? kids.map(k => typeof k === 'string' ? title(k) : k) : kids);
   if ('value' in at) { if (tag === 'input') el.setAttribute('value', at.value); if (tag === 'option') el.setAttribute('value', at.value); else el.value = at.value; }
   if ('checked' in at) el.checked = !!at.checked;
   el._on = on; return el;

@@ -1,11 +1,11 @@
-/* Sports Hub: the English weekend round-up. One page for all five leagues, and the same page for one league.
+/* Sports Hub: the football wrap-ups. One page for all five leagues, and the same page for one league.
    A week runs Tuesday to Monday in England, so midweek games join the weekend that follows them.
    A league joins once every score up to the end of that week is typed. Until then nothing of its results is shown.
    Everything is worked out from what football.js already keeps: your scores, and the listed goals and red cards. */
 (() => {
 'use strict';
-const view = document.getElementById('view'), OPENED = 'jcm-sports-roundup', V = { week: '', all: false };
-const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), at = g => Date.parse(`${g.date}T${g.start_time || '12:00'}Z`) - 10 * 36e5;   // near enough to the time in England, for the day
+const view = document.getElementById('view'), V = { week: '', all: false };
+const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), at = g => Date.parse(`${g.date}T${g.start_time || '12:00'}Z`) - (g.id.startsWith('ALM') ? 0 : 10 * 36e5);   // near enough to the time in England, for the day
 const weekOf = t => { const d = Math.floor(t / DAY), dow = (d + 4) % 7; return iso((d + (8 - dow) % 7) * DAY); };   // the Monday that ends it
 const th = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], word = n => WORD[n] || String(n), Cap = s => s[0].toUpperCase() + s.slice(1);
 const join = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1], sum = (l, f) => l.reduce((n, x) => n + f(x), 0), by = f => (a, b) => f(b) - f(a);
@@ -88,16 +88,17 @@ function build(L, wk) {
 const clockNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Australia/Melbourne' }).slice(0, 16), kickAt = g => `${g.date} ${g.start_time || '00:00'}`;
 
 /* ---------- the weeks ---------- */
-const leagues = () => HubFB.english();
+const leagues = () => HubFB.english(), every = () => [...leagues(), ...HubFB.all().filter(l => l.cfg.page === 'aleague')];   // the A-League has its own page, outside the English one
+const set = only => only ? every().filter(l => l.cfg.page === only) : leagues();
 /* Worked out once for each drawing: the same tables serve Today, the page and its buttons. */
-let memo = null; const made = (page, wk) => { if (!memo) { memo = new Map(); setTimeout(() => { memo = null; }, 0); } const k = page + wk; if (!memo.has(k)) memo.set(k, build(leagues().find(l => l.cfg.page === page), wk)); return memo.get(k); };
+let memo = null; const made = (page, wk) => { if (!memo) { memo = new Map(); setTimeout(() => { memo = null; }, 0); } const k = page + wk; if (!memo.has(k)) memo.set(k, build(every().find(l => l.cfg.page === page), wk)); return memo.get(k); };
 const shift = (wk, n) => iso(Date.parse(wk) + n * 7 * DAY), thisWeek = () => weekOf(Date.parse(clockNow().replace(' ', 'T') + 'Z') - 10 * 36e5);
 const first = () => weekOf(Math.min(...leagues().flatMap(l => l.cfg.games.map(at))));
-const parts = (wk, only) => leagues().filter(l => !only || l.cfg.page === only).map(l => made(l.cfg.page, wk)).filter(r => r.games);
+const parts = (wk, only) => set(only).map(l => made(l.cfg.page, wk)).filter(r => r.games);
 /* The newest week with a league finished, looking back a month; else this week. */
 const newest = only => { const w0 = thisWeek(); for (let i = 0; i < 5; i++) { const wk = shift(w0, -i); if (wk >= first() && parts(wk, only).some(r => r.on)) return wk; } return w0; };
 function dates(wk, only) {
-  const end = Date.parse(wk) + DAY, t = leagues().filter(l => !only || l.cfg.page === only).flatMap(l => l.rows()).filter(g => at(g) < end && at(g) >= end - 7 * DAY && !(g.postponed && g.real_home == null)).map(at); if (!t.length) t.push(end - 3 * DAY, end - DAY);
+  const end = Date.parse(wk) + DAY, t = set(only).flatMap(l => l.rows()).filter(g => at(g) < end && at(g) >= end - 7 * DAY && !(g.postponed && g.real_home == null)).map(at); if (!t.length) t.push(end - 3 * DAY, end - DAY);
   const f = (x, m) => new Date(x).toLocaleDateString('en-AU', { timeZone: 'UTC', day: 'numeric', ...(m ? { month: 'long' } : {}) }), a = Math.min(...t), b = Math.max(...t), one = iso(a) === iso(b); return one ? f(a, 1) : `${f(a, iso(a).slice(0, 7) !== iso(b).slice(0, 7))} to ${f(b, 1)}`;
 }
 
@@ -119,11 +120,10 @@ const moves = (l, L, n = 3) => { const m = l.slice(0, n); return m.map(x => `<sp
 const left = r => r.owed ? `${plural(r.owed, 'score')} to type.` : `${plural(r.coming, 'game')} still to play.`;
 const chips = (only, wk) => `<div class="chips runav">${[['', 'All five'], ...leagues().map(l => [l.cfg.page, l.cfg.name])].map(([p, n]) => `<a class="chip" href="#roundup${p ? '-' + p : ''}"${p === only ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</div>`;
 function page(tab) {
-  const only = tab === 'roundup' ? '' : tab.slice(8), L1 = leagues().find(l => l.cfg.page === only); leagues().forEach(l => { if (!only || l === L1) l.look(); });   // goals and red cards come in when first needed
-  const wk = V.week || newest(only), P = parts(wk, only), on = P.filter(r => r.on), w0 = thisWeek(), busy = leagues().some(l => (!only || l === L1) && l.busy());
-  if (!only && on.length) LS.set(OPENED, wk + ' ' + on.length);
-  const head = `<header class="ruhead"><div class="bands">${leagues().map(l => `<i class="${colour(l)}"></i>`).join('')}</div><div class="in"><p>${only ? esc(L1.cfg.name) : 'English football'}, ${dates(wk, only)}</p><h1>Weekend round&#8209;up</h1><p>${on.length ? `${plural(sum(on, r => r.games), 'game')}, ${plural(sum(on, r => r.goals), 'goal')}` : '&nbsp;'}</p>${saveHtml()}</div></header>`;
-  const nav = `<div class="rutop">${chips(only, wk)}<div class="ruwk"><button class="btn" data-act="ruwk" data-v="${shift(wk, -1)}" aria-label="Week before"${wk <= first() ? ' disabled' : ''}>◀</button><button class="btn" data-act="ruwk" data-v="${shift(wk, 1)}" aria-label="Next week"${wk >= w0 ? ' disabled' : ''}>▶</button></div></div>`;
+  const only = tab === 'roundup' ? '' : tab.slice(8), L1 = every().find(l => l.cfg.page === only); set(only).forEach(l => l.look());   // goals and red cards come in when first needed
+  const wk = V.week || newest(only), P = parts(wk, only), on = P.filter(r => r.on), w0 = thisWeek(), busy = set(only).some(l => l.busy());
+  const head = `<header class="ruhead"><div class="bands">${(only === 'aleague' ? [L1] : leagues()).map(l => `<i class="${colour(l)}"></i>`).join('')}</div><div class="in"><p>${only ? esc(L1.cfg.name) : 'English Football'}, ${dates(wk, only)}</p><h1>Wrap&#8209;Up</h1><p>${on.length ? `${plural(sum(on, r => r.games), 'game')}, ${plural(sum(on, r => r.goals), 'goal')}` : '&nbsp;'}</p>${saveHtml()}</div></header>`;
+  const nav = `<div class="rutop">${only === 'aleague' ? '<span></span>' : chips(only, wk)}<div class="ruwk"><button class="btn" data-act="ruwk" data-v="${shift(wk, -1)}" aria-label="Week before"${wk <= first() ? ' disabled' : ''}>◀</button><button class="btn" data-act="ruwk" data-v="${shift(wk, 1)}" aria-label="Next week"${wk >= w0 ? ' disabled' : ''}>▶</button></div></div>`;
   if (!on.length) return `${head}${nav}<div class="ru"><p class="big">${P.length ? 'Not ready yet.' : 'No games this week.'}</p>${P.map(waitHtml).join('')}</div>`;
   const pool = on.flatMap(r => r.stories).sort((a, b) => b.pts - a.pts), games = pool.filter(s => s.G && s.G.goals.length), lead = games[0], used = choose([...(lead ? [lead] : []), ...pool.filter(s => s !== lead)], only ? 5 : 4), rest = used.filter(s => s !== lead), late = on.flatMap(r => r.late).sort((a, b) => mins(a.m) - mins(b.m));
   const leadHtml = lead ? `<section class="rulead ${colour(lead.L)}"><div>${only ? '' : tag(lead.L)}<p class="big">${say(lead.head)}</p><p>${say(lead.text)}</p></div>${goalsHtml(lead)}</section>` : '', stories = rest.length ? `<section class="rust">${rest.map(s => `<div class="${colour(s.L)}">${only ? '' : tag(s.L)}<h3>${say(s.head)}</h3><p>${say(s.text)}</p></div>`).join('')}</section>` : '';
@@ -135,7 +135,7 @@ const waitHtml = r => `<div class="rulg ${colour(r.L)}"><h3>${esc(r.name)}</h3><
 /* A league's two lines on the full page: who is top, and its best story not told above. */
 function shortHtml(r, used) {
   const told = new Set(used.flatMap(s => s.R.page === r.page ? s.clubs : [])), topTold = used.some(s => s.R === r && s.isTop), next = r.stories.filter(s => !s.isTop && !s.clubs.some(c => told.has(c))).slice(0, topTold ? 2 : 1);
-  return `<div class="rulg ${colour(r.L)}"><h3>${esc(r.name)}</h3><div>${topTold ? '' : `<p>${say(r.topLine)}</p>`}${next.map(s => `<p>${say(s.head)} ${say(s.text)}</p>`).join('')}<a href="#roundup-${r.page}">Open the ${esc(r.name)} wrap-up</a></div><div class="mv">${r.up.length ? `<small>Biggest ${r.up.length === 1 ? 'climb' : 'climbs'}</small>${moves(r.up, r.L, 2)}` : ''}</div></div>`;
+  return `<div class="rulg ${colour(r.L)}"><h3>${esc(r.name)}</h3><div>${topTold ? '' : `<p>${say(r.topLine)}</p>`}${next.map(s => `<p>${say(s.head)} ${say(s.text)}</p>`).join('')}<a href="#roundup-${r.page}">Open the ${esc(r.name)} Wrap-Up</a></div><div class="mv">${r.up.length ? `<small>Biggest ${r.up.length === 1 ? 'climb' : 'climbs'}</small>${moves(r.up, r.L, 2)}` : ''}</div></div>`;
 }
 function leagueHtml(r) {
   const L = r.L, days = [...new Set(r.list.map(G => iso(at(G.g))))].sort(), side = (G, s) => `<span class="t${G.win === (s === 'home' ? 0 : 1) ? ' won' : ''}">${s === 'home' ? '' : L.mark(G.g[s])}${esc(L.tn(G.g[s]))}${s === 'home' ? L.mark(G.g[s]) : ''}</span>`;
@@ -143,12 +143,18 @@ function leagueHtml(r) {
   <div class="ru3"><section><h2 class="sec">The table</h2><p>${say(r.topLine)}</p>${r.up.length ? `<div class="mv"><small>Up</small>${moves(r.up, L)}</div>` : ''}${r.down.length ? `<div class="mv"><small>Down</small>${moves(r.down, L)}</div>` : ''}<a href="#${r.page}-ladder">Open the full table</a></section>
   ${r.two.length ? `<section><h2 class="sec">Two goals or more</h2>${r.two.map(p => `<div class="p"><span class="t">${L.mark(p.c)}<span>${esc(p.name)}<small>${esc(L.tn(p.c))}</small></span></span><b>${p.n}</b></div>`).join('')}</section>` : ''}</div>`;
 }
-/* The card on Today: bright until opened, or when another league joins. */
-function todayHtml() {
-  const wk = newest(''), P = parts(wk, ''), on = P.filter(r => r.on), wait = P.length - on.length; if (!on.length) return '';
-  const fresh = LS.get(OPENED, '') !== wk + ' ' + on.length, text = !wait ? `${Cap(word(on.length))} ${on.length === 1 ? 'league is' : 'leagues are'} in` : `${Cap(word(on.length))} ${on.length === 1 ? 'league is' : 'leagues are'} in, ${word(wait)} to come`;
-  return `<a class="rucard${fresh ? ' new' : ''}" href="#roundup" data-act="runew" data-k="roundup"><span><b>${fresh ? 'Your weekend round-up is ready' : 'Weekend round-up'}</b><small>${dates(wk, '')}. ${text}</small></span><i>${fresh ? 'Read it' : 'Open'}</i></a>`;
+/* For the panel on the right: the newest week for all of English football, then one for each league. */
+const keyFor = (wk, on) => wk + ' ' + on.length;
+function cards() {
+  const out = []; let lead = null;
+  for (const only of ['', ...every().map(l => l.cfg.page)]) {
+    const wk = newest(only), on = parts(wk, only).filter(r => r.on); if (!on.length || (!only && on.length < 2)) continue;
+    const pool = on.flatMap(r => r.stories).sort(by(s => s.pts)); let s = pool.find(x => x.G && x.G.goals.length) || pool[0]; if (!only) lead = s; else if (lead && s && s.id === lead.id) s = pool.find(x => x.id !== lead.id);
+    out.push({ page: only ? 'roundup-' + only : 'roundup', name: only ? on[0].name : 'English Football', key: keyFor(wk, on), end: wk, head: s ? s.head : on[0].topLine, text: s ? s.text : `${plural(on[0].games, 'game')}, ${plural(on[0].goals, 'goal')}.` });
+  }
+  return out;
 }
-view.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'runew') V.week = ''; else if (!state.page.startsWith('roundup')) return; else if (a === 'ruwk') { V.week = b.dataset.v; V.all = false; paint(); window.scrollTo(0, 0); } else if (a === 'ruall') { V.all = !V.all; paint(); } });
-window.HubRU = { page, todayHtml, build: (p, wk) => build(leagues().find(l => l.cfg.page === p), wk), choose };
+const showing = tab => { const only = tab === 'roundup' ? '' : tab.slice(8), wk = V.week || newest(only); return keyFor(wk, parts(wk, only).filter(r => r.on)); };
+view.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (!state.page.startsWith('roundup')) return; else if (a === 'ruwk') { V.week = b.dataset.v; V.all = false; paint(); window.scrollTo(0, 0); } else if (a === 'ruall') { V.all = !V.all; paint(); } });
+window.HubRU = { page, cards, showing, latest: () => { V.week = ''; V.all = false; }, build: (p, wk) => build(every().find(l => l.cfg.page === p), wk), choose };
 })();

@@ -217,9 +217,9 @@ async function logos() {
 
 /* ---------- the season, worked out ---------- */
 const rows = () => GAMES.map(g => ({ ...g, ...(store.rows[keyOf(TB, g.id)] || {}) }));
-function season() {
+function season(only) {
   const q = store.q(), now = clock(110);
-  return rows().map(g => {
+  return (only ? rows().filter(only) : rows()).map(g => {
     const r = { ...g, ...readRow(TB, [g.id], COLS, q) }; r.in = r.home_goals != null && r.away_goals != null; r.real = g.real_home != null;
     r.wrong = r.in && r.real ? [r.home_goals !== g.real_home, r.away_goals !== g.real_away] : [false, false]; r.off = r.wrong[0] || r.wrong[1]; r.warn = [];
     if (cfg.type === 'scorers' && r.in) { r.S = ['home', 'away'].map((_, i) => scorers(r, i)); r.warn = r.S.flatMap(x => x.warn); }
@@ -305,9 +305,9 @@ function page(tab) {
   look();
   const list = season(), s = starts(list), days = Object.keys(s).map(Number).sort((a, b) => a - b), d = today(), on = days.filter(m => s[m] <= d), post = list.filter(g => g.postponed);
   if (!A.md) A.md = on[on.length - 1] || 1;
-  const head = `<header class="alhead"><div class="in"><div><div class="kick">${esc(cfg.kick)}</div><h1>${esc(cfg.name)}</h1></div>${saveHtml()}<div class="altabs">${[[cfg.page, 'Matchday'], [cfg.page + '-scores', 'All scores'], [cfg.page + '-ladder', cfg.word], ...(cfg.type === 'scorers' || cfg.top ? [[cfg.page + '-scorers', 'Scorers']] : [])].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="slant"></div></header>${problem()}`;
+  const head = `<header class="alhead"><div class="in"><div><div class="kick">${esc(cfg.kick)}</div><h1>${esc(cfg.name)}</h1></div>${saveHtml()}<div class="altabs">${[[cfg.page, 'Matchday'], [cfg.page + '-scores', 'All Scores'], [cfg.page + '-ladder', cfg.word], ...(cfg.type === 'scorers' || cfg.top ? [[cfg.page + '-scorers', 'Scorers']] : [])].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="slant"></div></header>${problem()}`;
   if (tab === cfg.page + '-scorers') return `${head}<section class="altop">${topHtml(list)}</section>`;
-  if (tab === cfg.page + '-ladder') { const st = steps(list); st.kind = 'matchday'; return `${head}<div class="alcols"><section>${table(list, true)}</section><section><h2 class="alh2">Position after each matchday</h2>${window.HubBBL ? HubBBL.posChart(st, ladder(list).map(t => ({ code: t.c, short: t.c, name: tn(t.c), colour: T[t.c][1] })), A.sel) : ''}</section></div>`; }
+  if (tab === cfg.page + '-ladder') { const st = steps(list); st.kind = 'matchday'; return `${head}<div class="alcols"><section>${table(list, true)}</section><section><h2 class="alh2">Position After Each Matchday</h2>${window.HubBBL ? HubBBL.posChart(st, ladder(list).map(t => ({ code: t.c, short: t.c, name: tn(t.c), colour: T[t.c][1] })), A.sel) : ''}</section></div>`; }
   if (tab === cfg.page + '-scores') {
     const show = A.all ? days : on.length ? on : days.slice(0, 1);
     return `${head}${status(list)}<div class="alall">${show.map(m => { const l = list.filter(g => g.matchday === m); return `<section data-k="md${m}"><h2><button class="lnk" data-act="fbmd" data-v="${m}" tabindex="-1">Matchday ${m}</button><span>${esc(day(s[m], { day: 'numeric', month: 'short' }))}</span></h2>${l.map(g => `<div class="aa${g.in || g.owed ? '' : ' fut'}" data-game="${esc(g.id)}"${g.off ? ` title="${esc(listed(g))}"` : ''}><span class="t h" title="${esc(tn(g.home))}">${g.home}${mark(g.home)}</span>${goals(g, 'home')}${goals(g, 'away')}<span class="t" title="${esc(tn(g.away))}">${mark(g.away)}${g.away}${g.postponed ? '*' : ''}</span></div>${notes(g, [])}`).join('')}</section>`; }).join('')}</div>
@@ -317,15 +317,13 @@ function page(tab) {
   return `${head}<div class="alcols md"><section><div class="albar"><button class="btn" data-act="fbmd" data-v="${days[i - 1] || ''}" aria-label="Matchday before" ${i > 0 ? '' : 'disabled'}>◀</button><select class="f" id="alSel" aria-label="Matchday">${days.map(m => opt(String(m), `Matchday ${m}${post.some(g => g.matchday === m) ? ' *' : ''}`, String(A.md))).join('')}${post.length ? opt('p', 'Postponed matches', String(A.md)) : ''}</select><button class="btn" data-act="fbmd" data-v="${days[i + 1] || ''}" aria-label="Next matchday" ${i >= 0 && i < days.length - 1 ? '' : 'disabled'}>▶</button></div>
     ${l.map(game).join('')}${status(list)}</section><section class="alside">${table(list, false, sel ? [sel.home, sel.away] : [])}</section></div>`;
 }
-/* For the Today page: today's games, else the next one. */
-function todayHtml() {
-  if (cfg.brief) {
-    const list = rows().filter(g => store.rows[keyOf(TB, g.id)]), d = today(), q = store.q(), done = clock(110), l = list.filter(g => g.date === d), next = list.filter(g => g.date > d && !g.postponed).sort((a, b) => kick(a).localeCompare(kick(b)))[0], blank = g => ['home_goals', 'away_goals'].some(c => store.raw(keyOf(TB, g.id), c, q).trim() === '');
-    const owed = list.filter(g => (g.real_home != null || (kick(g) < done && !g.postponed)) && blank(g)), first = [...l].sort((a, b) => kick(a).localeCompare(kick(b)))[0], n = next && list.filter(g => g.date === next.date).length;
-    return `<a href="#${cfg.page}" data-lg="${cfg.page}"${owed.length ? ` data-md="${Math.min(...owed.map(g => g.matchday))}"` : ''}>${esc(cfg.name)}<span>${owed.length ? plural(owed.length, 'game') + ' to catch up on' : first ? `${plural(l.length, 'game')} today, from ${esc(fmtTime(first.start_time))}` : next ? `${esc(day(next.date, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${plural(n, 'game')}` : ''}</span></a>`;
-  }
-  const list = season(), d = today(), l = list.filter(g => g.date === d), next = list.filter(g => g.date > d).sort((a, b) => kick(a).localeCompare(kick(b))), show = l.length ? l : next.slice(0, 1), owed = list.filter(g => g.owed).length;
-  return show.length || owed ? `<section data-k="${cfg.page}"><h2 class="sec">${esc(cfg.name)}</h2><div style="height:10px"></div>${show.map(g => `<a class="game al" href="#${cfg.page}" data-lg="${cfg.page}" data-md="${g.matchday}"><span class="t h">${esc(tn(g.home))}${mark(g.home)}</span><span class="s">${g.home_goals ?? '–'}</span><span class="s">${g.away_goals ?? '–'}</span><span class="t">${mark(g.away)}${esc(tn(g.away))}</span><span class="u">${esc(fmtDate(g.date))}, ${esc(fmtTime(g.start_time))}, ${esc(g.venue || '')}</span></a>`).join('')}${owed ? `<p class="line1"><a href="#${cfg.page}" data-lg="${cfg.page}" data-md="${list.find(g => g.owed).matchday}">${plural(owed, 'game')} to catch up on</a></p>` : ''}</section>` : '';
+/* For Today, Results and Upcoming: the games between two dates, in the shape home.js draws. Boxes only once a game is over. */
+function games(a, b) {
+  const now = clock(), d = today();
+  return season(g => g.date >= a && g.date <= b && store.rows[keyOf(TB, g.id)]).filter(g => g.in || g.real || !g.postponed || g.date >= d).map(g => {
+    const over = g.in || g.owed, side = (s, h) => `<a class="t${h ? ' h' : ''}" href="#${cfg.page}" data-lg="${cfg.page}" data-md="${g.matchday}" tabindex="-1">${h ? '' : mark(g[s])}${esc(tn(g[s]))}${h ? mark(g[s]) : ''}</a>`;
+    return { page: cfg.page, id: g.id, date: g.date, time: g.start_time || '', over, owed: g.owed, live: !over && kick(g) <= now, off: g.off, h: side('home', true), a: side('away'), mid: over ? goals(g, 'home') + goals(g, 'away') : '' };
+  });
 }
 
 /* ---------- typing and tapping ---------- */
@@ -362,9 +360,9 @@ view.addEventListener('click', e => {
   else if (a === 'fbtop') { A.top = !A.top; paint(); }
   else if (a === 'fbload') load();
 });
-return { cfg, check, logos, page, todayHtml, seen: () => A.seen, look, busy: () => A.checking, season, rows, ladder, tn, mark };
+return { cfg, check, logos, page, games, seen: () => A.seen, look, busy: () => A.checking, season, rows, ladder, tn, mark };
 }
 const view = document.getElementById('view');
 const ALL = LEAGUES.map(league), of = p => ALL.find(l => p === l.cfg.page || p.startsWith(l.cfg.page + '-'));
-window.HubFB = { english: () => ALL.filter(l => l.cfg.logos === 'england-football'), load, page: p => of(p).page(p), todayHtml: () => ALL.filter(l => !l.cfg.brief).map(l => l.todayHtml()).join('') + `<section data-k="lower"><h2 class="sec">More English football</h2><div style="height:10px"></div><div class="links">${ALL.filter(l => l.cfg.brief).map(l => l.todayHtml()).join('')}</div></section>`, readScorers, tidyScorers, samePlayer, compareGoals };
+window.HubFB = { english: () => ALL.filter(l => l.cfg.logos === 'england-football'), load, page: p => of(p).page(p), games: (a, b) => ALL.flatMap(l => l.games(a, b)), all: () => ALL, readScorers, tidyScorers, samePlayer, compareGoals };
 })();
