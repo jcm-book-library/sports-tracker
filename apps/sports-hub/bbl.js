@@ -238,17 +238,21 @@ function ladderHtml(list) {
 const problem = () => B.ready && !B.v3 ? `<div class="notice"><span><b>Run the new Big Bash script.</b> In Supabase: SQL Editor, New query, paste 03-big-bash-players.sql, Run. Until then, the out ticks and new bowling lines are locked.</span><button class="btn" data-act="bbload">Try again</button></div>` : B.problem === 'tables' || B.problem === 'schema' ? `<div class="notice"><span><b>Run the Big Bash script.</b> In Supabase: SQL Editor, New query, paste 02-big-bash.sql, Run.</span><button class="btn" data-act="bbload">Try again</button></div>` : '';
 function page(tab) {
   const list = season(), q = store.q(), ix = index(q), d = today(), day = list.filter(g => g.date === d), past = list.filter(g => g.date < d).reverse(), next = list.filter(g => g.date > d), soon = B.all ? next : next.slice(0, 4);
-  const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-wraps', 'Wrap-ups'], ['bigbash-insights', 'Insights'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
+  const head = `<header class="bbhead"><div class="art" aria-hidden="true"></div><div class="in"><div class="kick">CRICKET · BBL|16</div><h1>Big Bash</h1>${saveHtml()}<div class="btabs">${[['bigbash', 'Matches'], ['bigbash-wraps', 'Wrap-Up'], ['bigbash-insights', 'Insights'], ['bigbash-ladder', 'Ladder']].map(([h, l]) => `<a href="#${h}"${h === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div><div class="stripe"></div></header>`;
   const sec = (t, l) => l.length ? `<section data-k="${t}"><h2 class="sec">${t}</h2><div style="height:8px"></div>${l.map(g => card(g, q, ix)).join('')}</section>` : '';
   if (tab === 'bigbash-ladder') return head + problem() + ladderHtml(list);
   if (tab !== 'bigbash') return head + problem() + (window.HubBBW ? window.HubBBW.page(tab, list) : '<p class="q">Loading…</p>');
   return head + problem() + (window.HubBBW ? window.HubBBW.notice(list) : '') + sec('Today', day) + sec('Results', past) + sec('Coming up', soon) + (next.length > 4 ? `<button class="btn" data-act="bball">${B.all ? 'Show fewer' : `Show all ${next.length} games`}</button>` : '')
     + Object.keys(T).map(c => `<datalist id="bb-${c}">${(B.names[c] || []).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`).join('');
 }
-/* For the Today page: today's games, else the next one. */
-function todayHtml() {
-  const list = season(), d = today(), l = list.filter(g => g.date === d), show = l.length ? l : list.filter(g => g.date > d).slice(0, 1), sc = (g, s) => g.S[s].runs == null ? '–' : `${g.S[s].wkts ?? '?'}/${g.S[s].runs}`;
-  return show.length ? `<section data-k="bbl"><h2 class="sec">Big Bash</h2><div style="height:10px"></div>${show.map(g => `<a class="game" href="#bigbash"><span class="t h">${esc(sn(g.home) || g.slots[0])}${dot(g.home)}</span><span class="s">${sc(g, 'home')}</span><span class="s">${sc(g, 'away')}</span><span class="t">${dot(g.away)}${esc(sn(g.away) || g.slots[1])}</span><span class="u">${esc(fmtDate(g.date))}, ${esc(fmtTime(g.start_time))}${g.venue ? ', ' + esc(g.venue) : ''}${g.text ? ' · ' + esc(g.text) : ''}</span></a>`).join('')}</section>` : '';
+/* For Today, Results and Upcoming: the games between two dates, in the shape home.js draws. The score is typed on the Big Bash page. */
+function games(a, b) {
+  const at = min => new Date(Date.now() - min * 6e4).toLocaleString('sv-SE', { timeZone: 'Australia/Melbourne' }).slice(0, 16);
+  return season().filter(g => g.date >= a && g.date <= b).map(g => {
+    const k = `${g.date} ${g.start_time || '00:00'}`, late = k < at(240), over = !!g.out || late, any = ['home', 'away'].some(s => g.S[s].runs != null), sc = s => `<b>${g.S[s].runs == null ? '–' : `${g.S[s].wkts ?? '?'}/${g.S[s].runs}`}</b>`;
+    const side = (s, i, h) => `<a class="t${h ? ' h' : ''}" href="#bigbash" tabindex="-1">${h ? '' : dot(g[s])}${esc(sn(g[s]) || g.slots[i])}${h ? dot(g[s]) : ''}</a>`;
+    return { page: 'bigbash', id: g.id, date: g.date, time: g.start_time || '', over, owed: late && !g.out, live: !over && k <= at(0), h: side('home', 0, true), a: side('away', 1), mid: any ? sc('home') + sc('away') : late && !g.out ? '<a class="btn small" href="#bigbash">Enter score</a>' : '', under: g.text || '' };
+  });
 }
 
 /* Player names from ESPN's public squad list, when a game's Details are opened. Every name can also be typed. */
@@ -328,5 +332,5 @@ const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'r
 B.v3 = LS.get('jcm-sports-bbl3', false);
 /* Lines were moved: which list each belongs in is worked out again. */
 const moved = keys => keys.forEach(k => { seen.bat.delete(k); seen.bowl.delete(k); });
-window.HubBBL = { load, moved, page, todayHtml, posChart, pcToggle, T, sn, dot, ladder };
+window.HubBBL = { load, moved, season, page, games, posChart, pcToggle, T, sn, dot, ladder };
 })();

@@ -119,14 +119,14 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Checked:** all four tables match the official ones, place by place, on 30 Dec. The owner's sheets matched except for four missed midweek games (Luton 3-1 Doncaster, Mansfield 1-1 Leyton Orient, Gillingham 1-1 Port Vale, Northampton 0-1 Oldham) and three margins (Wolves 1-3 Bolton, Burnley 1-2 Wolves, Sheffield Wednesday 0-1 Bradford). The sheets were not changed.
 - **Points taken off:** Southampton 4 (`less`). Add any new deduction there.
 - **Light on the device and network:** half-times, scorers, crowds and logos for these four are fetched the first time each league is opened, not at start-up. Football rows are kept on the device without their blanks (`slim()`).
-- **Today:** one line a league under "More English football".
+- **Today:** folded to a line when a league has more than four games (see "The front of the app").
 - **Logos:** the owner uploaded them 30 Dec 2026.
 - **Not done:** play-offs, cups. Next is NFL before the playoffs in mid-January.
 - Tests: `node tests/sports-hub.js lower`; `tests/fixtures-league-one.json` is the feed for League One matchdays 9 and 20.
 
-## English weekend round-up (built 30 Dec 2026)
+## English football wrap-ups (built 30 Dec 2026, first called the weekend round-up)
 
-- **Lives on Today** as a "ready" line that opens its own page. The link to the sketch is in the owner's chat. Example weekend: 18 to 21 Dec, 57 games.
+- **Opened from the Latest Wrap-Ups panel** (its only home; each league's own one is also in the left menu). The link to the sketch is in the owner's chat. Example weekend: 18 to 21 Dec, 57 games.
 - **Order:** one lead story with the game's goals in order; three more stories; late goals that changed a result (85th minute on); then each league with two short lines, the biggest climbs and a link to its own wrap-up.
 - **Scores first:** a league joins only when its weekend's scores are typed. Until then it shows how many are left, and none of its results appear anywhere on the page.
 - **Everything comes from data the hub already has** (goals with minutes, red cards, tables), so no new script is expected. Some red cards in the feed have no name: leave those out.
@@ -134,7 +134,7 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **A week** runs Tuesday to Monday in England, so midweek games join the next weekend. The lead goes to the most dramatic game in any league. Both were suggested to the owner, who said "build" without changing them.
 - **How it works:** `build(league, week)` works out one league's week from the typed scores: stories with points (`put(points, headline, text)`), top line, climbs, late goals, two-goal players. `choose()` picks the best; a second story from the same league has to beat the others by 4 points. To change what counts as a good story, change the points.
 - **A league joins** when it has no score left to type up to the end of that week, earlier weeks included, because a gap would make the table and the runs wrong. Listed goals are used only when they add up to the typed score.
-- **Kept on the device only:** which round-up has been opened (`jcm-sports-roundup`).
+- **Kept on the device only:** which wrap-ups have been read (`jcm-sports-read`).
 - **Checked** on every week from August to 28 Dec: 1,215 games, every game's goals add up to its score.
 - Tests: `node tests/sports-hub.js roundUp`.
 - **Logos for the four lower leagues:** the owner is naming files by full club name with dashes (`Stoke-City.svg`). Spaces, dashes and capitals all match.
@@ -151,3 +151,15 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - Big Bash: "Overs for the chase, if cut", and a reminder when there's a DLS target without it.
 - Tests: `node tests/sports-hub.js testNotes`.
 - **NFL is on hold** at the owner's request (30 Dec 2026).
+
+## The front of the app: Today, Results, Upcoming, Latest Wrap-Ups (built 31 Dec 2026)
+
+- **Owner's asks:** Today in sections (Today / Ongoing, Latest Results, Upcoming); Results and Upcoming also in the menu; a news-style panel on the right with the latest wrap-ups; sports in the left menu fold, only the current one open; each league has its Wrap-Up in the menu; "Wrap-Up" is the one name everywhere, whatever period it covers; capitals on every heading. Laptop first: about 90% of use.
+- **File:** `apps/sports-hub/home.js` (`HubHome`), loaded last. It draws the three pages, the panel, the Test wrap-up and the "Next" button under every wrap-up. Adding a sport: a line in `COMPS`, `games(from, to)` in the sport's file (see the ones in `football.js` and `bbl.js`), `cards()` for its wrap-up, and a line in `SPORTS` in `index.html` for the menu.
+- **Which section a game is in** goes by whether it's over, not only by date: English games finish around breakfast here, so last night's are results. Over means a score is typed, or it started 110 minutes ago (Big Bash 4 hours; Tests when there's a result or the last day has passed).
+- **Football scores can be typed straight into Today and Results.** Same boxes and saving as the league pages. Big Bash and Tests link to their own page.
+- **No running total of games to fill in** in the menu or on Today, only a small count on each group. It's not homework.
+- **The panel** shows only the newest wrap-up for each competition, latest first. Older ones stay on that competition's page. Open on the front pages and wrap-ups, a thin strip inside a sport; the choice is remembered (`jcm-sports-side`). On phones it sits under the three front pages.
+- **New wrap-ups:** A-League (`#roundup-aleague`, same rules as England but on Melbourne days) and Tests (`#tests-wrap`, all from the scorebook, once a Test has a result).
+- **Capitals:** `title()` in `index.html` does every h1 to h3, whoever writes it. A headline ending in a full stop is a sentence and is left alone, and so is a question of more than six words. Menu items and tabs are typed with capitals; the `front` test checks them all.
+- Tests: `node tests/sports-hub.js front`.

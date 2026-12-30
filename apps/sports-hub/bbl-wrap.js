@@ -79,7 +79,7 @@ function add(games) {   // every player's totals, plus the average for each part
 /* ---------- the groups of eight ---------- */
 function groups(list) {
   const lg = list.filter(g => g.stage === 'League'), fin = list.filter(g => g.stage !== 'League'), out = [];
-  for (let i = 0; i < lg.length; i += 8) { const l = lg.slice(i, i + 8); out.push({ n: i / 8 + 1, name: 'Wrap-up ' + (i / 8 + 1), sub: `Games ${l[0].match_no} to ${l[l.length - 1].match_no}`, l }); }
+  for (let i = 0; i < lg.length; i += 8) { const l = lg.slice(i, i + 8); out.push({ n: i / 8 + 1, name: 'Wrap-Up ' + (i / 8 + 1), sub: `Games ${l[0].match_no} to ${l[l.length - 1].match_no}`, l }); }
   out.push({ n: out.length + 1, name: 'Finals', sub: 'The finals', l: fin, fin: true });
   for (const x of out) { x.left = x.l.filter(g => !done(g)).length; x.ready = !x.left; x.so = x.fin ? list : lg.filter(g => g.match_no <= x.l[x.l.length - 1].match_no); }
   return out;
@@ -194,7 +194,7 @@ function insightsPage(list) {
 }
 function page(tab, list) { return `<div class="bwk">${tab === 'bigbash-wraps' ? wrapPage(list) : insightsPage(list)}</div>`; }
 /* On the Matches page: a wrap-up that's ready and not opened yet. */
-function notice(list) { const x = groups(list).filter(y => y.ready && !(y.n in W.pick)).pop(); return x ? `<a class="bwready" href="#bigbash-wraps" data-act="bwgo" data-v="${x.n}"><b>${x.fin ? 'The finals wrap-up' : x.name} is ready</b><span>Open it ›</span></a>` : ''; }
+function notice(list) { const x = groups(list).filter(y => y.ready && !(y.n in W.pick)).pop(); return x ? `<a class="bwready" href="#bigbash-wraps" data-act="bwgo" data-v="${x.n}"><b>${x.fin ? 'The finals Wrap-Up' : x.name} is ready</b><span>Open it ›</span></a>` : ''; }
 
 const view = document.getElementById('view');
 view.addEventListener('click', e => {
@@ -205,5 +205,9 @@ view.addEventListener('click', e => {
 });
 view.addEventListener('input', e => { if (e.target.dataset && 'bwfind' in e.target.dataset) { W.find = e.target.value; paint(); } });
 window.addEventListener('online', () => { if (W.bad) { W.bad = false; paint(); } });
-window.HubBBW = { page, notice, digest };
+/* For the panel on the right: the newest one that's ready. */
+const ready = () => groups(H.season()).filter(x => x.ready && x.l.length).pop();
+function cards() { const x = ready(); if (!x) return []; const s = story(x)[0]; return [{ page: 'bigbash-wraps', name: `Big Bash, ${x.name}`, key: String(x.n), end: x.l[x.l.length - 1].date, head: s ? s.big : `${x.sub} are in.`, text: s ? s.more : '' }]; }
+const showing = () => { const x = ready(); return x && (W.n == null || W.n === x.n) ? String(x.n) : ''; };
+window.HubBBW = { page, notice, digest, cards, showing, latest: () => { W.n = null; } };
 })();

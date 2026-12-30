@@ -48,6 +48,6 @@ for src, out, title, up, theme in [("apps/hub/index.html", "index.html", "Sports
     print("wrote", out)
 
 # The Sports Hub's extra files, copied as they are.
-for f in ("bbl.js", "bbl-wrap.js", "football-games.js", "football.js", "roundup.js", "insights.js", "sw.js"):
+for f in ("bbl.js", "bbl-wrap.js", "football-games.js", "football.js", "roundup.js", "home.js", "insights.js", "sw.js"):
     (root / "sports-hub" / f).write_bytes((root / "apps/sports-hub" / f).read_bytes())
     print("copied sports-hub/" + f)
