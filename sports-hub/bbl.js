@@ -251,7 +251,7 @@ function games(a, b) {
   return season().filter(g => g.date >= a && g.date <= b).map(g => {
     const k = `${g.date} ${g.start_time || '00:00'}`, late = k < at(240), over = !!g.out || late, any = ['home', 'away'].some(s => g.S[s].runs != null), sc = s => `<b>${g.S[s].runs == null ? '–' : `${g.S[s].wkts ?? '?'}/${g.S[s].runs}`}</b>`;
     const side = (s, i, h) => `<a class="t${h ? ' h' : ''}" href="#bigbash" tabindex="-1">${h ? '' : dot(g[s])}${esc(sn(g[s]) || g.slots[i])}${h ? dot(g[s]) : ''}</a>`;
-    return { page: 'bigbash', id: g.id, date: g.date, time: g.start_time || '', over, owed: late && !g.out, live: !over && k <= at(0), h: side('home', 0, true), a: side('away', 1), mid: any ? sc('home') + sc('away') : late && !g.out ? '<a class="btn small" href="#bigbash">Enter score</a>' : '', under: g.text || '' };
+    return { page: 'bigbash', id: g.id, date: g.date, time: g.start_time || '', over, owed: late && !g.out, live: !over && k <= at(0), h: side('home', 0, true), a: side('away', 1), say: `${sn(g.home) || g.slots[0]} v ${sn(g.away) || g.slots[1]}`, tbc: g.slots && g.slots[0] ? g.slots.slice(0, 2).join(' v ') : '', mid: any ? sc('home') + sc('away') : late && !g.out ? '<a class="btn small" href="#bigbash">Enter score</a>' : '', under: g.text || '' };
   });
 }
 

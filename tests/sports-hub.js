@@ -62,6 +62,12 @@ async function device(browser, store, { uid = 'u1', width = 1280, signedIn = tru
     const h = q.headers(), who = JSON.parse(Buffer.from((h.authorization || '').split('.')[1] || 'e30=', 'base64')).sub;
     if (store.mode === 'expired') return r.fulfill({ status: 401, headers: CORS, body: '{}' });
     if (store.mode === 'noschema') return r.fulfill({ status: 406, headers: CORS, body: '{"code":"PGRST106","message":"Invalid schema: sports"}' });
+    if ((h['accept-profile'] || h['content-profile']) === 'brain') {   // The Brain's calendar, kept apart from the hub's own tables
+      if (store.brainOff || !store.brain) return r.abort('connectionreset'); if (!u.pathname.endsWith('/plan')) return r.fulfill({ status: 404, headers: CORS, body: '{}' });
+      const hit = x => [...u.searchParams].every(([k, v]) => { const m = /^(eq|gte|like|is)\.(.*)$/.exec(v); if (!m || !(k in x || k === 'time')) return true; const c = x[k] == null ? null : String(x[k]); return m[1] === 'is' ? c == null : m[1] === 'eq' ? c === m[2] : m[1] === 'gte' ? c >= m[2] : c.startsWith(m[2].replace('*', '')); }), b = q.postData() ? JSON.parse(q.postData()) : null; let out = store.brain.filter(hit);
+      if (q.method() === 'POST') { out = b.map(x => ({ row_id: store.brain.length + 100 + Math.floor(Math.random() * 1e6), done: false, countdown: false, notes: null, people: null, end_date: null, ...x })); store.brain.push(...out); if (store.brainLost) return r.abort('connectionreset'); } else if (q.method() === 'PATCH') out.forEach(x => Object.assign(x, b)); else if (q.method() === 'DELETE') store.brain = store.brain.filter(x => !out.includes(x));
+      return r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(out) });
+    }
     if ((h['accept-profile'] || h['content-profile']) !== 'sports') return r.fulfill({ status: 406, headers: CORS, body: '{"code":"PGRST106"}' });
     if (store.delay) await new Promise(x => setTimeout(x, store.delay));
     const res = store.handle(q.method(), u.pathname.split('/').pop(), u.searchParams, q.postData() ? JSON.parse(q.postData()) : null, h.prefer || '', who);
@@ -586,8 +592,38 @@ async function motor(browser) {
   await q.locator('.mogrid .lnk').first().click(); await until(() => q.locator('.mocards').count()); const I = await q.textContent('.mo'); ok('FE: insights for the driver tapped', /Pascal Wehrlein/.test(await q.textContent('.mowhos h2')) && /Wins2from 6 races/.test(I) && /Titles12025\/26/.test(I), I.slice(0, 400));
   ok('FE: past champions, and Virgin counted with Envision', /2025\/26Pascal Wehrlein/.test(I) && /2024\/25Oliver Rowland/.test(I)); await q.selectOption('[data-mpick=who]', 'BIR'); ok('FE: pick another driver', /Sam Bird/.test(await q.textContent('.mowhos h2')));
   ok('FE: no page errors', !q.errs.length && !p.errs.length, [...q.errs, ...p.errs]); await q.context().close();
+  // logos named by three letters, by team, or by the name in the lineage table
+  s.logos = ['CIT.webp', 'JAG.webp', 'CUP.webp', 'OPE.webp', 'Fusion.png', 'Envision.webp', 'VIR.webp'].map((name, id) => ({ id: id + 1, name })); const g = await device(browser, s, { now: '2027-01-17T03:00:00Z' }); await g.goto(BASE + '#formula-e-standings'); await until(() => g.locator('.mogrid').count()); await g.click('[data-act=moseg][data-v=teams]');
+  const lg = () => g.locator('.mogrid tbody tr').evaluateAll(l => l.filter(r => r.querySelector('.mlg')).map(r => r.textContent.replace(/[^A-Za-zë ]/g, ' ').trim().split(/  +/)[0]).sort().join()); ok('FE: logos named by three letters, by team or by the table', await until(async () => await lg() === 'Citroën,Cupra Kiro,Envision,Fusion,Jaguar,Opel'), await lg()); await g.context().close();
   // script not run yet
   const s2 = new Store(); s2.no06 = true; const n = await device(browser, s2, {}); await n.goto(BASE + '#formula-e'); ok('FE: says which script to run', await until(async () => /06-motorsport\.sql/.test(await n.textContent('#view')))); await n.goto(BASE + '#bigbash'); ok('FE: and nothing else is held up', await until(() => n.locator('.bb').count()) && await saved(n)); await n.context().close();
+}
+/* One game into The Brain: a line in the planner's own calendar table, brain.plan. */
+async function brain(browser) {
+  const s = new Store(); motorSeed(s); s.feedPL = FEEDPL; const mine = { row_id: 1, id: 'e1', date: '2026-12-31', time: '18:00', title: 'Dinner' }; s.brain = [{ ...mine }];
+  const now = '2026-12-31T01:00:00Z', p = await device(browser, s, { width: 390, now }); p.setDefaultTimeout(8000); await p.goto(BASE + '#today'); await until(() => s.t.football_matches.length === 2744);
+  const row = (q, t) => q.locator('.hg', { hasText: t }).first(), btn = (q, t) => row(q, t).locator('.brn'), says = (q, t, w) => until(async () => (await btn(q, t).textContent()) === w), up = async (q, sport) => { await q.goto(BASE + '#upcoming'); await q.click(`.chips >> text=${sport}`); await until(() => q.locator('.brn').count()); };
+  ok('BR: results have no button', await until(() => p.locator('.hg').count()) && !(await p.locator('.hs').nth(1).locator('.brn').count()));
+  await up(p, 'Big Bash'); const g = s.t.t20_matches.length, first = p.locator('.brn').first(), id = await first.getAttribute('data-v'), label = await first.getAttribute('aria-label'); await first.dblclick();
+  ok('BR: one tap puts one line on the day', await until(() => s.brain.length === 2) && await until(async () => (await first.textContent()) === 'In Brain ✓'), s.brain); const r = s.brain[1];
+  ok('BR: just the teams, with the time in its own box', / v /.test(r.title) && label === `Add ${r.title} to The Brain` && /^\d\d:\d\d$/.test(r.time) && /^202[67]-/.test(r.date) && r.category === 'Sport' && r.type === 'Big Bash' && r.id === `sh-${id}-${r.date.replace(/-/g, '')}${r.time.replace(':', '')}`, r);
+  ok('BR: the hub’s own tables are left alone', !s.writes.some(w => w.t === 'plan') && s.t.t20_matches.length === g && !(await wide(p)));
+  await up(p, 'Test Cricket'); await p.locator('.brn').first().click(); await until(() => s.brain.length === 3); ok('BR: a Test covers its days', s.brain[2].end_date > s.brain[2].date && /^Australia v .+, .*Test/.test(s.brain[2].title), s.brain[2]);
+  await up(p, 'Formula E'); await p.locator('.brn').first().click(); await until(() => s.brain.length === 4); ok('BR: a race with no time yet goes in as any time', s.brain[3].title === 'Formula E: Mexico City E-Prix' && s.brain[3].time === null && s.brain[3].date === '2027-01-16', s.brain[3]);
+  await up(p, 'Premier League'); await p.locator('.brn').first().click(); await until(() => s.brain.length === 5); ok('BR: football', s.brain[4].type === 'Premier League', s.brain[4]);
+  // another device sees it, and takes one off
+  const q = await device(browser, s, { now }); q.setDefaultTimeout(8000); await up(q, 'Big Bash'); const same = q.locator(`.brn[data-v="${id}"]`); ok('BR: shown as in on another device', await until(async () => (await same.textContent()) === 'In Brain ✓')); await same.click();
+  ok('BR: another tap takes it off, and nothing else', await until(() => s.brain.length === 4) && !s.brain.some(x => x.id === r.id) && await until(async () => (await same.textContent()) === 'Add to Brain')); await up(p, 'Big Bash'); await first.click(); await p.waitForTimeout(300); ok('BR: the first device, out of date, does no harm', s.brain.length === 4, s.brain.length);
+  // changed in The Brain
+  s.brain.find(x => /^sh-test/.test(x.id)).notes = 'Bring hats'; await up(q, 'Test Cricket'); await q.locator('.brn[aria-pressed=true]').first().click(); ok('BR: a line you’ve added to stays', await until(async () => /remove it there/.test(await q.textContent('#view'))) && s.brain.length === 4);
+  // a race time comes in: the untouched line follows, a line the owner moved doesn't
+  const pl = s.brain.find(x => x.type === 'Premier League'), t0 = pl.time; pl.time = '09:00'; s.t.motor_races.find(x => x.id === '2627-R03').aus_date = '2027-01-17'; s.t.motor_races.find(x => x.id === '2627-R03').aus_time = '07:05'; const gm = s.t.football_matches.find(x => pl.id.startsWith(`sh-${x.id}-`)); 
+  const n = await device(browser, s, { now }); await n.goto(BASE + '#formula-e'); await until(() => n.locator('.moty').count()); await n.goto(BASE + '#upcoming'); const fe = () => s.brain.find(x => x.type === 'Formula E');
+  ok('BR: a moved start follows', await until(() => fe().time === '07:05') && fe().date === '2027-01-17' && fe().id === 'sh-2627-R03-202701170705', fe()); ok('BR: a time you changed yourself is left', pl.time === '09:00' && t0 !== '09:00' && !!gm, pl);
+  // no answer from The Brain
+  s.brainOff = true; await up(n, 'Big Bash'); await n.locator('.brn').first().click(); ok('BR: says when it didn’t go through', await until(async () => /didn’t go through/.test(await n.textContent('#view'))) && s.brain.length === 4); s.brainOff = false; await n.locator('.brn').first().click(); ok('BR: and works on the next tap', await until(() => s.brain.length === 5));
+  s.brainLost = true; await n.locator('.brn').nth(1).click(); await until(async () => /didn’t go through/.test(await n.textContent('#view'))); s.brainLost = false; await n.locator('.brn').nth(1).click(); await n.waitForTimeout(400); ok('BR: an answer lost on the way never makes two', s.brain.length === 6 && await n.locator('.brn').nth(1).getAttribute('aria-pressed') === 'true', s.brain.length);
+  ok('BR: the owner’s own line was never touched', JSON.stringify(s.brain[0]) === JSON.stringify(mine), s.brain[0]); ok('BR: no page errors', ![p, q, n].some(x => x.errs.length), [p, q, n].flatMap(x => x.errs)); for (const x of [p, q, n]) await x.context().close();
 }
 async function layout(browser, width, theme) {
   const s = dayOne(); s.feed = FEED; s.feedPL = FEEDPL; s.wraps = true; motorSeed(s);
@@ -614,7 +650,7 @@ const pl = (side, pos, o) => s.handle('POST', 't20_players', new URLSearchParams
   }
 }
 (async () => {
-  const browser = await chromium.launch(), jobs = [play, bigBash, wrapUps, oldPlayers, aLeague, premier, lower, roundUp, testNotes, front, motor, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => Object.defineProperty(b => layout(b, w, th), 'name', { value: `layout${w}${th}` })))].filter(j => !process.argv[2] || j.name.startsWith(process.argv[2]));   // node tests/sports-hub.js aLeague runs one part
+  const browser = await chromium.launch(), jobs = [play, bigBash, wrapUps, oldPlayers, aLeague, premier, lower, roundUp, testNotes, front, motor, brain, notReady, ...[360, 390, 1280].flatMap(w => ['dark', 'light'].map(th => Object.defineProperty(b => layout(b, w, th), 'name', { value: `layout${w}${th}` })))].filter(j => !process.argv[2] || j.name.startsWith(process.argv[2]));   // node tests/sports-hub.js aLeague runs one part
   const each = async () => { while (jobs.length) await jobs.shift()(browser); };   // a few at a time; no part depends on another
   await Promise.all([1, 2, 3, 4].map(each));
   await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

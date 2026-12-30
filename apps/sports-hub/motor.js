@@ -50,9 +50,10 @@ async function logos() {
   try {
     const h = { apikey: SB.key, Authorization: 'Bearer ' + await sb.token() }, r = await xfetch(`${SB.url}/storage/v1/object/list/logos`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: CFG.logos, limit: 200, offset: 0 }) });
     const files = r.ok ? await r.json() : []; if (!Array.isArray(files)) return;
+    const now = new Set(CFG.cars.map(c => c[0]));   // this season's teams can also be named by their first three letters (CIT.webp)
     const want = Object.fromEntries(data().lineage.map(l => [l.team, l.logo || l.team])); for (const [t] of CFG.cars) want[t] = want[t] || t;
     await Promise.all(Object.entries(want).map(async ([team, n]) => {
-      const f = files.find(x => x.id && /\.(png|svg|webp)$/i.test(x.name) && [n.replace(/\.\w+$/, ''), team].some(y => plain(y) === plain(x.name.replace(/\.\w+$/, '')))); if (!f) return;
+      const f = files.find(x => x.id && /\.(png|svg|webp)$/i.test(x.name) && [n.replace(/\.\w+$/, ''), team, now.has(team) ? plain(team).slice(0, 3) : team].some(y => plain(y) === plain(x.name.replace(/\.\w+$/, '')))); if (!f) return;
       const x = await xfetch(`${SB.url}/storage/v1/object/authenticated/logos/${CFG.logos}/${encodeURIComponent(f.name)}`, { headers: h }); if (x.ok) M.logos[team] = URL.createObjectURL(await x.blob());
     }));
     paint();
@@ -330,7 +331,7 @@ function games(a, b) {
   if (!raceRows().some(r => when(r) >= a && when(r) <= b)) return [];
   return all(true).filter(r => when(r) >= a && when(r) <= b).map(r => {
     const k = `${when(r)} ${r.aus_time || '23:59'}`, late = r.aus_time ? k < at(100) : when(r) < today(), pod = done(r) ? sat(r) : [], over = pod.length > 0 || late;
-    return { page: CFG.page, id: r.id, date: when(r), time: r.aus_time || '', over, owed: late && !pod.length, live: !over && !!r.aus_time && k <= at(0), race: { flag: flag(r.flag), name: r.name || label(r), round: r.round, pod: pod.map(e => ({ n: e.fin, name: last(e.d), bar: bar(e.team) })) } };
+    return { page: CFG.page, id: r.id, date: when(r), time: r.aus_time || '', over, owed: late && !pod.length, live: !over && !!r.aus_time && k <= at(0), say: `${CFG.name}: ${r.name || label(r)}`, race: { flag: flag(r.flag), name: r.name || label(r), round: r.round, pod: pod.map(e => ({ n: e.fin, name: last(e.d), bar: bar(e.team) })) } };
   });
 }
 

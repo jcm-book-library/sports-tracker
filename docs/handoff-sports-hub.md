@@ -176,7 +176,7 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Start time and drivers** are real even before race day: `aus_date`, `aus_time`, and `seats` ("Fortescue 30=ARO" lasts, "~ARO" is for one race). No official 2026/27 start times had been published on 31 Dec, so races show "Time TBC".
 - **Checked** against the owner's 3,546 results: all 12 past champions and their points come out right.
 - **Tests:** part `motor`, script 06 in `tests/sql/sports.sh`, and the four pages in the layout parts. The tests now run on a fixed date (Boxing Day 2026) unless a part sets its own; four checks had started failing by themselves once the MCG Test was over.
-- **Missing:** second drivers at Fortescue and Fusion; logos for Opel, Fortescue and Fusion; an outside check of typed results (comes with the refresh).
+- **Missing:** second drivers at Fortescue and Fusion; an outside check of typed results (comes with the refresh).
 - **Still to settle for F1:** practice and sprint sessions, laps and reasons filled in from a source, points what-ifs with F1.5 and Greatest.
 
 ## Archive and the look button (31 Dec 2026)
@@ -184,8 +184,17 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - Old apps sit in a folding **Archive** above the Light and Refresh buttons (`ARCHIVE` in `index.html`). An old app moves there once the hub covers it.
 - The look button says what a tap gives: Light, or Dark.
 
-## Idea to talk through: followed teams into The Brain (owner, 31 Dec 2026, not built)
+## Add to Brain: one game into the owner's planner (built 31 Dec 2026)
 
-- The owner would like their important games (Newcastle Knights, St George Illawarra/"Saints" to be confirmed, Manchester United) and race weekends in their personal planner hub, "The Brain", like sites that offer a calendar download.
-- Suggested order: a "followed" star on teams and series in the hub; then The Brain reads the followed games straight from the hub's database (same Supabase project), so a moved kick-off updates itself. A calendar file (.ics) is the fallback for a phone calendar; a public feed would show the owner's list to anyone with the link.
-- Talk it through before building.
+- **Owner's ask:** a quick tap that puts "5pm Knights v Broncos" on the day of the game. **Decided against:** whole fixture lists, syncing and calendar files.
+- **Where:** under the time of every game still to come on Today and Upcoming. A second tap takes it off. A new sport gets it by giving `say` (the line's words) in its `games()`, and `end` if it runs over several days.
+- **How:** `home.js`, "one game into The Brain". Writes one row to `brain.plan` (same Supabase project and sign-in, schema `brain`, no script needed): title "Knights v Broncos", time in its own box, category Sport, type the competition.
+- **The row's id** is `sh-<game>-<date><time>` as sent. That is how other devices know a game is in, and how a moved start is put right the next time Today or Upcoming is open.
+- **Safety:** only rows whose id starts `sh-` are read or changed. A row whose day or time the owner has changed is never corrected; one with notes, people, a countdown or a tick is not taken off from here.
+- Not in the queue: with no signal it says so and asks for another tap.
+- Knights (NRL), St Kilda (AFL) and Manchester United are the teams the owner mentioned; the first two come with their sports.
+- If The Brain's `plan` table or kinds change, check this still fits. Tests: part `brain`.
+
+## Asked about: driver photos (owner, 31 Dec 2026, not built)
+
+- Same private bucket as the logos, never this repo. Suggested: folder `formula-e-drivers`, named by driver code (`DEN.webp`), shown on the Wrap-Up podium and at the top of Insights; entry rows and standings keep flags. The owner has to save the photos themselves.
