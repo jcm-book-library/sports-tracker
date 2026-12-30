@@ -189,4 +189,8 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - The owner wants a quick button on a game that puts one line, such as "5pm Knights v Broncos", on that date in their personal planner hub, "The Brain". One tap, one game.
 - **Decided against:** downloading or syncing whole fixture lists, and calendar files.
 - Teams they mentioned: Newcastle Knights (NRL), St Kilda (the "Saints", AFL), Manchester United.
-- To work out: how The Brain stores a day's items, and what happens to the line if the game's time moves after it is sent.
+- **How:** The Brain (`the-brain` repo) uses the same Supabase project and sign-in. Its calendar is the table `brain.plan` (`id, date, time, title, category, type`, one row per `id` for each user), so the hub can write one row straight there. No new script expected. An `id` made from the game stops a second tap adding it twice, and lets the hub correct the time of a game it sent if the kick-off moves. Read The Brain's `CLAUDE.md` and `hub/calendar.js` (`readEventForm`) for the exact format first.
+
+## Asked about: driver photos (owner, 31 Dec 2026, not built)
+
+- Same private bucket as the logos, never this repo. Suggested: folder `formula-e-drivers`, named by driver code (`DEN.webp`), shown on the Wrap-Up podium and at the top of Insights; entry rows and standings keep flags. The owner has to save the photos themselves.
