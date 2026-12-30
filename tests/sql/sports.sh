@@ -14,6 +14,8 @@ cp "$HERE/supabase/sports/02-big-bash.sql" "$TMP/two.sql"; chown postgres "$TMP/
 cp "$HERE/supabase/sports/03-big-bash-players.sql" "$TMP/three.sql"; chown postgres "$TMP/three.sql"
 cp "$HERE/supabase/sports/04-football.sql" "$TMP/four.sql"; chown postgres "$TMP/four.sql"
 cp "$HERE/supabase/sports/05-football-scorers.sql" "$TMP/five.sql"; chown postgres "$TMP/five.sql"
+cp "$HERE/supabase/sports/06-motorsport.sql" "$TMP/six.sql"; chown postgres "$TMP/six.sql"
+cp "$HERE/supabase/formula-e/01-schema.sql" "$TMP/fe.sql"; chown postgres "$TMP/fe.sql"
 P() { su postgres -c "psql -h $TMP -X -q -v ON_ERROR_STOP=1 -At $*"; }
 pass=0; fail=0
 ok() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1: got [$2] want [$3]"; fi; }
@@ -110,5 +112,39 @@ ok "football rows exactly as they were" "$(P -c "\"select md5(string_agg(row(row
 ok "owner can add scorers" "$(as $OWN "insert into sports.football_matches (id, my_home_scorers) values ('ALM27-001','Smith 9') on conflict (user_id, id) do update set my_home_scorers = excluded.my_home_scorers returning my_home_scorers || home_goals")" "Smith 92"
 out=$(P -f "$TMP/four.sql" 2>&1 | tail -1); ok "running 04 again after 05 does no harm" "$out" "1|1"
 ok "another account sees no scorers" "$(as $FAM "select count(my_home_scorers) from sports.football_matches")" "0"
+
+# 7. Script 06 (motorsport): makes the tables with no Formula E area, then copies it once it is there.
+HUB="$(P -c "\"select md5((select string_agg(x::text, '|' order by row_id) from sports.football_matches x) || (select string_agg(x::text, '|' order by row_id) from sports.t20_players x) || (select string_agg(x::text, '|' order by row_id) from sports.cricket_batting x))\"")"
+out=$(P -f "$TMP/six.sql" 2>&1 | tail -1); ok "script 06 with no formula_e area: 10 tables, locked, empty" "$out" "10|10|0|0|0"
+P -f "$TMP/fe.sql" >/dev/null 2>&1
+cat > "$TMP/seed.sql" <<SQL
+insert into formula_e.races (user_id, id, season, round, date, city, heat) values ('$OWN','2526-R01','2025/26',1,'2025-12-06','Sao Paulo',null), ('$OWN','2627-R03','2026/27',1,'2027-01-16','Mexico City',null);
+insert into formula_e.results (user_id, id, season, race_id, driver, team, finish, status, pole, points_adj) values ('$OWN','2526-R01-DEN','2025/26','2526-R01','DEN','Andretti',1,null,true,-3), ('$OWN','2526-R01-EVA','2025/26','2526-R01','EVA','Jaguar',null,'DNF',null,null);
+insert into formula_e.drivers (user_id, code, name) values ('$OWN','DEN','Jake Dennis');
+insert into formula_e.teams (user_id, team, colour1) values ('$OWN','Jaguar','#ffffff');
+insert into formula_e.lineups (user_id, season, driver, team, number) values ('$OWN','2016/17','DIL','Venturi','4'), ('$OWN','2016/17','DIL','Venturi','4');
+insert into formula_e.team_lineage (user_id, team, lineage, logo) values ('$OWN','Virgin','Envision','Envision.webp');
+insert into formula_e.powertrains (user_id, season, team, powertrain) values ('$OWN','2025/26','Jaguar','Jaguar');
+insert into formula_e.points (user_id, system, position, points) values ('$OWN','FE',1,25);
+insert into formula_e.seasons (user_id, season, pole_bonus, quali_points) values ('$OWN','2026/27',1,'FEQ');
+SQL
+chown postgres "$TMP/seed.sql"; P -f "$TMP/seed.sql"
+OLD() { P -c "\"select md5((select string_agg(x::text, '|' order by row_id) from formula_e.results x) || (select string_agg(x::text, '|' order by row_id) from formula_e.races x) || (select string_agg(x::text, '|' order by row_id) from formula_e.lineups x))\""; }
+O1="$(OLD)"; out=$(P -f "$TMP/six.sql" 2>&1 | tail -1); ok "script 06 copies Formula E" "$out" "10|10|2|2|1"
+ok "a result came across whole" "$(as $OWN "select series || driver || team || finish || pole || points_adj from sports.motor_results where finish = 1")" "feDENAndretti1true-3"
+ok "line-ups keep every row, even twins" "$(as $OWN "select count(*) from sports.motor_lineups")" "2"
+ok "rules, points, teams, lines and powertrains came too" "$(as $OWN "select (select quali_points from sports.motor_seasons) || (select points from sports.motor_points) || (select colour1 from sports.motor_teams) || (select logo from sports.motor_lineage) || (select powertrain from sports.motor_powertrains)")" "FEQ25#ffffffEnvision.webpJaguar"
+ok "the old Formula E area is exactly as it was" "$(OLD)" "$O1"
+ok "owner can type a session" "$(as $OWN "insert into sports.motor_sessions (series, race_id, session, finish_order) values ('fe','2627-R03','R','EVA DEN') returning finish_order")" "EVA DEN"
+ok "one box changes only that box" "$(as $OWN "insert into sports.motor_races (series, id, aus_time) values ('fe','2627-R03','07:05') on conflict (user_id, series, id) do update set aus_time = excluded.aus_time returning city || aus_time")" "Mexico City07:05"
+out=$(P -f "$TMP/six.sql" 2>&1 | tail -1); ok "script 06 is safe to run again" "$out" "10|10|2|2|1"
+ok "what was typed since survives it" "$(as $OWN "select (select aus_time from sports.motor_races where id = '2627-R03') || (select finish_order from sports.motor_sessions)")" "07:05EVA DEN"
+ok "a silly time refused" "$(as $OWN "update sports.motor_races set aus_time = '7am'" | grep -c 'violates check')" "1"
+ok "no delete grant on motorsport" "$(as $OWN "delete from sports.motor_sessions" | grep -c 'permission denied')" "1"
+ok "another account sees no motorsport" "$(as $FAM "select (select count(*) from sports.motor_results) + (select count(*) from sports.motor_races)")" "0"
+ok "another account can't add motorsport" "$(as $FAM "insert into sports.motor_sessions (race_id, session) values ('x','R')" | grep -c 'row-level security')" "1"
+ok "signed-out visitor gets no motorsport" "$(P -c "\"begin; set local role anon; select count(*) from sports.motor_races; commit;\"" 2>&1 | grep -c 'permission denied for schema sports')" "1"
+ok "RLS on all 19 tables" "$(P -c "\"select count(*) from pg_tables where schemaname='sports' and rowsecurity\"")" "19"
+ok "everything else in the hub untouched by 06" "$(P -c "\"select md5((select string_agg(x::text, '|' order by row_id) from sports.football_matches x) || (select string_agg(x::text, '|' order by row_id) from sports.t20_players x) || (select string_agg(x::text, '|' order by row_id) from sports.cricket_batting x))\"")" "$HUB"
 
 echo; echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

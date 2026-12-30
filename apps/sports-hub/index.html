@@ -88,6 +88,7 @@ nav.menu{background:var(--menu);color:var(--menu-ink);padding:22px 14px;display:
 .sub a[aria-current]{border-color:var(--menu-ink);color:var(--menu-ink);font-weight:700}
 .menufoot{margin-top:auto;padding:14px 4px 0;border-top:1px solid var(--menu-edge);font-size:12px;color:var(--menu-quiet);display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .menufoot button{border:1px solid var(--menu-edge);background:var(--menu-field);color:var(--menu-ink);border-radius:6px;min-height:38px;padding:6px 10px;font-size:13px}
+.menufoot button[aria-expanded]{display:flex;justify-content:space-between;align-items:center}.menufoot .sub{margin:0}
 .menufoot .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 main{min-width:0;padding:0 32px 56px;max-width:1040px;width:100%}
 #view{display:flex;flex-direction:column;gap:20px}
@@ -399,6 +400,50 @@ select.f{padding:6px 4px}
   .minis{gap:6px}
 }
 @media (max-width:400px){.agl .t{font-size:13px;gap:5px}}
+/* ---------- motorsport (motor.js) ---------- */
+:root[data-comp="formula-e"]{--gold:#c9a227;--silver:#8d99a8;--bronze:#a8703a}
+:root[data-comp="formula-e"][data-theme="dark"]{--mark:#c8ff4a}
+:root[data-comp="formula-e"][data-theme="light"]{--mark:#5a2bd6}
+.mohead{position:relative;overflow:hidden;margin:0 -32px;background:#10181d;color:#fff;border-bottom:5px solid #6233e0;--bb-ink:#fff;--bb-comp:#c8ff4a;--bb-comp-ink:#10181d}
+.mohead .cut{position:absolute;inset:0;background:#6233e0;clip-path:polygon(73% 0,100% 0,100% 100%,67% 100%)}
+.mohead .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:end;padding:36px 32px 26px}
+.mohead .kick{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8ff4a}.mohead h1{font-size:40px;line-height:1.05;font-weight:900;text-transform:uppercase;color:#fff}
+.mohead .btabs{grid-column:1}.mohead .btabs a[aria-current]{clip-path:none}
+.monext{grid-column:2;grid-row:1/3;align-self:center;background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;text-align:left;padding:11px 18px;display:flex;flex-direction:column;gap:1px}.monext b{font-size:12px;letter-spacing:.05em}.monext strong{font-size:20px;line-height:1.2}.monext span{font-size:13px}
+.mohead .save{position:absolute;left:32px;top:8px;color:#fff}.mohead .save[data-s="wait"],.mohead .save[data-s="bad"]{position:fixed;left:auto;top:auto;padding:9px 14px;background:var(--tip)}
+.mo{display:flex;flex-direction:column;gap:22px;min-width:0}.mo h3{font-size:17px}.mo section{min-width:0}.mo section .chips{margin:12px 0}.mo section>.sec{margin-bottom:14px}
+.mopr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border:1px dashed var(--mark);padding:10px 14px;font-size:14px}.mopr span{flex:1 1 240px}
+.monav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.monav>div{display:flex;gap:6px;min-width:0}.mosel{width:auto;max-width:100%;border-radius:0}.monav .btn{border-radius:0;min-width:42px;font-size:20px;line-height:1;padding:4px}.monav .btn[disabled]{opacity:.35}
+.motitle h2{font-size:25px;line-height:1.15;display:flex;align-items:center;gap:11px}.motitle p{color:var(--quiet);font-size:14px;margin-top:4px}
+img.fl.big{width:32px;height:21px}.mo img.fl,.rc img.fl{width:21px;height:14px;object-fit:cover;border-radius:1px;flex:none}.mo img.fl.big{width:32px;height:21px}
+.mocols{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:28px;align-items:start}.mocols>div{min-width:0;display:flex;flex-direction:column;gap:12px}.moside{position:sticky;top:10px}
+.mob{width:7px;height:26px;flex:none;border:1px solid var(--box-edge)}.mlg{width:42px;height:20px;object-fit:cover;flex:none;border-radius:2px}
+.moses .bwseg button,.mo .bwseg button{border-radius:0;min-height:42px}
+.moty,.mofl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.moty textarea{border-radius:0;resize:vertical;font-family:'Roboto Mono',ui-monospace,monospace;line-height:1.5;min-height:62px}.mofl .f{border-radius:0}.mohint{min-height:20px;margin-top:-6px}
+.molist{container-type:inline-size}.mor{display:grid;align-items:center;gap:4px 9px;min-height:48px;padding:5px 0;border-top:1px solid var(--line);font-size:14px;grid-template-columns:42px 74px minmax(0,1fr)}
+.molist.r .mor{grid-template-columns:40px 58px minmax(0,1fr) 40px 30px 238px}.molist.ro .mor{grid-template-columns:42px minmax(0,1fr) auto 34px 62px 30px}.mor.hd{min-height:0;border:0;font-size:12px;font-weight:700;color:var(--quiet);padding:0}.mor .pt{text-align:right}.mor .st{color:var(--quiet);font-size:13px;text-align:right}
+.mopos{height:28px;display:grid;place-items:center;border:1px solid var(--box-edge);font-weight:700;font-size:14px;flex:none;min-width:34px}.p1{background:#c9a227;border-color:#c9a227!important;color:#14181b}.p2{background:#a9b4c2;border-color:#a9b4c2!important;color:#14181b}.p3{background:#b9783c;border-color:#b9783c!important;color:#14181b}
+.mowho{display:flex;align-items:center;gap:9px;min-width:0}.mowho>span{min-width:0;line-height:1.2}.mowho b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mowho small{font-size:12px;color:var(--quiet);white-space:nowrap}.mowho em{font-style:normal;font-family:'Roboto Mono',ui-monospace,monospace;margin-left:4px}
+.mogr{display:flex;align-items:center}.mogr.off{visibility:hidden}.mogr button{border:0;background:transparent;color:var(--axis);padding:0;height:36px;width:19px;font-size:11px}.mogr button:hover{color:var(--ink)}.mogr .gp{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.mogr svg{width:9px;height:15px;fill:currentColor}
+.mor.lift{background:var(--box);box-shadow:0 3px 14px rgba(0,0,0,.4);position:relative;z-index:3}.mor.lift .gp{cursor:grabbing}.moput{border:1px dashed var(--mark);background:transparent;color:var(--ink);height:32px;font-size:18px;line-height:1}.mor.rest .mowho{opacity:.72}
+.gd .f{min-height:32px;height:32px;border-radius:0;font-size:14px}.mv{font-size:13px;text-align:center;color:var(--quiet);font-weight:700;min-width:0}.mv.up{color:var(--good-ink)}.mv.dn{color:var(--warm-ink)}
+.mst span{display:flex;gap:4px}.mst [hidden]{display:none}.mst .why{margin-top:4px}.mst button{border:1px solid var(--box-edge);background:transparent;font-size:12px;min-height:28px;padding:2px 5px;letter-spacing:-.1px;white-space:nowrap}.mst button[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:var(--page);font-weight:700}.mst .why button[aria-pressed="true"]{background:var(--warm);border-color:var(--warm);color:#14181b}
+.motag{font:700 11px/1 Roboto,sans-serif;background:#6233e0;color:#fff;padding:5px 6px;margin-left:4px}.motag.f{background:#8a1fb0}.morest{padding:10px 0;border-top:1px solid var(--line)}
+.most button{width:100%;display:grid;grid-template-columns:20px 7px minmax(0,1fr) 30px 34px 28px;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;font-size:13px;min-height:33px;padding:3px 0}.most .n{color:var(--quiet)}.most .mob{height:19px}.most b{text-align:right;font-size:14px}.nm2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.most .mv{font-size:12px}.most .ln{height:6px;background:var(--line);display:block}.most .ln i,.mobar>i i{display:block;height:100%;background:var(--mark)}.most button:hover .nm2{text-decoration:underline}.moside .sec{margin-bottom:10px}
+.moset{border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px;padding-top:6px}.mowhen{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px}.mowhen .f,.moseats .f,.monew .f{border-radius:0}.moseats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px 20px;font-size:13px}.moseats label>span{display:flex;align-items:center;gap:7px;margin-bottom:3px}.moseats .mob{height:16px}.monew{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;font-size:13px}
+.mogrid{overflow-x:auto;border:1px solid var(--line)}.mogrid table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}.mogrid th,.mogrid td{border-bottom:1px solid var(--line);text-align:center;padding:4px 3px;min-width:33px;height:34px;white-space:nowrap}.mogrid thead th{font-size:11px;color:var(--quiet);vertical-align:bottom}.mogrid thead th img{display:block;margin:0 auto 3px}.mogrid thead span{display:block}.mogrid tr:last-child>*{border-bottom:0}
+.mogrid th.l{position:sticky;left:0;z-index:1;background:var(--page);text-align:left;padding-left:8px;border-right:1px solid var(--line)}.mogrid tbody th span{display:flex;align-items:center;gap:7px;font-weight:500}.mogrid tbody th i:first-child{font-style:normal;width:18px;color:var(--quiet);text-align:right}.mogrid .mob{height:19px}.mogrid .s{display:none!important}.mogrid td.t{font-weight:700;font-size:14px}.mogrid td.pts{background:var(--tint)}.mogrid sup{font-size:9px;font-weight:700;line-height:0;margin-left:1px}
+.mowhos{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.mowhos h2{font-size:26px;display:flex;align-items:center;gap:11px}
+.mocards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px}.mocards>div{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column}.mocards small{font-size:13px;font-weight:700;color:var(--quiet)}.mocards b{font-size:27px;line-height:1.25}.mocards span{font-size:13px;color:var(--quiet)}
+.moyrs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;border-bottom:1px solid var(--axis)}.moyrs button{border:0;background:transparent;color:inherit;padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:center;font-size:13px;gap:3px;min-width:0}.moyrs i{display:block;background:#7a53ea}.moyrs .title i{background:#c8ff4a}.moyrs small{font-size:12px;color:var(--quiet);padding:2px 0 4px}.moyrs [aria-pressed="true"]{font-weight:700}.moyrs [aria-pressed="true"] small{color:var(--ink);box-shadow:inset 0 -3px 0 var(--mark)}:root[data-theme="light"] .moyrs .title i{background:#8fc400}.moyrs+.q{margin:8px 0 14px}
+.moraces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:8px}.moraces button,.mowin button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;min-height:38px;font-size:14px;padding:3px 0}.moraces small,.mowin small{color:var(--quiet);font-size:13px}.mochip{border:1px solid var(--box-edge);font-size:13px;padding:2px 9px;min-width:46px;text-align:center}
+.mo3{max-width:420px}.mobars,.mowin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;margin-top:10px}.mobar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;padding:8px 0;font-size:14px}.mobar small{color:var(--quiet);font-size:12px;font-weight:400}.mobar>span b{font-weight:500}.mobar.on>span b{font-weight:700}.mobar>i{grid-column:1/-1;height:6px;display:block}.mobar>i i{background:#7a53ea}.mobar.on>i i{background:var(--mark)}.mowin button{grid-template-columns:62px auto minmax(0,1fr);justify-content:start}
+.mopod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.mopod>div{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.mopod>div>span:not(.mopos){display:flex;align-items:center;gap:8px;font-size:17px}.tw .p>span{align-items:center}.tw .p .mob{display:inline-block;height:14px;width:6px;vertical-align:-2px;margin-right:6px}
+.hg.rc{grid-template-columns:minmax(0,1fr) auto;text-decoration:none;color:inherit}.hg.rc small{display:block;font-size:12px;color:var(--quiet);font-weight:400}.hg.rc .pod{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:flex-end}.hg.rc .pod>span{display:flex;align-items:center;gap:5px;font-size:13px}.hg.rc .pod b{width:20px;text-align:center;font-size:12px;line-height:20px}.hg.rc .mob{height:15px;width:5px}
+@container (max-width:560px){.mor{grid-template-columns:36px 24px minmax(0,1fr);gap:3px 7px}.molist.r .mor{grid-template-columns:36px 24px minmax(0,1fr) 36px 28px 42px}.mor.hd span:last-child,.mogr .ar,.mor .mowho img,.mor .mowho em{display:none}.mst:not(.isout) button:not([data-s="DNF"]){display:none}.mst:not(.isout) button{padding:2px 5px}.molist.r .mst.isout{grid-column:3/-1}.molist.ro .mor{grid-template-columns:36px minmax(0,1fr) auto 26px}.molist.ro .mv{display:none}.molist.ro .tags{grid-column:2;grid-row:2;margin-left:12px}.molist.ro .tags:empty{display:none}}
+@media(max-width:520px){.moyrs small{font-size:10px}.moyrs span{font-size:12px}}
+@media(max-width:980px){.mocols{grid-template-columns:minmax(0,1fr)}.moside{position:static}}
+@media(max-width:860px){.mohead{margin:0 -12px}.mohead .in{padding:26px 12px 14px;gap:12px}.mohead h1{font-size:30px}.mohead .save{left:12px;top:5px}.mohead .cut{clip-path:polygon(72% 0,100% 0,100% 100%,60% 100%)}.monext{padding:8px 10px;grid-row:1}.monext strong{font-size:15px}.monext span{font-size:12px}.mohead .btabs{grid-column:1/-1;background:#10181d;margin:0 -12px -14px;padding:0 6px}.mocards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.moraces,.mobars,.mowin,.mopod{grid-template-columns:minmax(0,1fr)}.mogrid .w{display:none!important}.mogrid .s{display:block!important}.moty,.mofl{grid-template-columns:minmax(0,1fr);gap:5px}.monav>div{flex:1 1 230px}.monav>div .mosel{flex:1;min-width:0}}
 </style>
 
 <div id="signCard" hidden>
@@ -551,11 +596,11 @@ function morph(a, b) {
   if (a.hasAttribute('data-skip')) return;
   for (const n of [...a.getAttributeNames()]) if (!b.hasAttribute(n)) a.removeAttribute(n);
   for (const n of b.getAttributeNames()) if (a.getAttribute(n) !== b.getAttribute(n)) a.setAttribute(n, b.getAttribute(n));
-  a._on = b._on;
+  a._on = b._on; const text = /^(TEXTAREA|SELECT)$/.test(b.nodeName) ? b.value : '';   // read it first: morphKids can move the words (or the choices) out of b
   morphKids(a, b);
   if (a.nodeName === 'INPUT') { if (a.type === 'checkbox') a.checked = b.checked; else if (a !== document.activeElement && a.value !== b.value) a.value = b.value; }
-  else if (a.nodeName === 'TEXTAREA') { if (a !== document.activeElement && a.value !== b.value) a.value = b.value; }
-  else if (a.nodeName === 'SELECT' && a.value !== b.value) a.value = b.value;
+  else if (a.nodeName === 'TEXTAREA') { if (a !== document.activeElement && a.value !== text) a.value = text; }
+  else if (a.nodeName === 'SELECT' && a.value !== text) a.value = text;
 }
 function morphKids(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes];
@@ -754,7 +799,7 @@ async function refresh() {
     if (store.uid === uid) {
       const rows = {}; for (const [t, l] of [['cricket_matches', ms], ...rest]) for (const r of l) rows[rowKey(t, r)] = r;
       for (const k of store.fresh) if (store.rows[k]) rows[k] = store.rows[k];   // saved while this was loading: newer than what was read
-      for (const k of Object.keys(store.rows)) if (/^(t20|football)_/.test(k)) rows[k] = store.rows[k];   // Big Bash and football load on their own (bbl.js, football.js)
+      for (const k of Object.keys(store.rows)) if (/^(t20|football|motor)_/.test(k)) rows[k] = store.rows[k];   // Big Bash, football and motorsport load on their own (bbl.js, football.js, motor.js)
       store.rows = rows; store.keepRows(); state.loadedAt = Date.now(); net.problem = '';
     }
   } catch (e) { net.problem = e && e.code === 'sb_signin' ? 'signin' : notReady(e) || 'offline'; }
@@ -762,6 +807,7 @@ async function refresh() {
   if (store.waiting()) flush();
   if (window.HubBBL) window.HubBBL.load();
   if (window.HubFB) window.HubFB.load();
+  if (window.HubMotor) window.HubMotor.load();
 }
 /* A surname each; two with the same one get an initial too (B Manenti, H Manenti). The full name only if that still doesn't tell them apart. */
 function shortNames(l) {
@@ -998,15 +1044,16 @@ function problemHtml() {
 const FOOT = [['epl', 'Premier League'], ['championship', 'Championship'], ['league-one', 'League One'], ['league-two', 'League Two'], ['national-league', 'National League'], ['aleague', 'A-League Men']];
 const footPage = p => (FOOT.find(([h]) => p === h || p.startsWith(h + '-')) || [''])[0];
 /* The left menu: the three front pages, then the sports. Only the sport you're in is open; tap another to look inside it. */
-const SPORTS = [['Cricket', [['tests', 'Tests', 'tests-wrap'], ['bigbash', 'Big Bash', 'bigbash-wraps']]], ['Football', [...FOOT.map(([h, l]) => [h, l, 'roundup-' + h]), ['../a-league/', 'A-League (Old App)']]], ['Motorsport', [['../formula-e/', 'Formula E']]], ['Rugby League', [['../world-cup/', 'World Cup 2026']]]];
-const compOf = p => p.startsWith('roundup-') ? p.slice(8) : p.startsWith('bigbash') ? 'bigbash' : footPage(p) || (['tests', 'insights', 'tests-wrap'].includes(p) ? 'tests' : '');
+const SPORTS = [['Cricket', [['tests', 'Tests', 'tests-wrap'], ['bigbash', 'Big Bash', 'bigbash-wraps']]], ['Football', [...FOOT.map(([h, l]) => [h, l, 'roundup-' + h])]], ['Motorsport', [['formula-e', 'Formula E', 'formula-e-wrap']]], ['Rugby League', [['../world-cup/', 'World Cup 2026']]]];
+const ARCHIVE = [['../a-league/', 'A-League (Old App)'], ['../formula-e/', 'Formula E (Old App)']];   // replaced by the hub, still there to open
+const compOf = p => p.startsWith('formula-e') ? 'formula-e' :  p.startsWith('roundup-') ? p.slice(8) : p.startsWith('bigbash') ? 'bigbash' : footPage(p) || (['tests', 'insights', 'tests-wrap'].includes(p) ? 'tests' : '');
 const sportOf = p => { const c = compOf(p), s = SPORTS.find(([, l]) => l.some(x => x[0] === c)); return s ? s[0] : ''; };
 function menuHtml() {
   const p = state.page, on = compOf(p), dark = document.documentElement.dataset.theme !== 'light', cur = x => x ? ' aria-current="page"' : '';
   return `<div class="brandrow"><div class="brand"><b>Sports Hub</b><span>RESULTS AND STATS</span></div><button id="menuBtn" data-act="menu" aria-expanded="${state.menu}">Menu</button></div>
   <div class="menulist">${[['today', 'Today'], ['results', 'Results'], ['upcoming', 'Upcoming']].map(([h, l]) => `<a class="item" href="#${h}"${cur(p === h)}>${l}</a>`).join('')}<hr>
   ${SPORTS.map(([n, l]) => { const open = state.sport === n; return `<button class="item" data-act="sport" data-v="${n}" aria-expanded="${open}">${n}<span aria-hidden="true">${open ? '−' : '+'}</span></button>${open ? `<div class="sub">${l.map(([h, t, w]) => `<a href="${h.startsWith('.') ? h : '#' + h}"${cur(on === h && p !== w)}>${t}</a>${on === h ? `<a class="deep" href="#${w}" data-wrap="1"${cur(p === w)}>Wrap-Up</a>` : ''}`).join('')}</div>` : ''}`; }).join('')}
-  <div class="menufoot"><div class="two"><button data-act="theme">${dark ? 'Light look' : 'Dark look'}</button><button data-act="refresh">${state.loading ? 'Loading…' : 'Refresh'}</button></div><button data-act="signout">Sign out</button><span>${esc(sb.email())}</span><span>Powered by Cricsheet and ESPN</span></div></div>`;
+  <div class="menufoot"><button data-act="archive" aria-expanded="${!!state.archive}">Archive<span aria-hidden="true">${state.archive ? '−' : '+'}</span></button>${state.archive ? `<div class="sub">${ARCHIVE.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>` : ''}<div class="two"><button data-act="theme">${dark ? 'Light' : 'Dark'}</button><button data-act="refresh">${state.loading ? 'Loading…' : 'Refresh'}</button></div><button data-act="signout">Sign out</button><span>${esc(sb.email())}</span><span>Powered by Cricsheet, ESPN and Wikipedia</span></div></div>`;
 }
 /* Taking a box off the page can fire its own events, which ask for another paint: finish this one first. */
 let painting = false, paintAgain = false;
@@ -1020,11 +1067,12 @@ function paint() {
 }
 function paintNow() {
   const HH = window.HubHome, home = ['today', 'results', 'upcoming'].includes(state.page), wrap = HH && HH.isWrap(state.page) ? () => HH.foot(state.page) : () => '';
-  document.documentElement.dataset.comp = home ? '' : state.page.startsWith('bigbash') ? 'bigbash' : state.page.startsWith('roundup') ? 'roundup' : footPage(state.page) || 'cricket';
+  document.documentElement.dataset.comp = home ? '' : state.page.startsWith('bigbash') ? 'bigbash' : state.page.startsWith('roundup') ? 'roundup' : state.page.startsWith('formula-e') ? 'formula-e' : footPage(state.page) || 'cricket';
   const v = $('view'); $('menu').classList.toggle('open', state.menu); draw($('menu'), menuHtml());
   const bb = state.page.startsWith('bigbash');
   if (bb) draw(v, window.HubBBL ? problemHtml() + window.HubBBL.page(state.page) + (window.HubBBW ? wrap() : '') : '<p class="q" style="padding-top:28px">Loading Big Bash…</p>');
   else if (state.page.startsWith('roundup')) draw(v, window.HubRU ? problemHtml() + window.HubRU.page(state.page) + wrap() : '<p class="q" style="padding-top:28px">Loading football…</p>');
+  else if (state.page.startsWith('formula-e')) draw(v, window.HubMotor && window.HubBBL ? problemHtml() + window.HubMotor.page(state.page) + wrap() : '<p class="q" style="padding-top:28px">Loading Formula E…</p>');
   else if (footPage(state.page)) draw(v, window.HubFB ? problemHtml() + window.HubFB.page(state.page) : '<p class="q" style="padding-top:28px">Loading football…</p>');
   else if (state.page === 'insights') draw(v, compHead('insights') + problemHtml() + '<div id="insights" data-skip data-k="insights"><p class="q">Loading 2,652 Tests…</p></div>');
   else if (state.page === 'tests-wrap') draw(v, compHead('tests-wrap') + problemHtml() + (HH ? HH.testWrap() + wrap() : ''));
@@ -1043,7 +1091,7 @@ function openInsights() {
     () => { insightsJs = null; const el = $('insights'); if (el) draw(el, '<div class="notice"><span>Insights couldn’t load. Check your connection.</span><button class="btn" data-act="again">Try again</button></div>'); });
 }
 function route() {
-  const p = location.hash.slice(1); const was = state.page; state.page = ['results', 'upcoming', 'tests', 'tests-wrap', 'insights', 'roundup', ...FOOT.map(([h]) => 'roundup-' + h), 'bigbash', 'bigbash-wraps', 'bigbash-insights', 'bigbash-ladder', ...FOOT.flatMap(([h]) => ['', '-scores', '-ladder', ...(h === 'aleague' ? [] : ['-scorers'])].map(x => h + x))].includes(p) ? p : 'today'; state.menu = false; state.how = ''; if (was !== state.page) { state.sport = sportOf(state.page); if (window.HubHome) window.HubHome.reset(); }
+  const p = location.hash.slice(1); const was = state.page; state.page = ['results', 'upcoming', 'tests', 'tests-wrap', 'insights', 'roundup', ...FOOT.map(([h]) => 'roundup-' + h), 'bigbash', 'bigbash-wraps', 'bigbash-insights', 'bigbash-ladder', 'formula-e', 'formula-e-standings', 'formula-e-wrap', 'formula-e-insights', ...FOOT.flatMap(([h]) => ['', '-scores', '-ladder', ...(h === 'aleague' ? [] : ['-scorers'])].map(x => h + x))].includes(p) ? p : 'today'; state.menu = false; state.how = ''; if (was !== state.page) { state.sport = sportOf(state.page); if (window.HubHome) window.HubHome.reset(); }
   paint(); window.scrollTo(0, 0);
 }
 
@@ -1136,6 +1184,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, key = b.dataset.key;
   if (act === 'menu') { state.menu = !state.menu; paint(); }
   else if (act === 'sport') { state.sport = state.sport === b.dataset.v ? '' : b.dataset.v; paint(); }
+  else if (act === 'archive') { state.archive = !state.archive; paint(); }
   else if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('jcm-sports-theme', t); } catch (x) {} paint(); }
   else if (act === 'refresh') { const q = store.q(); for (const r of Object.values(q)) delete r.err; store.put(q); refresh(); paint(); }
   else if (act === 'signin') showSignCard('', true);
@@ -1252,4 +1301,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 <script src="football-games.js"></script>
 <script src="football.js" onload="HubFB.load(); paint()"></script>
 <script src="roundup.js" onload="paint()"></script>
+<script src="flags.js"></script>
+<script src="motor.js" onload="HubMotor.load(); paint()"></script>
 <script src="home.js" onload="paint()"></script>

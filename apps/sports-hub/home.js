@@ -7,7 +7,7 @@ const READ = 'jcm-sports-read', SIDE = 'jcm-sports-side', DAY = 864e5;
 const S = { fold: {}, only: '', back: 0, on: 0, side: LS.get(SIDE, {}) };
 const HOME = ['today', 'results', 'upcoming'];
 /* page, name, colour, sport: in the order they are listed */
-const COMPS = [['tests', 'Test Cricket', '#c4e93a', 'Cricket'], ['bigbash', 'Big Bash', '#e5ff00', 'Cricket'], ['epl', 'Premier League', '#00e67a', 'Football'], ['aleague', 'A-League Men', '#6f7bff', 'Football'], ['championship', 'Championship', '#ffc02e', 'Football'], ['league-one', 'League One', '#ff9a76', 'Football'], ['league-two', 'League Two', '#5ce1d2', 'Football'], ['national-league', 'National League', '#ff9b3d', 'Football']];
+const COMPS = [['tests', 'Test Cricket', '#c4e93a', 'Cricket'], ['bigbash', 'Big Bash', '#e5ff00', 'Cricket'], ['epl', 'Premier League', '#00e67a', 'Football'], ['aleague', 'A-League Men', '#6f7bff', 'Football'], ['championship', 'Championship', '#ffc02e', 'Football'], ['league-one', 'League One', '#ff9a76', 'Football'], ['league-two', 'League Two', '#5ce1d2', 'Football'], ['national-league', 'National League', '#ff9b3d', 'Football'], ['formula-e', 'Formula E', '#c8ff4a', 'Motorsport']];
 const comp = p => COMPS.find(c => c[0] === p), move = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
 const long = d => new Date(d + 'T12:00Z').toLocaleDateString('en-AU', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
 const swatch = c => `<i class="hsw" style="background:${c}" aria-hidden="true"></i>`;
@@ -21,10 +21,11 @@ function tests(a, b) {
     return { page: 'tests', id: m.id, date, time: m.start_time || '10:30', over, live: on, h: side(m.home, true), a: side(m.away), mid: B.used.length ? `<b>${esc(B.score(m.home) || '–')}</b><b>${esc(B.score(m.away) || '–')}</b>` : '', under: `${m.title}, ${m.city} · ${on ? `Day ${day}${B.used.length ? ' · ' + B.state : ''}` : B.state}` };
   }).filter(g => g.date >= a && g.date <= b);
 }
-const all = (a, b) => [...tests(a, b), ...(window.HubBBL ? HubBBL.games(a, b) : []), ...(window.HubFB ? HubFB.games(a, b) : [])].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
+const all = (a, b) => [...tests(a, b), ...(window.HubBBL ? HubBBL.games(a, b) : []), ...(window.HubFB ? HubFB.games(a, b) : []), ...(window.HubMotor ? HubMotor.games(a, b) : [])].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
 
 /* ---------- drawing the lists ---------- */
 function row(g) {
+  if (g.race) { const R = g.race; return `<a class="hg rc" data-k="${esc('h|' + g.id)}" data-mrace="${esc(g.id)}" href="#${g.page}"><span class="t">${R.flag}<span>${esc(R.name)}<small>Round ${R.round}</small></span></span>${R.pod.length ? `<span class="pod">${R.pod.map(p => `<span><b class="p${p.n}">${p.n}</b>${p.bar}${esc(p.name)}</span>`).join('')}</span>` : `<span class="m${g.live ? ' live' : ''}"><span class="ko">${g.owed ? 'Enter result' : g.live ? 'On now' : g.time ? esc(fmtTime(g.time)) : 'Time TBC'}</span></span>`}</a>`; }
   const mid = g.mid || `<span class="ko">${g.live ? 'On now' : esc(fmtTime(g.time))}</span>`;
   return `<div class="hg${g.page === 'tests' ? ' tst' : ''}" data-k="${esc('h|' + g.id)}">${g.h}<span class="m${g.live ? ' live' : ''}">${mid}</span>${g.a}${g.under ? `<span class="u">${esc(g.under)}</span>` : ''}${g.off ? '<span class="u bad-t">Doesn’t match</span>' : ''}</div>`;
 }
@@ -33,7 +34,7 @@ function groups(list, key, most = 4) {
   const l = COMPS.map(c => ({ c, g: list.filter(g => g.page === c[0]) })).filter(x => x.g.length).sort((x, y) => (y.c[0] === 'tests') - (x.c[0] === 'tests') || (x.g.length > 1) - (y.g.length > 1));
   return `<div class="hgs">${l.map(({ c, g }) => {
     const k = key + c[0], open = S.fold[k] ?? g.length <= most, owed = g.filter(x => x.owed).length, first = g.find(x => !x.over);
-    return `<div class="hgr${g.length === 1 && c[0] !== 'tests' ? ' one' : ''}" data-k="${esc(k)}"><button class="hgh" data-act="hfold" data-key="${esc(k)}" data-v="${open ? 0 : 1}" aria-expanded="${open}">${swatch(c[2])}<b>${c[1]}</b><span>${plural(g.length, 'game')}${first && g.length > 1 && !first.live ? ', from ' + esc(fmtTime(first.time)) : ''}</span>${owed ? `<em>${owed} to fill in</em>` : ''}<i aria-hidden="true">${open ? '−' : '+'}</i></button>${open ? `<div class="hgl">${g.map(row).join('')}</div>` : ''}</div>`;
+    return `<div class="hgr${g.length === 1 && c[0] !== 'tests' ? ' one' : ''}" data-k="${esc(k)}"><button class="hgh" data-act="hfold" data-key="${esc(k)}" data-v="${open ? 0 : 1}" aria-expanded="${open}">${swatch(c[2])}<b>${c[1]}</b><span>${plural(g.length, g[0].race ? 'race' : 'game')}${first && g.length > 1 && !first.live && first.time ? ', from ' + esc(fmtTime(first.time)) : ''}</span>${owed ? `<em>${owed} to fill in</em>` : ''}<i aria-hidden="true">${open ? '−' : '+'}</i></button>${open ? `<div class="hgl">${g.map(row).join('')}</div>` : ''}</div>`;
   }).join('')}</div>`;
 }
 const section = (name, note, body) => `<section class="hs" data-k="${esc('s' + name)}"><div class="hsh"><h2>${esc(name)}</h2><span>${esc(note)}</span></div>${body}</section>`;
@@ -49,10 +50,10 @@ function listPage(T, up) {
   let l = [], a = T, b = T;   // a week at a time, starting from the nearest day with a game
   for (let n = 0, from = T; n < 12 && !l.length; n++) { const to = move(from, up ? 30 : -30); l = (up ? all(from, to) : all(to, from)).filter(g => picked(g) && g.over !== up); from = to; }
   if (l.length) { const near = up ? l[0].date : l[l.length - 1].date, far = move(near, (up ? 1 : -1) * (6 + 7 * (up ? S.on : S.back))); [a, b] = up ? [near, far] : [far, near]; l = all(a, b).filter(g => picked(g) && g.over !== up); }
-  const days = [...new Set(l.map(g => g.date))]; if (!up) days.reverse();
+  const what = l => l.every(g => g.race) ? 'race' : 'game', days = [...new Set(l.map(g => g.date))]; if (!up) days.reverse();
   const chip = (v, n) => `<button class="chip" data-act="honly" data-v="${v}" aria-pressed="${S.only === v}">${n}</button>`, one = !!comp(S.only);
   return `<div class="chips" role="group" aria-label="Sport">${chip('', 'Everything')}${chip('Cricket', 'All Cricket')}${chip('Football', 'All Football')}${COMPS.map(c => chip(c[0], c[1])).join('')}</div>`
-    + days.map(d => { const g = l.filter(x => x.date === d); return section(d === T ? 'Today' : long(d), plural(g.length, 'game'), groups(g, d, one ? 99 : 4)); }).join('')
+    + days.map(d => { const g = l.filter(x => x.date === d); return section(d === T ? 'Today' : long(d), plural(g.length, what(g)), groups(g, d, one ? 99 : 4)); }).join('')
     + (l.length ? `<button class="btn mid" data-act="hmore" data-v="${up ? 'on' : 'back'}">${up ? 'Show the next week' : 'Show the week before'}</button>` : '<p class="q">No games to show.</p>');
 }
 function page(p) {
@@ -62,10 +63,10 @@ function page(p) {
 
 /* ---------- the wrap-ups panel ----------
    The newest one from each competition, latest first. Older ones stay on that competition's own page. */
-const isWrap = p => p.startsWith('roundup') || p === 'bigbash-wraps' || p === 'tests-wrap';
+const isWrap = p => p.startsWith('roundup') || p === 'bigbash-wraps' || p === 'tests-wrap' || p === 'formula-e-wrap';
 function cards() {
-  const l = [...(window.HubRU ? HubRU.cards() : []), ...(window.HubBBW ? HubBBW.cards() : []), ...testCards()], read = LS.get(READ, {});
-  l.forEach((c, i) => { c.i = i; c.fresh = read[c.page] !== c.key; c.colour = (comp(c.page.replace(/^roundup-/, '').replace('bigbash-wraps', 'bigbash').replace('tests-wrap', 'tests')) || [])[2] || 'var(--accent)'; });
+  const l = [...(window.HubRU ? HubRU.cards() : []), ...(window.HubBBW ? HubBBW.cards() : []), ...(window.HubMotor ? HubMotor.cards() : []), ...testCards()], read = LS.get(READ, {});
+  l.forEach((c, i) => { c.i = i; c.fresh = read[c.page] !== c.key; c.colour = (comp(c.page.replace(/^roundup-/, '').replace('bigbash-wraps', 'bigbash').replace('tests-wrap', 'tests').replace('formula-e-wrap', 'formula-e')) || [])[2] || 'var(--accent)'; });
   return l.sort((a, b) => b.end.localeCompare(a.end) || a.i - b.i);
 }
 const link = (c, cls, body) => `<a class="${cls}" href="#${c.page}" data-wrap="1">${body}</a>`;
@@ -79,7 +80,7 @@ function side(p) {
 }
 /* Under every wrap-up: on to the next new one. Opening the latest marks it read. */
 function foot(p) {
-  const l = cards(), me = l.findIndex(c => c.page === p), shown = p.startsWith('roundup') ? HubRU.showing(p) : p === 'tests-wrap' ? testKey() : HubBBW.showing();
+  const l = cards(), me = l.findIndex(c => c.page === p), shown = p.startsWith('roundup') ? HubRU.showing(p) : p === 'tests-wrap' ? testKey() : p === 'formula-e-wrap' ? HubMotor.showing() : HubBBW.showing();
   if (me >= 0 && l[me].fresh && shown === l[me].key) { LS.set(READ, { ...LS.get(READ, {}), [p]: l[me].key }); l[me].fresh = false; }
   const next = [...l.slice(me + 1), ...l.slice(0, Math.max(0, me))].find(c => c.fresh);
   return `<div class="wnext" data-k="wnext">${next ? link(next, 'btn main', `Next: ${esc(next.name)}`) : '<a class="btn" href="#today">Back to Today</a>'}</div>`;
@@ -129,7 +130,7 @@ function testWrap() {
 }
 
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-wrap]')) { if (window.HubRU) HubRU.latest(); if (window.HubBBW) HubBBW.latest(); const f = finished()[0]; if (f) state.match = f.m.id; }
+  if (e.target.closest('[data-wrap]')) { if (window.HubRU) HubRU.latest(); if (window.HubBBW) HubBBW.latest(); if (window.HubMotor) HubMotor.latest(); const f = finished()[0]; if (f) state.match = f.m.id; }
   const b = e.target.closest('[data-act]'); if (!b) return; const { act, v, key } = b.dataset;
   if (act === 'hfold') S.fold[key] = v === '1'; else if (act === 'honly') { S.only = v; S.on = S.back = 0; } else if (act === 'hmore') S[v]++; else if (act === 'twpick') state.match = v;
   else if (act === 'hside') { S.side[HOME.includes(state.page) || isWrap(state.page) ? 'home' : 'sport'] = v === '1'; LS.set(SIDE, S.side); } else return;
