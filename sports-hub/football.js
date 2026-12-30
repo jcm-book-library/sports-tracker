@@ -322,7 +322,7 @@ function games(a, b) {
   const now = clock(), d = today();
   return season(g => g.date >= a && g.date <= b && store.rows[keyOf(TB, g.id)]).filter(g => g.in || g.real || !g.postponed || g.date >= d).map(g => {
     const over = g.in || g.owed, side = (s, h) => `<a class="t${h ? ' h' : ''}" href="#${cfg.page}" data-lg="${cfg.page}" data-md="${g.matchday}" tabindex="-1">${h ? '' : mark(g[s])}${esc(tn(g[s]))}${h ? mark(g[s]) : ''}</a>`;
-    return { page: cfg.page, id: g.id, date: g.date, time: g.start_time || '', over, owed: g.owed, live: !over && kick(g) <= now, off: g.off, h: side('home', true), a: side('away'), mid: over ? goals(g, 'home') + goals(g, 'away') : '' };
+    return { page: cfg.page, id: g.id, date: g.date, time: g.start_time || '', over, owed: g.owed, live: !over && kick(g) <= now, off: g.off, h: side('home', true), a: side('away'), say: `${tn(g.home)} v ${tn(g.away)}`, mid: over ? goals(g, 'home') + goals(g, 'away') : '' };
   });
 }
 

@@ -1,6 +1,6 @@
 /* Sports Hub: the front of the app. Today, Results and Upcoming; the Latest Wrap-Ups panel on the right; and the Test wrap-up.
    Games come from each sport's own file (HubFB.games, HubBBL.games) in one shape, so a new sport only has to offer games() and a wrap-up card.
-   Nothing here saves anything itself: football scores typed on these pages use the same boxes, and the same saving, as the league pages. */
+   Football scores typed on these pages use the same boxes, and the same saving, as the league pages. The one thing saved from here is a game sent to The Brain. */
 (() => {
 'use strict';
 const READ = 'jcm-sports-read', SIDE = 'jcm-sports-side', DAY = 864e5;
@@ -18,16 +18,65 @@ function tests(a, b) {
   return matches().map(m => {
     const B = book(m), over = !!(B.M.winner || B.auto) || T > m.end_date, on = !over && T >= m.start_date, date = over ? (m.end_date < T ? m.end_date : T) : on ? T : m.start_date;
     const side = (c, h) => `<a class="t${h ? ' h' : ''}" href="#tests" data-match="${esc(m.id)}" tabindex="-1">${h ? esc(tname(c)) : ''}${FLAGS[c] ? flagImg(c, 'fl') : ''}${h ? '' : esc(tname(c))}</a>`, day = Math.round((Date.parse(T) - Date.parse(m.start_date)) / DAY) + 1;
-    return { page: 'tests', id: m.id, date, time: m.start_time || '10:30', over, live: on, h: side(m.home, true), a: side(m.away), mid: B.used.length ? `<b>${esc(B.score(m.home) || '–')}</b><b>${esc(B.score(m.away) || '–')}</b>` : '', under: `${m.title}, ${m.city} · ${on ? `Day ${day}${B.used.length ? ' · ' + B.state : ''}` : B.state}` };
+    return { page: 'tests', id: m.id, date, time: m.start_time || '10:30', over, live: on, say: `${tname(m.home)} v ${tname(m.away)}, ${m.title}`, end: m.end_date, h: side(m.home, true), a: side(m.away), mid: B.used.length ? `<b>${esc(B.score(m.home) || '–')}</b><b>${esc(B.score(m.away) || '–')}</b>` : '', under: `${m.title}, ${m.city} · ${on ? `Day ${day}${B.used.length ? ' · ' + B.state : ''}` : B.state}` };
   }).filter(g => g.date >= a && g.date <= b);
 }
 const all = (a, b) => [...tests(a, b), ...(window.HubBBL ? HubBBL.games(a, b) : []), ...(window.HubFB ? HubFB.games(a, b) : []), ...(window.HubMotor ? HubMotor.games(a, b) : [])].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
 
+/* ---------- one game into The Brain ----------
+   The Brain (the owner's planner) shares this database and sign-in. A tap puts one line on the game's day in its calendar (brain.plan); another tap takes it off.
+   The line's id holds the game and the date and time that were sent, so every device knows which games are in, and a moved kick-off can be put right.
+   Only lines this button made are ever touched, and never once the owner has changed them there. */
+const BR = { uid: '', at: 0, rows: {}, busy: {}, says: {}, reading: false, timer: 0 };
+const brainId = g => `sh-${g.id}-${g.date.replace(/-/g, '')}${(g.time || 'none').replace(':', '')}`;
+const brainRead = r => { const m = /^sh-(.+)-(\d{4})(\d\d)(\d\d)(\d{4}|none)$/.exec(r.id || ''); return m && { game: m[1], date: `${m[2]}-${m[3]}-${m[4]}`, time: m[5] === 'none' ? '' : m[5].slice(0, 2) + ':' + m[5].slice(2) }; };
+const brain = (path, o = {}) => sb.api('plan' + path, { ...o, schema: 'brain' });
+const brainGet = async id => (await brain(`?id=like.${encodeURIComponent(`sh-${id ? id + '-' : ''}*`)}&select=*&order=row_id${id ? '' : `&date=gte.${today()}&limit=1000`}`) || []).filter(r => { const x = brainRead(r); return x && (!id || x.game === id); });
+const asSent = r => { const x = brainRead(r); return x.date === r.date && x.time === (r.time || ''); };   // still on the day and time the hub gave it
+const brainHere = () => { if (BR.uid !== store.uid) Object.assign(BR, { uid: store.uid, at: 0, rows: {}, busy: {}, says: {} }); return store.uid; };
+async function brainLoad(force) {
+  const uid = brainHere(); if (!uid || BR.reading || !sb.signedIn() || (!force && Date.now() - BR.at < 6e5)) return;
+  BR.reading = true; BR.at = Date.now();
+  try { const l = await brainGet(); if (BR.uid === uid) { BR.rows = Object.fromEntries(l.map(r => [brainRead(r).game, r])); paint(); } } catch (e) { /* no signal: the buttons still work, and look again before adding */ }
+  BR.reading = false;
+}
+/* A game in The Brain whose date or time has moved since it was sent, or whose teams are now known. */
+async function brainMoved() {
+  const T = today(), uid = BR.uid, sent = Object.entries(BR.rows).filter(([k, r]) => r.date >= T && !r.done && !BR.busy[k] && asSent(r)); if (!sent.length) return;
+  const by = Object.fromEntries(all(move(T, -7), move(T, 400)).map(g => [g.id, g]));
+  for (const [k, r] of sent) {
+    const g = by[k], ch = {}; if (!g || g.over || g.live) continue;
+    if (g.id && brainId(g) !== r.id) Object.assign(ch, { id: brainId(g), date: g.date, time: g.time || null, end_date: g.end || null });
+    if (g.tbc && r.title === g.tbc && g.say !== g.tbc) ch.title = g.say;
+    if (!Object.keys(ch).length) continue;
+    BR.busy[k] = 'quiet'; try { const got = await brain(`?row_id=eq.${r.row_id}&id=eq.${encodeURIComponent(r.id)}&date=eq.${r.date}&time=${r.time ? 'eq.' + encodeURIComponent(r.time) : 'is.null'}`, { method: 'PATCH', body: ch, prefer: 'return=representation' }); if (BR.uid === uid) { if (got && got[0]) BR.rows[k] = got[0]; else BR.at = 0; } } catch (e) { /* next time */ } delete BR.busy[k];
+  }
+}
+const brainSoon = () => { brainLoad(); clearTimeout(BR.timer); BR.timer = setTimeout(brainMoved, 1500); };
+async function brainTap(id) {
+  const uid = brainHere(), g = all(move(today(), -7), move(today(), 400)).find(x => x.id === id); if (!uid || !g || BR.busy[id]) return;
+  const off = !!BR.rows[id]; BR.busy[id] = off ? 'Taking off…' : 'Adding…'; delete BR.says[id]; paint(); let row = null, say = '';
+  try {
+    row = (await brainGet(id))[0] || null;   // what is there now, in case another device got in first or an answer was lost
+    if (off && row) {
+      if (!asSent(row) || row.done || row.countdown || row.notes || row.people) say = 'Changed in The Brain, so remove it there';
+      else { await brain(`?row_id=eq.${row.row_id}`, { method: 'DELETE' }); row = null; }
+    } else if (!off && !row) {
+      const got = await brain('', { method: 'POST', body: [{ id: brainId(g), date: g.date, ...(g.end ? { end_date: g.end } : {}), time: g.time || null, title: g.say, category: 'Sport', type: comp(g.page)[1] }], prefer: 'return=representation' });
+      row = got && got[0]; if (!row) throw 0;
+    }
+  } catch (e) { row = BR.rows[id] || null; say = 'That didn’t go through, try again'; }
+  if (BR.uid !== uid) return; if (row) BR.rows[id] = row; else delete BR.rows[id]; if (say) BR.says[id] = say; delete BR.busy[id]; paint();
+}
+const brainBtn = g => { if (g.over || g.live || !g.date) return ''; const b = BR.busy[g.id], on = !!BR.rows[g.id]; return `<button class="brn" data-act="hbrain" data-v="${esc(g.id)}" aria-pressed="${on}" aria-label="${on ? `${esc(g.say)} is in The Brain, take it off` : `Add ${esc(g.say)} to The Brain`}">${b && b !== 'quiet' ? b : on ? 'In Brain ✓' : 'Add to Brain'}</button>`; };
+const brainSay = g => BR.says[g.id] ? `<span class="u bad-t" role="status">${esc(BR.says[g.id])}</span>` : '';
+
 /* ---------- drawing the lists ---------- */
 function row(g) {
-  if (g.race) { const R = g.race; return `<a class="hg rc" data-k="${esc('h|' + g.id)}" data-mrace="${esc(g.id)}" href="#${g.page}"><span class="t">${R.flag}<span>${esc(R.name)}<small>Round ${R.round}</small></span></span>${R.pod.length ? `<span class="pod">${R.pod.map(p => `<span><b class="p${p.n}">${p.n}</b>${p.bar}${esc(p.name)}</span>`).join('')}</span>` : `<span class="m${g.live ? ' live' : ''}"><span class="ko">${g.owed ? 'Enter result' : g.live ? 'On now' : g.time ? esc(fmtTime(g.time)) : 'Time TBC'}</span></span>`}</a>`; }
-  const mid = g.mid || `<span class="ko">${g.live ? 'On now' : esc(fmtTime(g.time))}</span>`;
-  return `<div class="hg${g.page === 'tests' ? ' tst' : ''}" data-k="${esc('h|' + g.id)}">${g.h}<span class="m${g.live ? ' live' : ''}">${mid}</span>${g.a}${g.under ? `<span class="u">${esc(g.under)}</span>` : ''}${g.off ? '<span class="u bad-t">Doesn’t match</span>' : ''}</div>`;
+  if (g.race && !g.over && !g.live) { const R = g.race; return `<div class="hg rc" data-k="${esc('h|' + g.id)}"><a class="t" data-mrace="${esc(g.id)}" href="#${g.page}">${R.flag}<span>${esc(R.name)}<small>Round ${R.round}</small></span></a><span class="m up"><span class="ko">${g.time ? esc(fmtTime(g.time)) : 'Time TBC'}</span>${brainBtn(g)}</span>${brainSay(g)}</div>`; }
+  if (g.race) { const R = g.race; return `<a class="hg rc" data-k="${esc('h|' + g.id)}" data-mrace="${esc(g.id)}" href="#${g.page}"><span class="t">${R.flag}<span>${esc(R.name)}<small>Round ${R.round}</small></span></span>${R.pod.length ? `<span class="pod">${R.pod.map(p => `<span><b class="p${p.n}">${p.n}</b>${p.bar}${esc(p.name)}</span>`).join('')}</span>` : `<span class="m${g.live ? ' live' : ''}"><span class="ko">${g.owed ? 'Enter result' : 'On now'}</span></span>`}</a>`; }
+  const bb = brainBtn(g), mid = g.mid || `<span class="ko">${g.live ? 'On now' : esc(fmtTime(g.time))}</span>`;
+  return `<div class="hg${g.page === 'tests' ? ' tst' : ''}" data-k="${esc('h|' + g.id)}">${g.h}<span class="m${g.live ? ' live' : ''}${bb ? ' up' : ''}">${mid}${bb}</span>${g.a}${g.under ? `<span class="u">${esc(g.under)}</span>` : ''}${brainSay(g)}${g.off ? '<span class="u bad-t">Doesn’t match</span>' : ''}</div>`;
 }
 /* Leagues with one game sit side by side; more than four games fold to a line. */
 function groups(list, key, most = 4) {
@@ -57,6 +106,7 @@ function listPage(T, up) {
     + (l.length ? `<button class="btn mid" data-act="hmore" data-v="${up ? 'on' : 'back'}">${up ? 'Show the next week' : 'Show the week before'}</button>` : '<p class="q">No games to show.</p>');
 }
 function page(p) {
+  brainSoon();
   const T = today(), title = p === 'today' ? long(T) : p === 'results' ? 'Results' : 'Upcoming';
   return `<header class="pagehead"><h1>${esc(title)}</h1>${saveHtml()}</header>${problemHtml()}${p === 'today' ? todayPage(T) : listPage(T, p === 'upcoming')}`;
 }
@@ -132,6 +182,7 @@ function testWrap() {
 document.addEventListener('click', e => {
   if (e.target.closest('[data-wrap]')) { if (window.HubRU) HubRU.latest(); if (window.HubBBW) HubBBW.latest(); if (window.HubMotor) HubMotor.latest(); const f = finished()[0]; if (f) state.match = f.m.id; }
   const b = e.target.closest('[data-act]'); if (!b) return; const { act, v, key } = b.dataset;
+  if (act === 'hbrain') { brainTap(v); return; } if (act === 'refresh') { brainHere(); BR.at = 0; return; }
   if (act === 'hfold') S.fold[key] = v === '1'; else if (act === 'honly') { S.only = v; S.on = S.back = 0; } else if (act === 'hmore') S[v]++; else if (act === 'twpick') state.match = v;
   else if (act === 'hside') { S.side[HOME.includes(state.page) || isWrap(state.page) ? 'home' : 'sport'] = v === '1'; LS.set(SIDE, S.side); } else return;
   paint();

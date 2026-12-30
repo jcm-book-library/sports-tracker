@@ -331,7 +331,7 @@ function games(a, b) {
   if (!raceRows().some(r => when(r) >= a && when(r) <= b)) return [];
   return all(true).filter(r => when(r) >= a && when(r) <= b).map(r => {
     const k = `${when(r)} ${r.aus_time || '23:59'}`, late = r.aus_time ? k < at(100) : when(r) < today(), pod = done(r) ? sat(r) : [], over = pod.length > 0 || late;
-    return { page: CFG.page, id: r.id, date: when(r), time: r.aus_time || '', over, owed: late && !pod.length, live: !over && !!r.aus_time && k <= at(0), race: { flag: flag(r.flag), name: r.name || label(r), round: r.round, pod: pod.map(e => ({ n: e.fin, name: last(e.d), bar: bar(e.team) })) } };
+    return { page: CFG.page, id: r.id, date: when(r), time: r.aus_time || '', over, owed: late && !pod.length, live: !over && !!r.aus_time && k <= at(0), say: `${CFG.name}: ${r.name || label(r)}`, race: { flag: flag(r.flag), name: r.name || label(r), round: r.round, pod: pod.map(e => ({ n: e.fin, name: last(e.d), bar: bar(e.team) })) } };
   });
 }
 

@@ -184,12 +184,16 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - Old apps sit in a folding **Archive** above the Light and Refresh buttons (`ARCHIVE` in `index.html`). An old app moves there once the hub covers it.
 - The look button says what a tap gives: Light, or Dark.
 
-## Next idea: send a game to The Brain (owner, 31 Dec 2026, not built)
+## Add to Brain: one game into the owner's planner (built 31 Dec 2026)
 
-- The owner wants a quick button on a game that puts one line, such as "5pm Knights v Broncos", on that date in their personal planner hub, "The Brain". One tap, one game.
-- **Decided against:** downloading or syncing whole fixture lists, and calendar files.
-- Teams they mentioned: Newcastle Knights (NRL), St Kilda (the "Saints", AFL), Manchester United.
-- **How:** The Brain (`the-brain` repo) uses the same Supabase project and sign-in. Its calendar is the table `brain.plan` (`id, date, time, title, category, type`, one row per `id` for each user), so the hub can write one row straight there. No new script expected. An `id` made from the game stops a second tap adding it twice, and lets the hub correct the time of a game it sent if the kick-off moves. Read The Brain's `CLAUDE.md` and `hub/calendar.js` (`readEventForm`) for the exact format first.
+- **Owner's ask:** a quick tap that puts "5pm Knights v Broncos" on the day of the game. **Decided against:** whole fixture lists, syncing and calendar files.
+- **Where:** under the time of every game still to come on Today and Upcoming. A second tap takes it off. A new sport gets it by giving `say` (the line's words) in its `games()`, and `end` if it runs over several days.
+- **How:** `home.js`, "one game into The Brain". Writes one row to `brain.plan` (same Supabase project and sign-in, schema `brain`, no script needed): title "Knights v Broncos", time in its own box, category Sport, type the competition.
+- **The row's id** is `sh-<game>-<date><time>` as sent. That is how other devices know a game is in, and how a moved start is put right the next time Today or Upcoming is open.
+- **Safety:** only rows whose id starts `sh-` are read or changed. A row whose day or time the owner has changed is never corrected; one with notes, people, a countdown or a tick is not taken off from here.
+- Not in the queue: with no signal it says so and asks for another tap.
+- Knights (NRL), St Kilda (AFL) and Manchester United are the teams the owner mentioned; the first two come with their sports.
+- If The Brain's `plan` table or kinds change, check this still fits. Tests: part `brain`.
 
 ## Asked about: driver photos (owner, 31 Dec 2026, not built)
 
