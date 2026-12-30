@@ -146,7 +146,7 @@ async function logos() {
     paint();
   } catch (e) { LOGO.uid = ''; }
 }
-const LAB = { bat_first: 'batted first', home_runs: 'runs', home_wkts: 'wickets', home_balls: 'overs', away_runs: 'runs', away_wkts: 'wickets', away_balls: 'overs', max_balls: 'overs a side', target: 'revised target', result: 'result', filled: 'filled in', conceded: 'runs conceded' };
+const LAB = { bat_first: 'batted first', home_runs: 'runs', home_wkts: 'wickets', home_balls: 'overs', away_runs: 'runs', away_wkts: 'wickets', away_balls: 'overs', max_balls: 'overs for the chase', target: 'revised target', result: 'result', filled: 'filled in', conceded: 'runs conceded' };
 for (const k in LAB) if (!LABEL[k]) LABEL[k] = LAB[k];
 function sideHtml(g, s) {
   const nm = g[s] ? sn(g[s]) : g.slots[s === 'home' ? 0 : 1], off = B.ready || have() ? '' : 'disabled', f = g.filled ? ' fill' : '', num = 'inputmode="numeric" ' + off;
@@ -201,17 +201,17 @@ function batRow(g, s, p, i) {
   const who = p.name || 'Batter ' + (i + 1), off = B.v3 ? '' : 'disabled', k = esc(p.key), d = duckOf(p), nb = nameBox(p, `${nameOf(g, s)} batter ${i + 1}`, 'Batter ' + (i + 1), g[s]);
   const cell = (c, l) => box(p, c, `${who}, ${l}`, 'n', num), fig = FIG.some(c => p.raw[c] !== ''), st = p.did_not_bat ? 'dnb' : p.is_out ? 'out' : fig ? 'in' : 'idle';
   const sr = p.did_not_bat ? (fig ? 'kept' : '') : d ? DUCKS[d][1] : p.balls && p.runs != null ? (100 * p.runs / p.balls).toFixed(1) : '', under = p.did_not_bat ? (fig ? 'Numbers kept' : '') : d ? DUCKS[d][0] : sr && 'SR ' + sr;
-  return `<div class="${st}" data-k="${k}"><div class="pr"><div class="nm">${nb}<span class="un" aria-hidden="true">${under}</span></div><button class="st" data-act="plstate" data-key="${k}" aria-label="${esc(who)}: ${STATE[st]}. Tap to change" ${off}><i>${STATE[st]}</i></button>
+  return `<div class="${st}" data-k="${k}"><div class="pr"><div class="nm">${grip(p, who)}${nb}<span class="un" aria-hidden="true">${under}</span></div><button class="st" data-act="plstate" data-key="${k}" aria-label="${esc(who)}: ${STATE[st]}. Tap to change" ${off}><i>${STATE[st]}</i></button>
     <span class="rn${d ? ' ducked' : ''}">${box(p, 'runs', who + ', runs', 'n b', num)}<span class="mk">${d ? duckSvg(d) : B.v3 && !p.is_out && !p.did_not_bat && p.runs != null ? '<b title="Not out">*</b>' : ''}</span></span>${cell('balls', 'balls faced')}${cell('fours', 'fours')}${cell('sixes', 'sixes')}<span class="sr1">${sr}</span></div>${notes(p, [])}</div>`;
 }
 function players(g, s, q, ix) {
   const bat = batters(g, s, q, ix, true), o = opp(s), bowl = bowlers(g, o, q, ix, true), idle = bat.filter(p => !p.did_not_bat && !p.is_out && !FIG.some(c => p.raw[c] !== '')), rest = idle.length && idle.length < bat.length, full = bat.length < 20 && bat.every(p => !p.blank);
   return `<div class="pl${(B.side[g.id] || 'home') === s ? ' on' : ''}"><div class="tm"><div class="thd">${dot(g[s])}<span>${esc(nameOf(g, s))}</span>${g.S[s].runs == null ? '' : `<b>${g.S[s].wkts ?? '?'}/${g.S[s].runs}${g.raw[s + '_balls'] ? ` <small>${esc(g.raw[s + '_balls'])} ov</small>` : ''}</b>`}</div>
     <div class="pr ph"><span>Batting</span><span></span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>
-    ${bat.map((p, i) => batRow(g, s, p, i)).join('')}
+    <div data-lines>${bat.map((p, i) => batRow(g, s, p, i)).join('')}</div>
     ${rest || full ? `<div class="tft">${rest ? `<button class="btn small" data-act="plrest" data-id="${esc(g.id)}" data-v="${s}" ${B.v3 ? '' : 'disabled'}>Rest did not bat</button>` : ''}${full ? `<button class="btn small" data-act="addpl" data-id="${esc(g.id)}" data-v="${s}">+ Batter</button>` : ''}</div>` : ''}
     <div class="bw ph"><span>${dot(g[o])} ${esc(nameOf(g, o))} bowling</span><span>W</span><span>Runs</span></div>
-    ${bowl.map((p, i) => `<div data-k="${esc(p.key)}"><div class="bw">${nameBox(p, `${nameOf(g, o)} bowler ${i + 1}`, 'Bowler', g[o])}${box(p, 'wickets', `${p.name || 'Bowler ' + (i + 1)}, wickets`, 'n b', num)}${box(p, 'conceded', `${p.name || 'Bowler ' + (i + 1)}, runs conceded`, 'n', num)}</div>${notes(p, [])}</div>`).join('')}</div></div>`;
+    <div data-lines>${bowl.map((p, i) => `<div data-k="${esc(p.key)}"><div class="bw"><div class="nm">${grip(p, p.name || 'Bowler ' + (i + 1), p.pos <= 20)}${nameBox(p, `${nameOf(g, o)} bowler ${i + 1}`, 'Bowler', g[o])}</div>${box(p, 'wickets', `${p.name || 'Bowler ' + (i + 1)}, wickets`, 'n b', num)}${box(p, 'conceded', `${p.name || 'Bowler ' + (i + 1)}, runs conceded`, 'n', num)}</div>${notes(p, [])}</div>`).join('')}</div></div></div>`;
 }
 function card(g, q, ix) {
   const both = ['home', 'away'], any = both.some(s => ix.has(g.id + '|' + s)), warn = any ? both.flatMap(s => checks(g, s, batters(g, s, q, ix), bowlers(g, opp(s), q, ix))) : [];
@@ -222,9 +222,9 @@ function card(g, q, ix) {
     ${g.ask ? `<p class="line1 bad-t">${esc(g.ask)}</p>` : ''}${g.ask === 'Who batted first?' ? bfHtml(g) : ''}${notes(g, [])}${warn.map(t => `<p class="line1 bad-t">✕ ${esc(t)}</p>`).join('')}
     ${two ? `<button class="toggle" data-act="fold" data-key="${esc(fk)}" aria-expanded="${open}">Details ${open ? '▴' : '▾'}${stuck ? '<span class="bad-t">● to fix</span>' : mineQ.length ? '<span title="Not saved yet">●</span>' : ''}</button>` : ''}
     ${open && two ? `<div class="more">${bfHtml(g)}<div class="facts">
-      <label>Overs a side, if cut${box(g, 'max_balls', 'Overs a side', '', 'inputmode="decimal" placeholder="20"')}</label>
+      <label>Overs for the chase, if cut${box(g, 'max_balls', 'Overs for the chase', '', 'inputmode="decimal" placeholder="20"')}</label>
       <label>DLS target${box(g, 'target', 'DLS target', '', 'inputmode="numeric" placeholder="None"')}</label>
-      <label>Result${sel(g, 'result', 'Result', opt('', 'From the scores', g.result || '') + opt('nr', 'No result', g.result) + opt('abandoned', 'Abandoned', g.result) + opt('home', nameOf(g, 'home') + ' won Super Over', g.result) + opt('away', nameOf(g, 'away') + ' won Super Over', g.result))}</label></div>
+      <label>Result${sel(g, 'result', 'Result', opt('', 'From the scores', g.result || '') + opt('nr', 'No result', g.result) + opt('abandoned', 'Abandoned', g.result) + opt('home', nameOf(g, 'home') + ' won Super Over', g.result) + opt('away', nameOf(g, 'away') + ' won Super Over', g.result))}</label></div><p class="line1 bad-t"${g.target && !g.max_balls ? '' : ' hidden'}>DLS target, but no overs for the chase. Was it cut?</p>
       <div class="chips mid pick" role="group" aria-label="Innings">${['home', 'away'].map(s => `<button class="chip" data-act="plside" data-id="${esc(g.id)}" data-v="${s}" aria-pressed="${(B.side[g.id] || 'home') === s}">${esc(nameOf(g, s))}</button>`).join('')}</div>
       <div class="pls">${players(g, 'home', q, ix)}${players(g, 'away', q, ix)}</div></div>` : ''}</article>`;
 }
@@ -259,7 +259,7 @@ async function squad(id) {
     for (const c of [g.home, g.away]) {
       const is = x => x.team && x.team.displayName === T[c][1], side = (d.rosters || []).find(is), sq = (d.squads || []).find(is);
       let l = ((side && side.roster) || []).map(p => p.athlete); if (l.length < 11) l = (sq && sq.athletes) || l;
-      const last = l.map(a => a.lastName || a.displayName), n = l.map((a, i) => last.filter(x => x === last[i]).length > 1 ? a.displayName : last[i]).filter(Boolean).sort((x, y) => x.localeCompare(y)); if (n.length) B.names[c] = n;
+      const n = shortNames(l).sort((x, y) => x.localeCompare(y)); if (n.length) B.names[c] = n;
     }
     paint();
   } catch (e) { /* names can be typed */ }
@@ -326,5 +326,7 @@ function posChart(steps, teams, sel) {
 const pcToggle = (sel, code) => code === '' ? [] : (sel || []).includes(code) ? sel.filter(c => c !== code) : [...(sel || []), code];
 const ord = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th';
 B.v3 = LS.get('jcm-sports-bbl3', false);
-window.HubBBL = { load, page, todayHtml, posChart, pcToggle, T, sn, dot, ladder };
+/* Lines were moved: which list each belongs in is worked out again. */
+const moved = keys => keys.forEach(k => { seen.bat.delete(k); seen.bowl.delete(k); });
+window.HubBBL = { load, moved, page, todayHtml, posChart, pcToggle, T, sn, dot, ladder };
 })();

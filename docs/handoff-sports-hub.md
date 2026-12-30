@@ -138,3 +138,16 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Checked** on every week from August to 28 Dec: 1,215 games, every game's goals add up to its score.
 - Tests: `node tests/sports-hub.js roundUp`.
 - **Logos for the four lower leagues:** the owner is naming files by full club name with dashes (`Stoke-City.svg`). Spaces, dashes and capitals all match.
+
+## Test and Big Bash notes from the MCG Test (built 30 Dec 2026)
+- **Moving a line:** `grip()`, `moveLine()` and the pointer handlers in `index.html`, for both scorebooks. The lines keep their places and what's typed in them moves, through `store.edit`, so saving, offline and two-device checks are unchanged. A line two devices disagree about can't be moved. In Big Bash, bowlers on lines 1 to 20 (typed in the first version) have no dots.
+- **Anything that appears while typing must already be on the page, hidden.** `morphKids()` matches by position, so adding an element before a box swaps the box and loses what's being typed. The dots, `.bests` and the DLS reminder all use `hidden` for this.
+- **Match centre:** `nowHtml()` (Right now, always the innings being played), `bests()` (top score and best bowling per innings), and a `.matchbar` that stays in view with the scores.
+- **Names:** `shortNames()`: surname, and an initial when two in a side share one. Names already typed are left as they are.
+- **A bowler picked in the batting card** gets a bowling line (it already did); changing your mind straight away reuses that line.
+- **Insights** opens on Australia; Players opens on the captain from ESPN's team list, else the first by name.
+- **Setting a target** (`target()` in `insights.js`): the lead comes from the third innings in the scorebook (`liveLead()`), overs left from the clock at 90 a day.
+- **Every year:** the graphs were never stretched to their box (`viewbox` instead of `viewBox`), so they didn't line up with the years. Teams now show won, drawn and lost as columns.
+- Big Bash: "Overs for the chase, if cut", and a reminder when there's a DLS target without it.
+- Tests: `node tests/sports-hub.js testNotes`.
+- **NFL is on hold** at the owner's request (30 Dec 2026).
