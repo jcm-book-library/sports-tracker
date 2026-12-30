@@ -2,6 +2,10 @@
 
 Read `docs/START-HERE.md` and `CLAUDE.md` first. This file is where the Formula E work stands.
 
+## Now in the Sports Hub (31 Dec 2026)
+
+Formula E is in the Sports Hub; new work happens there (`docs/handoff-sports-hub.md`, "Formula E, the pattern for motorsport"). This app and its `formula_e` tables stay as they are, as the archive.
+
 ## Supabase (30 Nov 2026): read this first
 
 **Switched over 30 Nov:** schema run and exposed, sheet copied (all 11 tabs matched on read-back), logos uploaded to `logos/formula-e`. Still to do: add `formula_e` to control-room's `v_schemas`.

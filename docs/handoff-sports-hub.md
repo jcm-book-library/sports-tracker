@@ -163,3 +163,29 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **New wrap-ups:** A-League (`#roundup-aleague`, same rules as England but on Melbourne days) and Tests (`#tests-wrap`, all from the scorebook, once a Test has a result).
 - **Capitals:** `title()` in `index.html` does every h1 to h3, whoever writes it. A headline ending in a full stop is a sentence and is left alone, and so is a question of more than six words. Menu items and tabs are typed with capitals; the `front` test checks them all.
 - Tests: `node tests/sports-hub.js front`.
+
+## Formula E, the pattern for motorsport (built 31 Dec 2026)
+
+- **Owner's ask:** Formula E up now, to play with and settle the format before F1. F1 starts in Bahrain, 12 to 14 March 2027; Supercars by 5 February. Nine series in the end: F1, F2, F3, IndyCar, WRC, WEC, Formula E, Supercars, MotoGP.
+- **Files:** `apps/sports-hub/motor.js` (`HubMotor`), `flags.js` (`HubFlags`, by two-letter code, from country-flag-icons, MIT), script `supabase/sports/06-motorsport.sql`. Everything particular to Formula E is in `CFG` at the top of `motor.js`.
+- **Database:** ten `sports.motor_*` tables with a `series` column, so F1 needs rows, not new tables. Script 06 copies the history from `formula_e` (read only, `on conflict do nothing`) and can be run again. If something is changed later in the old app, a rerun brings only new rows. The old app is untouched but should not be typed into any more.
+- **What's typed** is one text row per session in `motor_sessions`: `finish_order` "DEN GUN EVA", `outs` "BAR DNF Crash; GUN DSQ", `grid` (only where it differs from qualifying) "BAR 22", `fastest`. `readOrder()` takes codes with or without spaces, surnames, or a pasted table. `motor_results` is history and is never written by the app.
+- **Entering an order:** type, tap +, drag, buttons or arrow keys. All of them change the same text.
+- **Points** come from `motor_points` and `motor_seasons` (2026/27: qualifying 4-3-2-2-1-1-1-1, pole 1, fastest lap 1 if in the top ten). Manufacturers count each powertrain's best two cars.
+- **Practice:** a race before its day is kept only in this browser (`jcm-sports-motor-practice`), is labelled, and never reaches the database, Today, Results or the panel. From race day the page saves for real.
+- **Start time and drivers** are real even before race day: `aus_date`, `aus_time`, and `seats` ("Fortescue 30=ARO" lasts, "~ARO" is for one race). No official 2026/27 start times had been published on 31 Dec, so races show "Time TBC".
+- **Checked** against the owner's 3,546 results: all 12 past champions and their points come out right.
+- **Tests:** part `motor`, script 06 in `tests/sql/sports.sh`, and the four pages in the layout parts. The tests now run on a fixed date (Boxing Day 2026) unless a part sets its own; four checks had started failing by themselves once the MCG Test was over.
+- **Missing:** second drivers at Fortescue and Fusion; logos for Opel, Fortescue and Fusion; an outside check of typed results (comes with the refresh).
+- **Still to settle for F1:** practice and sprint sessions, laps and reasons filled in from a source, points what-ifs with F1.5 and Greatest.
+
+## Archive and the look button (31 Dec 2026)
+
+- Old apps sit in a folding **Archive** above the Light and Refresh buttons (`ARCHIVE` in `index.html`). An old app moves there once the hub covers it.
+- The look button says what a tap gives: Light, or Dark.
+
+## Idea to talk through: followed teams into The Brain (owner, 31 Dec 2026, not built)
+
+- The owner would like their important games (Newcastle Knights, St George Illawarra/"Saints" to be confirmed, Manchester United) and race weekends in their personal planner hub, "The Brain", like sites that offer a calendar download.
+- Suggested order: a "followed" star on teams and series in the hub; then The Brain reads the followed games straight from the hub's database (same Supabase project), so a moved kick-off updates itself. A calendar file (.ics) is the fallback for a phone calendar; a public feed would show the owner's list to anyone with the link.
+- Talk it through before building.
