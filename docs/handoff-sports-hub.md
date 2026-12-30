@@ -176,7 +176,7 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Start time and drivers** are real even before race day: `aus_date`, `aus_time`, and `seats` ("Fortescue 30=ARO" lasts, "~ARO" is for one race). No official 2026/27 start times had been published on 31 Dec, so races show "Time TBC".
 - **Checked** against the owner's 3,546 results: all 12 past champions and their points come out right.
 - **Tests:** part `motor`, script 06 in `tests/sql/sports.sh`, and the four pages in the layout parts. The tests now run on a fixed date (Boxing Day 2026) unless a part sets its own; four checks had started failing by themselves once the MCG Test was over.
-- **Missing:** second drivers at Fortescue and Fusion; logos for Opel, Fortescue and Fusion; an outside check of typed results (comes with the refresh); team logos in the hub (colours for now).
+- **Missing:** second drivers at Fortescue and Fusion; logos for Opel, Fortescue and Fusion; an outside check of typed results (comes with the refresh).
 - **Still to settle for F1:** practice and sprint sessions, laps and reasons filled in from a source, points what-ifs with F1.5 and Greatest.
 
 ## Archive and the look button (31 Dec 2026)
