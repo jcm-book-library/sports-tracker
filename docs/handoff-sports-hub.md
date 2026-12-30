@@ -177,6 +177,7 @@ A build of its own, after the matchday changes. An earlier sketch is on the desi
 - **Checked** against the owner's 3,546 results: all 12 past champions and their points come out right.
 - **Tests:** part `motor`, script 06 in `tests/sql/sports.sh`, and the four pages in the layout parts. The tests now run on a fixed date (Boxing Day 2026) unless a part sets its own; four checks had started failing by themselves once the MCG Test was over.
 - **Missing:** second drivers at Fortescue and Fusion; an outside check of typed results (comes with the refresh).
+- **For the next update (owner, 31 Dec 2026):** on Insights, "Over the Years" should leave a blank space for any season a driver missed (Vandoorne in 2025/26, de Vries in 2022/23). `yrs` in `insights()` lists only seasons raced, so the bars close up.
 - **Still to settle for F1:** practice and sprint sessions, laps and reasons filled in from a source, points what-ifs with F1.5 and Greatest.
 
 ## Archive and the look button (31 Dec 2026)
